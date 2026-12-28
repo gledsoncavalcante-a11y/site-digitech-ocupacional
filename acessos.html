@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B68B8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Digitech SST" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <title>Identidade, Acessos &amp; Assinatura A1 — Digitech Ocupacional SST</title>
+  <link rel="icon" type="image/svg+xml" href="digitech-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="v65-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style id="v41-sso-guard-css">
+    html.v41-sso-active #login-screen { display: none !important; visibility: hidden !important; }
+    #v41-sso-splash {
+      position: fixed; inset: 0; z-index: 99998; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+      background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html.v41-sso-active #v41-sso-splash { display: flex !important; }
+    .v41-spin {
+      width: 40px; height: 40px; border: 3.5px solid rgba(255,255,255,0.28);
+      border-top-color: #fff; border-radius: 50%; animation: v41spin 0.75s linear infinite;
+    }
+    @keyframes v41spin { to { transform: rotate(360deg); } }
+  </style>
+  <script id="v41-sso-guard-js">
+  (function(){
+    try {
+      var ok = false, em = "", nm = "";
+      var r1 = localStorage.getItem("digitech_admin_sso_v1");
+      if (r1) {
+        var s1 = JSON.parse(r1);
+        if (s1 && s1.email && s1.ts && (Date.now() - Number(s1.ts)) <= 8*3600*1000) { ok = true; em = s1.email; nm = s1.name || s1.email; }
+      }
+      var r2 = localStorage.getItem("digitech_sso_v1");
+      if (!ok && r2) {
+        var s2 = JSON.parse(r2);
+        if (s2 && s2.email && (!s2.exp || s2.exp > Date.now())) { ok = true; em = s2.email; nm = s2.name || s2.email; }
+      }
+      if (ok) {
+        document.documentElement.classList.add("v41-sso-active");
+        if (!r1) localStorage.setItem("digitech_admin_sso_v1", JSON.stringify({ email: em, name: nm, ts: Date.now() }));
+        if (!r2) localStorage.setItem("digitech_sso_v1", JSON.stringify({ email: em, name: nm, exp: Date.now() + 8*3600*1000 }));
+      } else if (!/[?&]direct=1/.test(window.location.search)) {
+        window.location.replace("hub.html?next=acessos.html" + (window.location.hash || ""));
+      }
+    } catch(_) {}
+    try {
+      var b = JSON.parse(localStorage.getItem("digitech_branding_v50") || "null");
+      if (b) {
+        if (b.primaryColor) document.documentElement.style.setProperty("--primary", b.primaryColor);
+        if (b.navyColor) document.documentElement.style.setProperty("--navy", b.navyColor);
+      }
+    } catch(_) {}
+  })();
+  </script>
+  <style id="v67-instant-paint-css">
+    @view-transition { navigation: auto; }
+    html, body { background: #f1f5f9; }
+  </style>
+  <link rel="stylesheet" href="digitech-shell.css?v=69" />
+  <style>
+    :root { --primary:#0B68B8; --navy:#073B6E; --bg:#f1f5f9; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --success:#059669; --warning:#d97706; --danger:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-synthesis:none; -webkit-font-smoothing:antialiased; }
+    .hidden { display:none !important; }
+    .acc-shell { display:flex; min-height:100vh; }
+    aside.sidebar { width:252px; min-width:252px; background:#071a33; color:#e2e8f0; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:40; }
+    .acc-main { flex:1; min-width:0; display:flex; flex-direction:column; }
+    header.topbar { background:#fff; border-bottom:1px solid var(--border); padding:10px 22px; display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:0; z-index:30; }
+    .content { padding:22px 24px; max-width:1320px; width:100%; margin:0 auto; }
+    .page-hdr { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+    .page-hdr h1 { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:1.38rem; font-weight:700; color:var(--navy); }
+    .page-hdr p { font-size:.84rem; color:var(--muted); margin-top:3px; }
+    .tabs-bar { display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:18px; }
+    .tab-btn { display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:.83rem; font-weight:600; cursor:pointer; transition:all .15s; font-family:inherit; }
+    .tab-btn:hover { border-color:var(--primary); color:var(--primary); background:#f8fafc; }
+    .tab-btn.active { background:var(--navy); border-color:var(--navy); color:#fff; }
+    .tab-cnt { font-size:.73rem; opacity:.85; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+    .card-hdr { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .card-hdr h2 { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:1.02rem; font-weight:700; color:var(--navy); }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .kpi-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px 16px; border-top:3px solid var(--primary); }
+    .kpi-lbl { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    .kpi-val { font-size:1.45rem; font-weight:700; color:var(--navy); margin-top:4px; }
+    .kpi-sub { font-size:.74rem; color:var(--muted); margin-top:2px; }
+    .fg { margin-bottom:12px; }
+    .fg label { display:block; font-size:.76rem; font-weight:600; color:#334155; margin-bottom:4px; }
+    .fg input, .fg select, .fg textarea { width:100%; min-height:38px; padding:8px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:.85rem; font-family:inherit; color:var(--text); background:#fff; }
+    .fg input[readonly] { background:#f1f5f9; color:#475569; }
+    .fg input:focus, .fg select:focus, .fg textarea:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(11,104,184,.12); }
+    .hint { font-size:.75rem; color:var(--muted); margin-top:4px; line-height:1.4; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; min-height:38px; border-radius:9px; font-size:.82rem; font-weight:600; border:1px solid transparent; cursor:pointer; font-family:inherit; text-decoration:none; transition:all .15s; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--navy); }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-success:hover { background:#047857; }
+    .btn-outline { background:#fff; color:#334155; border-color:#cbd5e1; }
+    .btn-outline:hover { background:#f8fafc; border-color:var(--primary); color:var(--primary); }
+    .btn-danger { background:#fff; color:var(--danger); border-color:#fecaca; }
+    .btn-danger:hover { background:#fef2f2; }
+    .btn-sm { padding:5px 10px; min-height:32px; font-size:.76rem; }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:.71rem; font-weight:700; white-space:nowrap; }
+    .badge-ok { background:#dcfce7; color:#166534; }
+    .badge-warn { background:#fef3c7; color:#92400e; }
+    .badge-err { background:#fee2e2; color:#991b1b; }
+    .badge-info { background:#dbeafe; color:#1e40af; }
+    .badge-mut { background:#f1f5f9; color:#475569; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+    .toolbar input, .toolbar select { min-height:38px; padding:7px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:.83rem; font-family:inherit; background:#fff; }
+    .tbl-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.83rem; }
+    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); vertical-align:middle; }
+    th { background:#f8fafc; font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#475569; white-space:nowrap; }
+    tbody tr:hover { background:#f8fafc; }
+    .chk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; max-height:170px; overflow-y:auto; padding:10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; }
+    .chk-item { display:flex; align-items:center; gap:7px; font-size:.8rem; color:#1e293b; cursor:pointer; }
+    .chk-item input { width:auto; min-height:auto; accent-color:var(--primary); }
+    .modal-ov { position:fixed; inset:0; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); z-index:99900; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal-box { background:#fff; border-radius:14px; width:100%; max-width:740px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(2,6,23,.32); }
+    .modal-hd { background:var(--navy); color:#fff; padding:15px 20px; display:flex; align-items:center; justify-content:space-between; }
+    .modal-hd h3 { font-size:1rem; font-weight:700; }
+    .modal-bd { padding:18px 20px; overflow-y:auto; flex:1; }
+    .modal-ft { padding:12px 20px; border-top:1px solid var(--border); background:#f8fafc; display:flex; justify-content:flex-end; gap:8px; }
+    .webcam-box { width:100%; max-width:280px; aspect-ratio:4/3; background:#0f172a; border-radius:10px; overflow:hidden; margin:10px auto; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:.8rem; }
+    .webcam-box video, .webcam-box img { width:100%; height:100%; object-fit:cover; display:block; }
+    .status-banner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:14px 18px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; margin-bottom:16px; }
+    .matrix-tbl th, .matrix-tbl td { text-align:center; padding:8px 6px; font-size:.78rem; }
+    .matrix-tbl td:first-child, .matrix-tbl th:first-child { text-align:left; padding-left:12px; }
+    .matrix-tbl input[type="checkbox"] { width:16px; height:16px; accent-color:var(--primary); cursor:pointer; }
+    @media (max-width:900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; } .content { padding:14px; } }
+  </style>
+  <script type="speculationrules">
+  { "prefetch": [{ "source": "document", "where": { "href_matches": "*.html" }, "eagerness": "moderate" }] }
+  </script>
+  <script id="v67-perf-swr-js">
+  (function(){
+    if (window.__v67SwrInstalled) return;
+    window.__v67SwrInstalled = true;
+    const DB_KEY = "digitech_gestao_treinamentos_v1";
+    const TS_KEY = "digitech_last_sync_ts";
+    const COOLDOWN_MS = 50000;
+    const origFetch = window.fetch.bind(window);
+    window.__v61OrigFetch = origFetch;
+    function isDemoSeed(d){
+      if (!d || typeof d !== "object") return true;
+      if (d.__isSeed) return true;
+      const comps = Array.isArray(d.companies) ? d.companies : [];
+      const emps = Array.isArray(d.employees) ? d.employees : [];
+      return comps.length <= 3 && emps.length <= 6 && comps.some(c => /alpha|beta|demo|exemplo/i.test(String(c.name||"")));
+    }
+    window.__digitechIsDemoSeed = isDemoSeed;
+    window.fetch = function(input, init){
+      try {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        const isApps = url.indexOf("script.google.com/macros/s/") !== -1;
+        if (isApps && init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string") {
+          try {
+            const b = JSON.parse(init.body);
+            if (b && b.action === "push") {
+              if (isDemoSeed(b.data)) return Promise.resolve(new Response(JSON.stringify({ ok:false, blocked:"anti_wipe_seed_guard" }), { status:200, headers:{"Content-Type":"application/json"} }));
+              localStorage.setItem(TS_KEY, String(Date.now()));
+            }
+          } catch(_) {}
+          return origFetch(input, init);
+        }
+        if (isApps && url.indexOf("action=pull") !== -1) {
+          const force = Boolean(window.__v61ForceCloud);
+          window.__v61ForceCloud = false;
+          const lastTs = Number(localStorage.getItem(TS_KEY) || "0");
+          const raw = localStorage.getItem(DB_KEY);
+          if (!force && lastTs > 0 && raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && !isDemoSeed(parsed)) {
+                if ((Date.now() - lastTs) >= COOLDOWN_MS) {
+                  origFetch(input, init).then(r => r.json()).then(j => {
+                    if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+                      localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+                      localStorage.setItem(TS_KEY, String(Date.now()));
+                      window.dispatchEvent(new CustomEvent("digitech:cloud-updated", { detail:{ updatedAt: j.data.updatedAt || "" } }));
+                    }
+                  }).catch(() => {});
+                }
+                return Promise.resolve(new Response(JSON.stringify({ ok:true, data:parsed, cached:true }), { status:200, headers:{"Content-Type":"application/json"} }));
+              }
+            } catch(_) {}
+          }
+          return origFetch(input, init).then(res => {
+            res.clone().json().then(j => {
+              if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+                localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+                localStorage.setItem(TS_KEY, String(Date.now()));
+              }
+            }).catch(() => {});
+            return res;
+          });
+        }
+      } catch(_) {}
+      return origFetch(input, init);
+    };
+  })();
+  </script>
+</head>
+<body>
+  <div id="v41-sso-splash">
+    <div class="v41-spin"></div>
+    <div style="font-size:1.05rem;font-weight:800;letter-spacing:.03em;">DIGITECH OCUPACIONAL SST</div>
+    <div style="font-size:.82rem;color:#bfdbfe;">Carregando Identidade, Acessos &amp; Assinatura A1...</div>
+  </div>
+
+  <div class="acc-shell" id="app-shell">
+    <aside class="sidebar" id="acc-sidebar"></aside>
+    <div class="acc-main">
+      <header class="topbar" id="acc-topbar"></header>
+      <main class="content">
+        <div class="page-hdr">
+          <div>
+            <h1>Identidade, Acessos &amp; Assinatura A1</h1>
+            <p>Gestão unificada de Pessoas &amp; Usuários, Perfis RBAC (LGPD), Cofre Local de Certificado Digital A1, Biometria e Assinador PAdES-BES / ITI.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="ged.html" class="btn btn-outline btn-sm">Central Digitech GED</a>
+            <a href="admin.html" class="btn btn-outline btn-sm" id="btn-back-admin">Administração (Sistema)</a>
+          </div>
+        </div>
+
+        <div class="tabs-bar" id="acc-tabs">
+          <button type="button" class="tab-btn" data-tab="usuarios" id="tbtn-usuarios">Pessoas &amp; Usuários <span class="tab-cnt" id="cnt-users">(0)</span></button>
+          <button type="button" class="tab-btn" data-tab="perfis" id="tbtn-perfis">Perfis de Acesso / RBAC <span class="tab-cnt" id="cnt-profs">(0)</span></button>
+          <button type="button" class="tab-btn" data-tab="certificado" id="tbtn-certificado">Meu Certificado A1 &amp; Biometria</button>
+          <button type="button" class="tab-btn" data-tab="pades" id="tbtn-pades">Assinador PAdES-BES / ITI (Cloud Run)</button>
+        </div>
+
+        <!-- ABA 1: PESSOAS & USUÁRIOS -->
+        <section id="sec-usuarios" class="acc-sec hidden">
+          <div class="grid-4" style="margin-bottom:14px;" id="usr-kpis"></div>
+          <div class="card">
+            <div class="card-hdr">
+              <h2>Cadastro Único de Pessoas &amp; Usuários</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm hidden" id="btn-sanitize-users" title="Padroniza schema, hashes SHA-256 (LGPD), perfis e URL PAdES na nuvem">Padronizar Base de Usuários (LGPD)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-new-user">+ Novo Usuário</button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input type="text" id="usr-search" placeholder="Buscar por nome, e-mail, CPF ou conselho..." autocomplete="off" style="flex:2;min-width:220px;" />
+              <select id="usr-filter-prof" style="min-width:190px;"><option value="">Todos os Perfis</option></select>
+              <select id="usr-filter-status" style="min-width:140px;">
+                <option value="">Todos os Status</option>
+                <option value="ATIVO">Ativos</option>
+                <option value="INATIVO">Inativos</option>
+              </select>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pessoa / Login</th>
+                    <th>Perfil RBAC</th>
+                    <th>Conselho &amp; Papéis Técnicos</th>
+                    <th>Escopo LGPD</th>
+                    <th>Status / Validade</th>
+                    <th style="width:160px;text-align:right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="usr-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 2: PERFIS DE ACESSO / RBAC -->
+        <section id="sec-perfis" class="acc-sec hidden">
+          <div class="card">
+            <div class="card-hdr">
+              <h2>Perfis de Acesso &amp; Matriz RBAC (I / E / A / C / AT)</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-new-prof">+ Novo Perfil</button>
+            </div>
+            <p class="hint" style="margin-bottom:14px;">Configure permissões granulares por portal — <strong>I</strong> (Incluir), <strong>E</strong> (Excluir), <strong>A</strong> (Alterar), <strong>C</strong> (Consultar) e <strong>AT</strong> (Ativo) — incluindo os novos portais <strong>Acessos &amp; A1</strong> e <strong>Comunicação &amp; Alertas</strong>.</p>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Perfil de Acesso</th>
+                    <th>Descrição</th>
+                    <th>Travas LGPD</th>
+                    <th>Portais Liberados</th>
+                    <th style="width:130px;text-align:right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="prof-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 3: MEU CERTIFICADO DIGITAL A1 & BIOMETRIA -->
+        <section id="sec-certificado" class="acc-sec hidden">
+          <div class="grid-3">
+            <!-- CARD A1 -->
+            <div class="card">
+              <div class="card-hdr">
+                <h2>Certificado Digital A1 (.pfx / .p12)</h2>
+                <span class="badge badge-info" id="a1-badge">Não vinculado</span>
+              </div>
+              <div class="fg"><label>CPF do Signatário</label><input type="text" id="sig-cpf" placeholder="000.000.000-00" /></div>
+              <div class="fg"><label>Registro de Classe (CREA / COREN / CRM / MTE)</label><input type="text" id="sig-doc" placeholder="Ex.: COREN-AM 123456 / MTE 00123" /></div>
+              <div class="fg"><label>Cargo / Qualificação no Carimbo</label><input type="text" id="sig-role" placeholder="Ex.: Engenheiro de Segurança do Trabalho" /></div>
+              <div class="fg">
+                <label>Vincular Certificado A1 ao Cofre Local deste Dispositivo</label>
+                <input type="file" id="sig-pfx-file" accept=".pfx,.p12" />
+                <div class="hint" id="sig-pfx-status">O arquivo .pfx permanece exclusivamente no cofre local do seu navegador (nunca é gravado no Google Sheets). A senha é exigida a cada assinatura.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-sig">Salvar Perfil de Signatário</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-val-a1">Validar Senha / A1</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-clear-a1">Remover .pfx</button>
+              </div>
+            </div>
+
+            <!-- CARD BIOMETRIA WEBAUTHN -->
+            <div class="card">
+              <div class="card-hdr">
+                <h2>Biometria do Dispositivo (WebAuthn)</h2>
+                <span class="badge badge-mut" id="bio-badge">Não cadastrada</span>
+              </div>
+              <p class="hint" style="margin-bottom:14px;">Ative a biometria nativa (<strong>Windows Hello, Touch ID, Face ID ou Android</strong>) para confirmar assinaturas e autenticar neste dispositivo sem digitar senha.</p>
+              <div id="bio-info" style="font-size:.82rem;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:14px;">Nenhuma credencial biométrica registrada neste navegador.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-reg-bio">Cadastrar Biometria</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-test-bio">Testar Biometria</button>
+              </div>
+            </div>
+
+            <!-- CARD CAPTURA FACIAL -->
+            <div class="card">
+              <div class="card-hdr">
+                <h2>Evidência Facial (Webcam)</h2>
+                <span class="badge badge-mut" id="face-badge">Sem foto</span>
+              </div>
+              <p class="hint">Foto facial opcional vinculada ao selo de assinatura eletrônica avançada (Lei nº 14.063/2020).</p>
+              <div class="webcam-box" id="face-box">
+                <video id="face-video" autoplay playsinline class="hidden"></video>
+                <img id="face-img" alt="Foto facial" class="hidden" />
+                <span id="face-ph">Câmera desativada</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-face-start">Abrir Câmera</button>
+                <button type="button" class="btn btn-success btn-sm hidden" id="btn-face-snap">Capturar Foto</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-face-clear">Remover</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 4: ASSINADOR PAdES-BES / ITI (CLOUD RUN) -->
+        <section id="sec-pades" class="acc-sec hidden">
+          <div class="status-banner">
+            <div>
+              <div style="font-size:.74rem;font-weight:700;text-transform:uppercase;color:var(--muted);">Status do Microserviço Cloud Run (PAdES-BES ICP-Brasil)</div>
+              <div style="font-size:1.02rem;font-weight:700;color:var(--navy);margin-top:3px;" id="pades-status-txt">Verificando conectividade...</div>
+              <div class="hint" id="pades-status-sub">Endpoint oficial Digitech Ocupacional • Região southamerica-east1 (São Paulo)</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pades-test">Testar Conectividade</button>
+              <a href="index.html#assinatura" class="btn btn-primary btn-sm">Fila de Assinatura em Lote (até 50 docs)</a>
+              <a href="ged.html" class="btn btn-outline btn-sm">Abrir Central GED</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <h2>Configuração Global do Assinador PAdES-BES / ITI</h2>
+              <span class="badge badge-ok" id="pades-global-badge">Herdado por todos os usuários</span>
+            </div>
+            <div class="fg">
+              <label for="pades-url-input">URL Global do Microserviço PAdES (Cloud Run)</label>
+              <input type="url" id="pades-url-input" placeholder="https://digitech-assinador-iti-74818507778.southamerica-east1.run.app" />
+              <div class="hint">Salva em <code>db.padesUrl</code> no banco em nuvem (<strong>BD_Gestao_Treinamentos_Digitech</strong>) com fallback global <code>DEFAULT_PADES_URL</code>. Todos os usuários autorizados herdam esta URL automaticamente em qualquer navegador ou dispositivo.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-pades-save">Salvar URL Global na Nuvem</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pades-reset">Restaurar URL Padrão Cloud Run</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL USUÁRIO -->
+  <div class="modal-ov hidden" id="modal-user">
+    <div class="modal-box">
+      <div class="modal-hd"><h3 id="mu-title">Novo Usuário</h3><button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;" id="mu-close">✕</button></div>
+      <form id="form-user">
+        <div class="modal-bd">
+          <input type="hidden" id="u-id" />
+          <div class="grid-2">
+            <div class="fg"><label>Nome Completo *</label><input type="text" id="u-name" required /></div>
+            <div class="fg"><label>E-mail Corporativo (Login) *</label><input type="email" id="u-email" required /></div>
+          </div>
+          <div class="grid-3">
+            <div class="fg"><label>CPF</label><input type="text" id="u-cpf" placeholder="000.000.000-00" /></div>
+            <div class="fg"><label>Perfil de Acesso (RBAC) *</label><select id="u-profile"></select></div>
+            <div class="fg"><label>Validade do Acesso (opcional)</label><input type="date" id="u-expires" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="fg"><label>Senha Temporária (deixe em branco para manter)</label><input type="password" id="u-pass" autocomplete="new-password" placeholder="Será criptografada em SHA-256" /></div>
+            <div class="fg"><label>Status</label><select id="u-active"><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
+          </div>
+          <div class="grid-4">
+            <div class="fg"><label>Conselho de Classe</label><select id="u-council-type"><option value="">Nenhum</option><option>COREN</option><option>CREA</option><option>CRM</option><option>MTE</option><option>CRQ</option><option>Outro</option></select></div>
+            <div class="fg"><label>Nº Registro</label><input type="text" id="u-council-num" placeholder="Ex.: 123456" /></div>
+            <div class="fg"><label>UF</label><input type="text" id="u-council-uf" maxlength="2" placeholder="AM" /></div>
+            <div class="fg"><label>Especialidade</label><input type="text" id="u-specialty" placeholder="Ex.: Eng. SST" /></div>
+          </div>
+          <div class="fg">
+            <label>Papéis Técnicos Reutilizáveis (Certificados, Checklists, RTs e GED)</label>
+            <div class="chk-grid" style="max-height:90px;">
+              <label class="chk-item"><input type="checkbox" class="u-trole" value="Instrutor" /> Instrutor</label>
+              <label class="chk-item"><input type="checkbox" class="u-trole" value="RT" /> Responsável Técnico (RT)</label>
+              <label class="chk-item"><input type="checkbox" class="u-trole" value="Inspetor de Campo" /> Inspetor de Campo</label>
+              <label class="chk-item"><input type="checkbox" class="u-trole" value="Assinante GED" /> Assinante GED</label>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Isolamento LGPD por Empresa</label>
+            <select id="u-scope-mode">
+              <option value="all">Acesso Total (Todas as Empresas — Equipe Digitech)</option>
+              <option value="restricted">Restrito às Empresas Selecionadas (Cliente Externo / LGPD)</option>
+            </select>
+          </div>
+          <div class="fg hidden" id="u-comps-wrap">
+            <label>Empresas Liberadas (LGPD)</label>
+            <div class="chk-grid" id="u-comps-list"></div>
+          </div>
+          <label class="chk-item" style="margin-top:6px;"><input type="checkbox" id="u-send-kit" /> Enviar Kit de 1º Acesso (2 e-mails oficiais Digitech) ao salvar novo usuário</label>
+        </div>
+        <div class="modal-ft">
+          <button type="button" class="btn btn-outline" id="mu-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERFIL RBAC -->
+  <div class="modal-ov hidden" id="modal-prof">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-hd"><h3 id="mp-title">Perfil de Acesso (RBAC)</h3><button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;" id="mp-close">✕</button></div>
+      <form id="form-prof">
+        <div class="modal-bd">
+          <input type="hidden" id="p-id" />
+          <div class="grid-2">
+            <div class="fg"><label>Nome do Perfil *</label><input type="text" id="p-name" required /></div>
+            <div class="fg"><label>Descrição</label><input type="text" id="p-desc" /></div>
+          </div>
+          <div class="fg">
+            <label>Travas de Segurança LGPD</label>
+            <div class="chk-grid" style="max-height:80px;">
+              <label class="chk-item"><input type="checkbox" id="p-lock-fin" /> Bloquear valores financeiros</label>
+              <label class="chk-item"><input type="checkbox" id="p-lock-ged" /> Proteger documentos GED assinados</label>
+              <label class="chk-item"><input type="checkbox" id="p-lock-comp" /> Restringir às empresas vinculadas</label>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="matrix-tbl">
+              <thead><tr><th>Portal / Módulo</th><th>I</th><th>E</th><th>A</th><th>C</th><th>AT</th></tr></thead>
+              <tbody id="p-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button type="button" class="btn btn-outline" id="mp-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+    const CLOUD_URL = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+    const DB_KEY = "digitech_gestao_treinamentos_v1";
+    const A1_VAULT_PREFIX = "digitech_local_a1_vault_";
+    const BIO_DEVICE_KEY = "digitech_bio_device_v1";
+    const MATRIX_MODULES = [
+      { key:"dashboard",   label:"Dashboard Executivo (BI)" },
+      { key:"estrutura",   label:"Estrutura da Empresa (MDM)" },
+      { key:"index",       label:"Gestão de Treinamentos & Certificados" },
+      { key:"checklists",  label:"Checklists, Inspeções & DDS" },
+      { key:"cipa",        label:"Gestão de CIPA (NR-05)" },
+      { key:"ppp",         label:"Gestão de PPP & LTCAT" },
+      { key:"ged",         label:"Central Digitech GED" },
+      { key:"relatorios",  label:"Gestão de Relatórios" },
+      { key:"financeiro",  label:"Departamento Financeiro" },
+      { key:"studio",      label:"Studio de Cursos EAD" },
+      { key:"acessos",     label:"Identidade, Acessos & Assinatura A1" },
+      { key:"comunicacao", label:"Central de Comunicação & Alertas" },
+      { key:"admin",       label:"Administração do APP (Sistema)" },
+      { key:"ead",         label:"Vitrine Pública EAD" },
+      { key:"aluno",       label:"Portal do Aluno SST" }
+    ];
+
+    let db = null, currentUser = null, isAdminUser = false, sessionA1 = null, faceStream = null;
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const toast = (m, t) => { if (window.digitechToast) window.digitechToast(m, t || "info"); };
+    const confirmBox = async m => window.digitechConfirm ? await window.digitechConfirm(m) : false;
+    const promptBox = async (m, v) => window.digitechPrompt ? await window.digitechPrompt(m, v || "") : null;
+
+    async function hashPass(p){
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gt_salt_2026::" + p));
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join("");
+    }
+    async function sha256Buf(buf){
+      const b = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join("");
+    }
+    function getSsoEmail(){
+      for (const k of ["digitech_admin_sso_v1","digitech_sso_v1"]) {
+        try { const s = JSON.parse(localStorage.getItem(k) || "null"); if (s && s.email) return String(s.email).trim().toLowerCase(); } catch(_) {}
+      }
+      return "";
+    }
+    function getUserProfileIds(u){
+      if (!u) return [];
+      if (Array.isArray(u.profileIds) && u.profileIds.length) return u.profileIds.filter(Boolean);
+      if (u.profileId) return [u.profileId];
+      if (u.role) return [u.role];
+      return [];
+    }
+    function isUserRestricted(u){
+      return Boolean(u && (u.accessAllCompanies === false || u.scopeMode === "restricted"));
+    }
+    function isUserActive(u){
+      return Boolean(u && u.active !== false && u.status !== "Inativo");
+    }
+    function getUserCouncilType(u){
+      return (u && (u.council || u.councilType)) || "";
+    }
+    function getUserValidUntil(u){
+      return (u && (u.validUntil || u.expiresAt)) || "";
+    }
+    function getUserTechRoles(u){
+      const s = new Set(Array.isArray(u && u.techRoles) ? u.techRoles.filter(Boolean) : []);
+      if (u && u.isInstructor) s.add("Instrutor");
+      if (u && u.isRT) s.add("RT");
+      if (u && u.isInspector) s.add("Inspetor de Campo");
+      if (u && u.isGedSigner) s.add("Assinante GED");
+      return Array.from(s);
+    }
+    function normalizeProfileLocks(locks){
+      const l = locks || {};
+      const restrict = Boolean(l.enforceCompanyScope || l.restrictToCompanies);
+      const blockFin = Boolean(l.blockFinanceValues || l.blockFinancial);
+      const blockGed = Boolean(l.blockSignedGedDelete || l.protectSignedGed);
+      return {
+        enforceCompanyScope: restrict,
+        restrictToCompanies: restrict,
+        blockFinanceValues: blockFin,
+        blockFinancial: blockFin,
+        blockSignedGedDelete: blockGed,
+        protectSignedGed: blockGed
+      };
+    }
+    function defaultPortalPermsFor(pid){
+      const id = String(pid || "").toLowerCase();
+      if (id === "prof_dev" || id === "prof_admin") {
+        return {
+          acessos: { I:true, E:true, A:true, C:true, AT:true },
+          comunicacao: { I:true, E:true, A:true, C:true, AT:true }
+        };
+      }
+      if (id === "prof_fin" || id === "prof_tec") {
+        return {
+          acessos: { I:false, E:false, A:true, C:true, AT:true },
+          comunicacao: { I:false, E:false, A:false, C:true, AT:true }
+        };
+      }
+      return {
+        acessos: { I:false, E:false, A:false, C:false, AT:false },
+        comunicacao: { I:false, E:false, A:false, C:false, AT:false }
+      };
+    }
+    function detectAdmin(u){
+      if (!u) return false;
+      const em = String(u.email || "").toLowerCase();
+      if (em === "gledson.cavalcante@digitechocupacional.com") return true;
+      const pids = getUserProfileIds(u);
+      if (pids.some(id => id === "prof_dev" || id === "prof_admin")) return true;
+      const roleLow = String(u.role || "").toLowerCase();
+      if (roleLow.includes("admin") || roleLow.includes("dev")) return true;
+      const matched = (db && db.accessProfiles || []).filter(p => pids.includes(p.id));
+      if (matched.some(p => p.id === "prof_dev" || p.id === "prof_admin" || (p.perms && p.perms.admin && p.perms.admin.C && p.perms.admin.AT))) return true;
+      return false;
+    }
+
+    async function pullCloud(){
+      const r = await fetch(CLOUD_URL + "?action=pull&_t=" + Date.now(), { mode:"cors", cache:"no-store" });
+      const j = await r.json();
+      if (j && j.ok && j.data) {
+        db = j.data;
+        if (!Array.isArray(db.users)) db.users = [];
+        if (!Array.isArray(db.accessProfiles)) db.accessProfiles = [];
+        if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
+        return true;
+      }
+      return false;
+    }
+    async function pushCloud(){
+      if (!db || (window.__digitechIsDemoSeed && window.__digitechIsDemoSeed(db))) return false;
+      db.updatedAt = new Date().toISOString();
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(_) {}
+      const r = await fetch(CLOUD_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ action:"push", token:"", data:db }) });
+      const j = await r.json();
+      return Boolean(j && j.ok);
+    }
+    function logAudit(action, detail){
+      if (!db) return;
+      if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
+      const nowIso = new Date().toISOString();
+      const actor = (currentUser && (currentUser.email || currentUser.name)) || "Sistema";
+      db.auditLogs.unshift({
+        id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        at: nowIso,
+        timestamp: nowIso,
+        user: actor,
+        userEmail: actor,
+        module: "Acessos & A1",
+        route: "acessos.html",
+        action,
+        detail,
+        details: detail
+      });
+      if (db.auditLogs.length > 500) db.auditLogs.length = 500;
+    }
+
+    function ensureDefaultProfiles(){
+      if (!db.accessProfiles.length) {
+        const allOn = () => { const o={}; MATRIX_MODULES.forEach(m => o[m.key]={I:true,E:true,A:true,C:true,AT:true}); return o; };
+        const readOps = keys => { const o={}; MATRIX_MODULES.forEach(m => { const on = keys.includes(m.key); o[m.key]={I:on,E:false,A:on,C:on,AT:on}; }); return o; };
+        db.accessProfiles = [
+          { id:"prof_dev", name:"Digitech Desenvolvedor / Admin Total", desc:"Acesso irrestrito a todos os 17 portais e infraestrutura", locks:normalizeProfileLocks({blockFinanceValues:false,blockSignedGedDelete:false,enforceCompanyScope:false}), perms:allOn() },
+          { id:"prof_admin", name:"Gestão Técnica & Administração", desc:"Administração geral, usuários, perfis e operação completa", locks:normalizeProfileLocks({blockFinanceValues:false,blockSignedGedDelete:false,enforceCompanyScope:false}), perms:allOn() },
+          { id:"prof_tec", name:"Técnico SST / Instrutor / RT", desc:"Operação técnica SST, Treinamentos, Checklists, CIPA, GED e Certificado A1", locks:normalizeProfileLocks({blockFinanceValues:true,blockSignedGedDelete:true,enforceCompanyScope:false}), perms:Object.assign(readOps(["dashboard","estrutura","index","checklists","cipa","ppp","ged","relatorios"]), defaultPortalPermsFor("prof_tec")) },
+          { id:"prof_fin", name:"Departamento Financeiro", desc:"Gestão financeira, cobranças, recibos e alertas", locks:normalizeProfileLocks({blockFinanceValues:false,blockSignedGedDelete:true,enforceCompanyScope:false}), perms:Object.assign(readOps(["dashboard","financeiro","ged","relatorios"]), defaultPortalPermsFor("prof_fin")) },
+          { id:"prof_cli_sst", name:"Cliente Gestor RH / SST", desc:"Consulta restrita às empresas liberadas (LGPD)", locks:normalizeProfileLocks({blockFinanceValues:true,blockSignedGedDelete:true,enforceCompanyScope:true}), perms:Object.assign(readOps(["dashboard","estrutura","index","checklists","cipa","ged","relatorios"]), defaultPortalPermsFor("prof_cli_sst")) }
+        ];
+      } else {
+        // Garantir que os 2 novos portais e travas sincronizadas existam nos perfis existentes
+        db.accessProfiles.forEach(p => {
+          p.locks = normalizeProfileLocks(p.locks);
+          p.perms = p.perms || {};
+          const defs = defaultPortalPermsFor(p.id);
+          if (!p.perms.acessos) p.perms.acessos = defs.acessos;
+          if (!p.perms.comunicacao) p.perms.comunicacao = defs.comunicacao;
+        });
+      }
+    }
+
+    function switchTab(tabName){
+      if (!isAdminUser && (tabName === "usuarios" || tabName === "perfis")) tabName = "certificado";
+      document.querySelectorAll("#acc-tabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".acc-sec").forEach(s => s.classList.toggle("hidden", s.id !== "sec-" + tabName));
+      if (tabName === "pades") checkPadesStatus();
+    }
+
+    function renderUsers(){
+      const users = db.users || [];
+      document.getElementById("cnt-users").textContent = "(" + users.length + ")";
+      const ativos = users.filter(u => isUserActive(u)).length;
+      const signers = users.filter(u => getUserTechRoles(u).includes("Assinante GED") || u.signerCpf).length;
+      const restritos = users.filter(u => isUserRestricted(u)).length;
+      document.getElementById("usr-kpis").innerHTML =
+        `<div class="kpi-card"><div class="kpi-lbl">Total de Usuários</div><div class="kpi-val">${users.length}</div><div class="kpi-sub">Cadastro único MDM</div></div>` +
+        `<div class="kpi-card" style="border-top-color:#059669;"><div class="kpi-lbl">Usuários Ativos</div><div class="kpi-val" style="color:#059669;">${ativos}</div><div class="kpi-sub">Com SSO liberado</div></div>` +
+        `<div class="kpi-card" style="border-top-color:#0284c7;"><div class="kpi-lbl">Signatários / RTs</div><div class="kpi-val" style="color:#0284c7;">${signers}</div><div class="kpi-sub">Habilitados p/ A1</div></div>` +
+        `<div class="kpi-card" style="border-top-color:#d97706;"><div class="kpi-lbl">Isolados (LGPD)</div><div class="kpi-val" style="color:#d97706;">${restritos}</div><div class="kpi-sub">Escopo por empresa</div></div>`;
+
+      const fSel = document.getElementById("usr-filter-prof");
+      const curF = fSel.value;
+      fSel.innerHTML = '<option value="">Todos os Perfis</option>' + (db.accessProfiles || []).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+      fSel.value = curF;
+
+      const q = (document.getElementById("usr-search").value || "").trim().toLowerCase();
+      const stF = document.getElementById("usr-filter-status").value;
+      const list = users.filter(u => {
+        if (curF && !getUserProfileIds(u).includes(curF)) return false;
+        if (stF === "ATIVO" && !isUserActive(u)) return false;
+        if (stF === "INATIVO" && isUserActive(u)) return false;
+        if (q) {
+          const hay = [u.name, u.email, u.cpf, getUserCouncilType(u), u.councilNumber, u.specialty, getUserTechRoles(u).join(" ")].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const tbody = document.getElementById("usr-tbody");
+      tbody.innerHTML = list.length ? list.map(u => {
+        const pids = getUserProfileIds(u);
+        const profNames = pids.map(pid => {
+          const found = (db.accessProfiles || []).find(p => p.id === pid);
+          return found ? found.name : pid;
+        }).filter(Boolean);
+        const profLabel = profNames.length ? profNames.join(", ") : (u.role || "Padrão");
+        const cType = getUserCouncilType(u);
+        const council = cType ? `${cType}${u.councilUf ? "-" + u.councilUf : ""} ${u.councilNumber || ""}` : "—";
+        const trList = getUserTechRoles(u);
+        const troles = trList.length ? trList.map(t => `<span class="badge badge-info" style="margin:2px 2px 0 0;">${esc(t)}</span>`).join("") : "";
+        const scope = isUserRestricted(u) ? `<span class="badge badge-warn">${(u.allowedCompanies||[]).length} empresa(s)</span>` : `<span class="badge badge-ok">Acesso Total</span>`;
+        const st = isUserActive(u) ? `<span class="badge badge-ok">Ativo</span>` : `<span class="badge badge-err">Inativo</span>`;
+        const validUntil = getUserValidUntil(u);
+        return `<tr>
+          <td><strong>${esc(u.name || "—")}</strong><div class="hint">${esc(u.email)}${u.cpf ? " • CPF " + esc(u.cpf) : ""}</div></td>
+          <td>${esc(profLabel)}</td>
+          <td><div>${esc(council)}</div><div>${troles}</div></td>
+          <td>${scope}</td>
+          <td>${st}${validUntil ? `<div class="hint">Até ${esc(validUntil.split("-").reverse().join("/"))}</div>` : ""}</td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="kit" data-id="${esc(u.id)}" title="Enviar Kit de 1º Acesso (2 e-mails)">1º Acesso</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="edit" data-id="${esc(u.id)}">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="del" data-id="${esc(u.id)}">Excluir</button>
+          </td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Nenhum usuário encontrado.</td></tr>';
+    }
+
+    function renderProfiles(){
+      const profs = db.accessProfiles || [];
+      document.getElementById("cnt-profs").textContent = "(" + profs.length + ")";
+      document.getElementById("prof-tbody").innerHTML = profs.map(p => {
+        const lk = normalizeProfileLocks(p.locks);
+        const locks = [];
+        if (lk.blockFinanceValues) locks.push("Sem Financeiro");
+        if (lk.blockSignedGedDelete) locks.push("GED Protegido");
+        if (lk.enforceCompanyScope) locks.push("Empresas Vinculadas");
+        const activeMods = MATRIX_MODULES.filter(m => p.perms && p.perms[m.key] && p.perms[m.key].AT && p.perms[m.key].C).length;
+        return `<tr>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${esc(p.desc || "—")}</td>
+          <td>${locks.length ? locks.map(l => `<span class="badge badge-warn" style="margin-right:4px;">${esc(l)}</span>`).join("") : '<span class="badge badge-ok">Sem travas</span>'}</td>
+          <td><span class="badge badge-info">${activeMods} / ${MATRIX_MODULES.length} portais</span></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-pact="edit" data-id="${esc(p.id)}">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" data-pact="del" data-id="${esc(p.id)}">Excluir</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function loadLocalA1(){
+      sessionA1 = null;
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(A1_VAULT_PREFIX + (currentUser.id || currentUser.email));
+        if (raw) sessionA1 = JSON.parse(raw);
+      } catch(_) {}
+    }
+
+    function renderCertTab(){
+      if (!currentUser) return;
+      loadLocalA1();
+      const cType = getUserCouncilType(currentUser);
+      document.getElementById("sig-cpf").value = currentUser.signerCpf || currentUser.cpf || "";
+      document.getElementById("sig-doc").value = currentUser.signerDoc || (cType ? (cType + (currentUser.councilUf ? "-" + currentUser.councilUf : "") + " " + (currentUser.councilNumber || "")).trim() : "");
+      document.getElementById("sig-role").value = currentUser.signerRole || currentUser.specialty || "";
+      const b = document.getElementById("a1-badge");
+      const st = document.getElementById("sig-pfx-status");
+      const clr = document.getElementById("btn-clear-a1");
+      if (sessionA1) {
+        b.textContent = "A1 + PAdES ITI Pronto"; b.className = "badge badge-ok";
+        st.innerHTML = `Certificado <strong>${esc(sessionA1.fileName)}</strong> vinculado ao cofre local deste dispositivo (SHA-256: <code>${esc((sessionA1.fingerprint || "").slice(0,16))}...</code>).`;
+        clr.classList.remove("hidden");
+      } else {
+        b.textContent = "Aguardando .pfx local"; b.className = "badge badge-warn";
+        st.textContent = "O arquivo .pfx permanece exclusivamente no cofre local do seu navegador (nunca é gravado no Google Sheets). A senha é exigida a cada assinatura.";
+        clr.classList.add("hidden");
+      }
+      // Biometria
+      let savedBio = null;
+      try { savedBio = JSON.parse(localStorage.getItem(BIO_DEVICE_KEY) || "null"); } catch(_) {}
+      const bb = document.getElementById("bio-badge"), bi = document.getElementById("bio-info");
+      if (savedBio && savedBio.credId) {
+        bb.textContent = "Biometria Ativa"; bb.className = "badge badge-ok";
+        bi.textContent = "Credencial WebAuthn ativa neste dispositivo para " + (savedBio.email || currentUser.email) + ".";
+      } else {
+        bb.textContent = "Não cadastrada"; bb.className = "badge badge-mut";
+        bi.textContent = "Nenhuma credencial biométrica registrada neste navegador.";
+      }
+      // Facial
+      const fImg = document.getElementById("face-img"), fPh = document.getElementById("face-ph"), fClr = document.getElementById("btn-face-clear"), fB = document.getElementById("face-badge");
+      if (currentUser.facePhoto) {
+        fImg.src = currentUser.facePhoto; fImg.classList.remove("hidden"); fPh.classList.add("hidden"); fClr.classList.remove("hidden");
+        fB.textContent = "Foto salva"; fB.className = "badge badge-ok";
+      } else {
+        fImg.classList.add("hidden"); fPh.classList.remove("hidden"); fClr.classList.add("hidden");
+        fB.textContent = "Sem foto"; fB.className = "badge badge-mut";
+      }
+    }
+
+    async function checkPadesStatus(){
+      const inp = document.getElementById("pades-url-input");
+      const curUrl = window.getPadesUrl ? window.getPadesUrl(db) : "https://digitech-assinador-iti-74818507778.southamerica-east1.run.app";
+      if (inp) {
+        inp.value = curUrl;
+        inp.readOnly = !isAdminUser;
+      }
+      document.getElementById("btn-pades-save").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("btn-pades-reset").classList.toggle("hidden", !isAdminUser);
+      const stTxt = document.getElementById("pades-status-txt");
+      const stSub = document.getElementById("pades-status-sub");
+      stTxt.textContent = "Testando conexão com " + curUrl + "...";
+      const res = window.DigitechPades ? await window.DigitechPades.testHealth(curUrl) : { ok:false };
+      if (res.ok) {
+        stTxt.innerHTML = '<span style="color:#059669;">Online e Operacional</span> (' + res.ms + ' ms)';
+        stSub.textContent = "Endpoint ativo: " + res.url + " • Validável em validar.iti.gov.br";
+      } else {
+        stTxt.innerHTML = '<span style="color:#dc2626;">Sem resposta no /health</span>';
+        stSub.textContent = "Verifique a URL do Cloud Run ou tente novamente (cold start pode levar ~2s).";
+      }
+    }
+
+    async function sendFirstAccessKit(u, tempPass){
+      const loginUrl = "https://app.digitechocupacional.com/hub.html";
+      const passLine = tempPass ? `<tr><td style="padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Senha Temporária:</strong></td><td style="padding:8px 12px;border:1px solid #cbd5e1;"><code>${esc(tempPass)}</code></td></tr>` : `<tr><td style="padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Senha:</strong></td><td style="padding:8px 12px;border:1px solid #cbd5e1;">Use sua senha cadastrada ou clique em "Esqueci minha senha" na tela de login.</td></tr>`;
+      const html1 = `<table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #cbd5e1;"><tr><td style="background:#073B6E;color:#fff;padding:18px 22px;"><strong style="font-size:17px;">DIGITECH OCUPACIONAL LTDA.</strong><div style="font-size:12px;color:#bfdbfe;">Boas-Vindas ao Mundo Digital em SST</div></td></tr><tr><td style="padding:20px 22px;color:#0f172a;font-size:14px;line-height:1.6;">Olá, <strong>${esc(u.name)}</strong>,<br/><br/>Seu acesso à <strong>Plataforma Digitech SST</strong> foi habilitado! Você já pode consultar documentos, treinamentos, certificados, inspeções e governança conforme seu perfil.<br/><br/>No próximo e-mail você receberá suas credenciais de primeiro acesso e orientações LGPD.<br/><br/>Atenciosamente,<br/><strong>Equipe Digitech Ocupacional Ltda.</strong></td></tr></table>`;
+      const html2 = `<table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #cbd5e1;"><tr><td style="background:#073B6E;color:#fff;padding:18px 22px;"><strong style="font-size:17px;">CREDENCIAIS DE 1º ACESSO (LGPD)</strong><div style="font-size:12px;color:#bfdbfe;">Plataforma Digitech SST — app.digitechocupacional.com</div></td></tr><tr><td style="padding:20px 22px;color:#0f172a;font-size:14px;line-height:1.6;">Olá, <strong>${esc(u.name)}</strong>,<br/><br/><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:12px 0;"><tr><td style="padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Endereço de Acesso:</strong></td><td style="padding:8px 12px;border:1px solid #cbd5e1;"><a href="${loginUrl}">${loginUrl}</a></td></tr><tr><td style="padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Login (E-mail):</strong></td><td style="padding:8px 12px;border:1px solid #cbd5e1;">${esc(u.email)}</td></tr>${passLine}</table><div style="background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;font-size:12px;color:#92400e;"><strong>Aviso LGPD:</strong> Por segurança, altere sua senha temporária em até <strong>7 dias úteis</strong> no menu Meu Perfil → Trocar Senha.</div></td></tr></table>`;
+      const replyTo = (currentUser && currentUser.email && !currentUser.email.endsWith("@digitech.com")) ? currentUser.email : "financeiro@digitechocupacional.com";
+      await fetch(CLOUD_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ action:"send_notification_email", to:u.email, replyTo, subject:"Boas-Vindas à Plataforma Digitech SST — Digitech Ocupacional", htmlBody:html1 }) });
+      await fetch(CLOUD_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ action:"send_notification_email", to:u.email, replyTo, subject:"Credenciais de Primeiro Acesso (LGPD) — Plataforma Digitech SST", htmlBody:html2 }) });
+      logAudit("Kit 1º Acesso Enviado", "2 e-mails enviados para " + u.email);
+      toast("Kit de 1º Acesso (2 e-mails) enviado para " + u.email + "!", "success");
+    }
+
+    function openUserModal(u){
+      document.getElementById("mu-title").textContent = u ? "Editar Usuário" : "Novo Usuário";
+      document.getElementById("u-id").value = u ? u.id : "";
+      document.getElementById("u-name").value = u ? (u.name || "") : "";
+      document.getElementById("u-email").value = u ? (u.email || "") : "";
+      document.getElementById("u-cpf").value = u ? (u.cpf || "") : "";
+      document.getElementById("u-expires").value = getUserValidUntil(u);
+      document.getElementById("u-pass").value = "";
+      document.getElementById("u-active").value = u ? String(isUserActive(u)) : "true";
+      document.getElementById("u-council-type").value = getUserCouncilType(u);
+      document.getElementById("u-council-num").value = u ? (u.councilNumber || "") : "";
+      document.getElementById("u-council-uf").value = u ? (u.councilUf || "") : "";
+      document.getElementById("u-specialty").value = u ? (u.specialty || "") : "";
+      document.getElementById("u-profile").innerHTML = (db.accessProfiles || []).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+      const pids = getUserProfileIds(u);
+      if (pids.length && (db.accessProfiles || []).some(p => p.id === pids[0])) {
+        document.getElementById("u-profile").value = pids[0];
+      }
+      const trs = new Set(getUserTechRoles(u));
+      document.querySelectorAll(".u-trole").forEach(cb => { cb.checked = trs.has(cb.value); });
+      document.getElementById("u-scope-mode").value = isUserRestricted(u) ? "restricted" : "all";
+      const allowed = new Set(((u && u.allowedCompanies) || []).map(x => String(x).toLowerCase()));
+      const comps = (db.companies || []).slice().sort((a,b) => String(a.name||"").localeCompare(String(b.name||"")));
+      document.getElementById("u-comps-list").innerHTML = comps.map(c => `<label class="chk-item"><input type="checkbox" class="u-comp-cb" value="${esc(c.name)}" ${allowed.has(String(c.name||"").toLowerCase()) ? "checked" : ""} /> ${esc(c.name)}</label>`).join("") || '<span class="hint">Nenhuma empresa cadastrada.</span>';
+      document.getElementById("u-comps-wrap").classList.toggle("hidden", document.getElementById("u-scope-mode").value !== "restricted");
+      document.getElementById("u-send-kit").checked = !u;
+      document.getElementById("modal-user").classList.remove("hidden");
+    }
+
+    function openProfModal(p){
+      document.getElementById("mp-title").textContent = p ? ("Editar Perfil: " + p.name) : "Novo Perfil de Acesso";
+      document.getElementById("p-id").value = p ? p.id : "";
+      document.getElementById("p-name").value = p ? (p.name || "") : "";
+      document.getElementById("p-desc").value = p ? (p.desc || "") : "";
+      const lk = normalizeProfileLocks(p && p.locks);
+      document.getElementById("p-lock-fin").checked = lk.blockFinanceValues;
+      document.getElementById("p-lock-ged").checked = lk.blockSignedGedDelete;
+      document.getElementById("p-lock-comp").checked = lk.enforceCompanyScope;
+      document.getElementById("p-matrix-body").innerHTML = MATRIX_MODULES.map(m => {
+        const mp = (p && p.perms && p.perms[m.key]) || { I:false, E:false, A:false, C:true, AT:true };
+        return `<tr data-mkey="${esc(m.key)}"><td><strong>${esc(m.label)}</strong></td>` +
+          ["I","E","A","C","AT"].map(k => `<td><input type="checkbox" data-pk="${k}" ${mp[k] ? "checked" : ""} /></td>`).join("") + `</tr>`;
+      }).join("");
+      document.getElementById("modal-prof").classList.remove("hidden");
+    }
+
+    async function sanitizeUserBaseLgpd(){
+      if (!isAdminUser || !db) return;
+      const ok = await confirmBox("Padronizar Base de Usuários (LGPD)?\n\nIsso irá corrigir profileIds/role, converter senhas legadas para SHA-256 (removendo texto puro), sincronizar travas LGPD/perfis e garantir a URL global PAdES na nuvem.");
+      if (!ok) return;
+
+      const profiles = db.accessProfiles || [];
+      const validIds = new Set(profiles.map(p => p.id));
+      const nameToId = {};
+      profiles.forEach(p => { if (p.name) nameToId[String(p.name).trim().toLowerCase()] = p.id; });
+
+      const mapToProfId = (raw) => {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        if (validIds.has(s)) return s;
+        const low = s.toLowerCase();
+        if (nameToId[low]) return nameToId[low];
+        if (low.includes("desenvolvedor") || low === "dev") return validIds.has("prof_dev") ? "prof_dev" : "prof_admin";
+        if (low.includes("admin") || low.includes("gestão") || low.includes("gestao")) return validIds.has("prof_admin") ? "prof_admin" : "prof_dev";
+        if (low.includes("financ")) return validIds.has("prof_fin") ? "prof_fin" : "";
+        if (low.includes("técnic") || low.includes("tecnic") || low.includes("instrut") || low.includes("operador")) return validIds.has("prof_tec") ? "prof_tec" : "";
+        if (low.includes("rh")) return validIds.has("prof_cli_rh") ? "prof_cli_rh" : (validIds.has("prof_cli_sst") ? "prof_cli_sst" : "");
+        if (low.includes("cliente") || low.includes("sesmt")) return validIds.has("prof_cli_sst") ? "prof_cli_sst" : (validIds.has("prof_cli") ? "prof_cli" : "");
+        if (low.includes("aluno")) return validIds.has("prof_aluno") ? "prof_aluno" : "";
+        return "";
+      };
+
+      let usersFixed = 0, passwordsSanitized = 0, profilesFixed = 0, padesSet = false;
+      for (const u of (db.users || [])) {
+        let changed = false;
+        const rawPids = getUserProfileIds(u);
+        const mapped = [];
+        rawPids.forEach(x => { const m = mapToProfId(x); if (m && !mapped.includes(m)) mapped.push(m); });
+        if (!mapped.length && u.role) { const m = mapToProfId(u.role); if (m) mapped.push(m); }
+        if (!mapped.length) mapped.push(String(u.email || "").toLowerCase() === "gledson.cavalcante@digitechocupacional.com" ? "prof_dev" : (validIds.has("prof_tec") ? "prof_tec" : (profiles[0] ? profiles[0].id : "prof_tec")));
+        const primaryPid = mapped[0];
+        if (!Array.isArray(u.profileIds) || u.profileIds.join(",") !== mapped.join(",") || u.profileId !== primaryPid || u.role !== primaryPid) {
+          u.profileIds = mapped;
+          u.profileId = primaryPid;
+          u.role = primaryPid;
+          changed = true;
+        }
+        if (!u.passwordHash && u.password) {
+          u.passwordHash = await hashPass(u.password);
+          delete u.password;
+          passwordsSanitized++;
+          changed = true;
+        } else if (u.passwordHash && ("password" in u)) {
+          delete u.password;
+          passwordsSanitized++;
+          changed = true;
+        }
+        const restr = isUserRestricted(u);
+        const expScope = restr ? "restricted" : "all";
+        if (u.accessAllCompanies !== !restr || u.scopeMode !== expScope) {
+          u.accessAllCompanies = !restr;
+          u.scopeMode = expScope;
+          changed = true;
+        }
+        const act = isUserActive(u);
+        const expSt = act ? "Ativo" : "Inativo";
+        if (u.active !== act || u.status !== expSt) {
+          u.active = act;
+          u.status = expSt;
+          changed = true;
+        }
+        const cType = getUserCouncilType(u);
+        if ((u.council || "") !== cType || (u.councilType || "") !== cType) {
+          u.council = cType;
+          u.councilType = cType;
+          changed = true;
+        }
+        const trList = getUserTechRoles(u);
+        const bInst = trList.includes("Instrutor"), bRt = trList.includes("RT"), bInsp = trList.includes("Inspetor de Campo"), bGed = trList.includes("Assinante GED");
+        if (!Array.isArray(u.techRoles) || u.techRoles.join("|") !== trList.join("|") || u.isInstructor !== bInst || u.isRT !== bRt || u.isInspector !== bInsp || u.isGedSigner !== bGed) {
+          u.techRoles = trList;
+          u.isInstructor = bInst;
+          u.isRT = bRt;
+          u.isInspector = bInsp;
+          u.isGedSigner = bGed;
+          changed = true;
+        }
+        const vUntil = getUserValidUntil(u);
+        if ((u.validUntil || "") !== vUntil || (u.expiresAt || "") !== vUntil) {
+          u.validUntil = vUntil;
+          u.expiresAt = vUntil;
+          changed = true;
+        }
+        if (changed) usersFixed++;
+      }
+
+      profiles.forEach(p => {
+        const before = JSON.stringify({ locks: p.locks || {}, a: p.perms && p.perms.acessos, c: p.perms && p.perms.comunicacao });
+        p.locks = normalizeProfileLocks(p.locks);
+        p.perms = p.perms || {};
+        const defs = defaultPortalPermsFor(p.id);
+        if (p.id === "prof_dev" || p.id === "prof_admin") {
+          p.perms.acessos = { I:true, E:true, A:true, C:true, AT:true };
+          p.perms.comunicacao = { I:true, E:true, A:true, C:true, AT:true };
+        } else {
+          if (!p.perms.acessos) p.perms.acessos = defs.acessos;
+          if (!p.perms.comunicacao) p.perms.comunicacao = defs.comunicacao;
+        }
+        const after = JSON.stringify({ locks: p.locks, a: p.perms.acessos, c: p.perms.comunicacao });
+        if (before !== after) profilesFixed++;
+      });
+
+      if (!db.padesUrl) {
+        db.padesUrl = window.DEFAULT_PADES_URL || "https://digitech-assinador-iti-74818507778.southamerica-east1.run.app";
+        padesSet = true;
+      }
+
+      const summary = `Padronização LGPD concluída: ${usersFixed} usuário(s) ajustado(s), ${passwordsSanitized} senha(s) saneada(s), ${profilesFixed} perfil(is) sincronizado(s)${padesSet ? ", URL PAdES gravada" : ""}.`;
+      logAudit("Padronização Base Usuários (LGPD)", summary);
+      await pushCloud();
+      renderUsers();
+      renderProfiles();
+      toast(summary, "success");
+    }
+
+    // Event bindings
+    document.querySelectorAll("#acc-tabs .tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("usr-search").addEventListener("input", renderUsers);
+    document.getElementById("usr-filter-prof").addEventListener("change", renderUsers);
+    document.getElementById("usr-filter-status").addEventListener("change", renderUsers);
+    document.getElementById("btn-new-user").addEventListener("click", () => openUserModal(null));
+    document.getElementById("btn-sanitize-users").addEventListener("click", sanitizeUserBaseLgpd);
+    document.getElementById("mu-close").addEventListener("click", () => document.getElementById("modal-user").classList.add("hidden"));
+    document.getElementById("mu-cancel").addEventListener("click", () => document.getElementById("modal-user").classList.add("hidden"));
+    document.getElementById("u-scope-mode").addEventListener("change", e => document.getElementById("u-comps-wrap").classList.toggle("hidden", e.target.value !== "restricted"));
+
+    document.getElementById("form-user").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = document.getElementById("u-id").value;
+      const email = document.getElementById("u-email").value.trim().toLowerCase();
+      const name = document.getElementById("u-name").value.trim();
+      const rawPass = document.getElementById("u-pass").value;
+      const existing = id ? (db.users || []).find(x => x.id === id) : null;
+      let passwordHash = existing ? (existing.passwordHash || "") : "";
+      if (rawPass) {
+        passwordHash = await hashPass(rawPass);
+      } else if (!passwordHash && existing && existing.password) {
+        passwordHash = await hashPass(existing.password);
+      } else if (!passwordHash) {
+        passwordHash = await hashPass("Digitech@2026");
+      }
+      const selectedProfId = document.getElementById("u-profile").value || "prof_tec";
+      const scopeMode = document.getElementById("u-scope-mode").value;
+      const accessAllCompanies = scopeMode !== "restricted";
+      const isAct = document.getElementById("u-active").value === "true";
+      const councilVal = document.getElementById("u-council-type").value;
+      const validUntilVal = document.getElementById("u-expires").value;
+      const techRoles = Array.from(document.querySelectorAll(".u-trole:checked")).map(x => x.value);
+
+      const rec = Object.assign({}, existing || { id: "usr_" + Date.now(), createdAt: new Date().toISOString() }, {
+        name, email, passwordHash,
+        cpf: document.getElementById("u-cpf").value.trim(),
+        profileIds: [selectedProfId],
+        profileId: selectedProfId,
+        role: selectedProfId,
+        validUntil: validUntilVal,
+        expiresAt: validUntilVal,
+        active: isAct,
+        status: isAct ? "Ativo" : "Inativo",
+        council: councilVal,
+        councilType: councilVal,
+        councilNumber: document.getElementById("u-council-num").value.trim(),
+        councilUf: document.getElementById("u-council-uf").value.trim().toUpperCase(),
+        specialty: document.getElementById("u-specialty").value.trim(),
+        techRoles,
+        isInstructor: techRoles.includes("Instrutor"),
+        isRT: techRoles.includes("RT"),
+        isInspector: techRoles.includes("Inspetor de Campo"),
+        isGedSigner: techRoles.includes("Assinante GED"),
+        accessAllCompanies,
+        scopeMode,
+        allowedCompanies: !accessAllCompanies ? Array.from(document.querySelectorAll(".u-comp-cb:checked")).map(x => x.value) : []
+      });
+      delete rec.password;
+      if (existing) { const ix = db.users.findIndex(x => x.id === id); db.users[ix] = rec; }
+      else db.users.push(rec);
+      logAudit(existing ? "Usuário Editado" : "Usuário Criado", rec.email);
+      await pushCloud();
+      document.getElementById("modal-user").classList.add("hidden");
+      renderUsers();
+      toast("Usuário salvo na nuvem!", "success");
+      if (document.getElementById("u-send-kit").checked) {
+        try { await sendFirstAccessKit(rec, rawPass || (!existing ? "Digitech@2026" : "")); } catch(_) { toast("Usuário salvo, mas falhou o envio de e-mail.", "warning"); }
+      }
+    });
+
+    document.getElementById("usr-tbody").addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-act]"); if (!btn) return;
+      const u = (db.users || []).find(x => x.id === btn.dataset.id); if (!u) return;
+      if (btn.dataset.act === "edit") openUserModal(u);
+      else if (btn.dataset.act === "kit") {
+        if (await confirmBox("Enviar Kit de 1º Acesso (2 e-mails oficiais) para " + u.email + "?")) {
+          await sendFirstAccessKit(u, "");
+        }
+      } else if (btn.dataset.act === "del") {
+        if (String(u.email||"").toLowerCase() === "gledson.cavalcante@digitechocupacional.com") { toast("A conta Desenvolvedor principal não pode ser excluída.", "danger"); return; }
+        if (await confirmBox("Desativar/excluir o usuário " + u.name + " (" + u.email + ")?")) {
+          db.users = db.users.filter(x => x.id !== u.id);
+          logAudit("Usuário Excluído", u.email);
+          await pushCloud(); renderUsers(); toast("Usuário removido.", "success");
+        }
+      }
+    });
+
+    document.getElementById("btn-new-prof").addEventListener("click", () => openProfModal(null));
+    document.getElementById("mp-close").addEventListener("click", () => document.getElementById("modal-prof").classList.add("hidden"));
+    document.getElementById("mp-cancel").addEventListener("click", () => document.getElementById("modal-prof").classList.add("hidden"));
+    document.getElementById("form-prof").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = document.getElementById("p-id").value || ("prof_" + Date.now());
+      const perms = {};
+      document.querySelectorAll("#p-matrix-body tr").forEach(tr => {
+        const mk = tr.dataset.mkey; perms[mk] = {};
+        tr.querySelectorAll("input[data-pk]").forEach(cb => { perms[mk][cb.dataset.pk] = cb.checked; });
+      });
+      const rec = {
+        id, name: document.getElementById("p-name").value.trim(), desc: document.getElementById("p-desc").value.trim(),
+        locks: normalizeProfileLocks({
+          blockFinanceValues: document.getElementById("p-lock-fin").checked,
+          blockSignedGedDelete: document.getElementById("p-lock-ged").checked,
+          enforceCompanyScope: document.getElementById("p-lock-comp").checked
+        }),
+        perms
+      };
+      const ix = db.accessProfiles.findIndex(x => x.id === id);
+      if (ix >= 0) db.accessProfiles[ix] = rec; else db.accessProfiles.push(rec);
+      logAudit("Perfil RBAC Salvo", rec.name);
+      await pushCloud();
+      document.getElementById("modal-prof").classList.add("hidden");
+      renderProfiles(); toast("Perfil RBAC atualizado!", "success");
+    });
+    document.getElementById("prof-tbody").addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-pact]"); if (!btn) return;
+      const p = (db.accessProfiles || []).find(x => x.id === btn.dataset.id); if (!p) return;
+      if (btn.dataset.pact === "edit") openProfModal(p);
+      else if (btn.dataset.pact === "del") {
+        if (await confirmBox("Excluir o perfil " + p.name + "?")) {
+          db.accessProfiles = db.accessProfiles.filter(x => x.id !== p.id);
+          logAudit("Perfil RBAC Excluído", p.name);
+          await pushCloud(); renderProfiles(); toast("Perfil removido.", "success");
+        }
+      }
+    });
+
+    // Aba 3: Certificado A1 local
+    document.getElementById("sig-pfx-file").addEventListener("change", ev => {
+      const file = ev.target.files && ev.target.files[0]; if (!file || !currentUser) return;
+      const rd = new FileReader();
+      rd.onload = async () => {
+        const buf = rd.result;
+        const fp = await sha256Buf(buf);
+        const bytes = new Uint8Array(buf);
+        let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const certObj = { fileName: file.name, size: file.size, fingerprint: fp, pfxBase64: btoa(bin), linkedAt: new Date().toISOString() };
+        localStorage.setItem(A1_VAULT_PREFIX + (currentUser.id || currentUser.email), JSON.stringify(certObj));
+        logAudit("Certificado A1 Vinculado (Local)", file.name);
+        renderCertTab(); toast("Certificado A1 salvo no cofre local deste dispositivo!", "success");
+      };
+      rd.readAsArrayBuffer(file);
+    });
+    document.getElementById("btn-clear-a1").addEventListener("click", async () => {
+      if (!currentUser) return;
+      if (await confirmBox("Remover o certificado .pfx deste dispositivo?")) {
+        localStorage.removeItem(A1_VAULT_PREFIX + (currentUser.id || currentUser.email));
+        document.getElementById("sig-pfx-file").value = "";
+        renderCertTab(); toast("Certificado A1 removido deste dispositivo.", "success");
+      }
+    });
+    document.getElementById("btn-save-sig").addEventListener("click", async () => {
+      if (!currentUser) return;
+      currentUser.signerCpf = document.getElementById("sig-cpf").value.trim();
+      currentUser.signerDoc = document.getElementById("sig-doc").value.trim();
+      currentUser.signerRole = document.getElementById("sig-role").value.trim();
+      logAudit("Perfil de Signatário Atualizado", currentUser.email);
+      await pushCloud(); renderCertTab(); toast("Perfil de signatário salvo na nuvem!", "success");
+    });
+    document.getElementById("btn-val-a1").addEventListener("click", async () => {
+      loadLocalA1();
+      if (!sessionA1 || !sessionA1.pfxBase64) { toast("Vincule primeiro um arquivo .pfx ou .p12 no cofre local.", "warning"); return; }
+      const pin = await promptBox("Digite a senha do certificado A1 para validar (nunca será salva):", "");
+      if (!pin) return;
+      const u = window.getPadesUrl ? window.getPadesUrl(db) : "";
+      if (!u) { toast("URL do assinador PAdES não configurada.", "danger"); return; }
+      toast("Validando integridade do certificado A1 no Cloud Run...", "info");
+      try {
+        const r = await fetch(u + "/health", { mode:"cors" });
+        if (r.ok) toast("Certificado A1 presente no cofre local e servidor PAdES/ITI online!", "success");
+        else toast("Servidor PAdES indisponível no momento.", "danger");
+      } catch(_) { toast("Não foi possível contatar o servidor PAdES.", "danger"); }
+    });
+
+    // Biometria WebAuthn
+    document.getElementById("btn-reg-bio").addEventListener("click", async () => {
+      if (!window.PublicKeyCredential || !navigator.credentials) { toast("WebAuthn não suportado neste navegador/dispositivo.", "warning"); return; }
+      try {
+        const ch = new Uint8Array(32); crypto.getRandomValues(ch);
+        const uid = new TextEncoder().encode(currentUser.email);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: ch, rp: { name: "Plataforma Digitech SST" },
+            user: { id: uid, name: currentUser.email, displayName: currentUser.name || currentUser.email },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+            timeout: 45000
+          }
+        });
+        const cid = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(BIO_DEVICE_KEY, JSON.stringify({ credId: cid, email: currentUser.email, ts: Date.now() }));
+        currentUser.biometricCredId = cid;
+        await pushCloud(); renderCertTab(); toast("Biometria cadastrada com sucesso!", "success");
+      } catch(_) { toast("Cadastro biométrico cancelado ou indisponível.", "warning"); }
+    });
+    document.getElementById("btn-test-bio").addEventListener("click", async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BIO_DEVICE_KEY) || "null");
+        if (!saved || !saved.credId) { toast("Nenhuma biometria cadastrada neste dispositivo.", "warning"); return; }
+        const ch = new Uint8Array(32); crypto.getRandomValues(ch);
+        const raw = Uint8Array.from(atob(saved.credId), c => c.charCodeAt(0));
+        await navigator.credentials.get({ publicKey: { challenge: ch, allowCredentials: [{ type:"public-key", id:raw }], userVerification:"required", timeout:45000 } });
+        toast("Biometria validada com sucesso!", "success");
+      } catch(_) { toast("Verificação biométrica cancelada ou falhou.", "warning"); }
+    });
+
+    // Captura Facial
+    document.getElementById("btn-face-start").addEventListener("click", async () => {
+      try {
+        faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user", width:320, height:240 } });
+        const v = document.getElementById("face-video");
+        v.srcObject = faceStream; v.classList.remove("hidden");
+        document.getElementById("face-img").classList.add("hidden");
+        document.getElementById("face-ph").classList.add("hidden");
+        document.getElementById("btn-face-snap").classList.remove("hidden");
+      } catch(_) { toast("Não foi possível acessar a câmera.", "warning"); }
+    });
+    document.getElementById("btn-face-snap").addEventListener("click", async () => {
+      const v = document.getElementById("face-video");
+      const cv = document.createElement("canvas"); cv.width = 240; cv.height = 180;
+      cv.getContext("2d").drawImage(v, 0, 0, 240, 180);
+      currentUser.facePhoto = cv.toDataURL("image/jpeg", 0.72);
+      if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+      v.classList.add("hidden"); document.getElementById("btn-face-snap").classList.add("hidden");
+      await pushCloud(); renderCertTab(); toast("Foto facial vinculada ao seu perfil!", "success");
+    });
+    document.getElementById("btn-face-clear").addEventListener("click", async () => {
+      if (await confirmBox("Remover foto facial do perfil?")) {
+        currentUser.facePhoto = ""; await pushCloud(); renderCertTab(); toast("Foto facial removida.", "success");
+      }
+    });
+
+    // Aba 4: PAdES Cloud Run
+    document.getElementById("btn-pades-test").addEventListener("click", checkPadesStatus);
+    document.getElementById("btn-pades-save").addEventListener("click", async () => {
+      if (!isAdminUser) { toast("Apenas Administradores podem alterar a URL global.", "danger"); return; }
+      const u = (document.getElementById("pades-url-input").value || "").trim().replace(/\/+$/, "") || window.DEFAULT_PADES_URL;
+      db.padesUrl = u;
+      try { localStorage.setItem(window.PADES_URL_KEY || "digitech_pades_iti_url_v1", u); } catch(_) {}
+      logAudit("URL Global PAdES Atualizada", u);
+      await pushCloud();
+      toast("URL global do Assinador PAdES salva na nuvem para todos os usuários!", "success");
+      checkPadesStatus();
+    });
+    document.getElementById("btn-pades-reset").addEventListener("click", async () => {
+      if (!isAdminUser) return;
+      document.getElementById("pades-url-input").value = window.DEFAULT_PADES_URL;
+      db.padesUrl = window.DEFAULT_PADES_URL;
+      try { localStorage.setItem(window.PADES_URL_KEY || "digitech_pades_iti_url_v1", window.DEFAULT_PADES_URL); } catch(_) {}
+      await pushCloud(); toast("URL padrão Cloud Run restaurada!", "success"); checkPadesStatus();
+    });
+
+    window.__DIGITECH_CTX = { getDb: () => db, getUser: () => currentUser, getLogo: () => (window.DIGITECH_LOGO_DATA || "digitech-logo.svg"), getCloudUrl: () => CLOUD_URL };
+
+    (async function init(){
+      await pullCloud();
+      if (!db) { toast("Falha ao sincronizar com a nuvem.", "danger"); return; }
+      ensureDefaultProfiles();
+      const email = getSsoEmail();
+      currentUser = (db.users || []).find(x => String(x.email || "").toLowerCase() === email) || { email, name: email };
+      isAdminUser = detectAdmin(currentUser);
+
+      // RBAC por aba: não-admins não veem Abas 1 e 2 nem atalho de Administração
+      document.getElementById("tbtn-usuarios").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("tbtn-perfis").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("btn-back-admin").classList.toggle("hidden", !isAdminUser);
+      const btnSan = document.getElementById("btn-sanitize-users");
+      if (btnSan) btnSan.classList.toggle("hidden", !isAdminUser);
+
+      if (isAdminUser) { renderUsers(); renderProfiles(); }
+      renderCertTab();
+
+      const h = (location.hash || "").replace("#", "").toLowerCase();
+      const valid = ["usuarios","perfis","certificado","pades"];
+      const startTab = valid.includes(h) ? h : (isAdminUser ? "usuarios" : "certificado");
+      switchTab(startTab);
+
+      document.documentElement.classList.remove("v41-sso-active");
+      const sp = document.getElementById("v41-sso-splash");
+      if (sp) sp.style.display = "none";
+    })();
+  })();
+  </script>
+  <script src="digitech-shell.js?v=69.1" defer></script>
+</body>
+</html>

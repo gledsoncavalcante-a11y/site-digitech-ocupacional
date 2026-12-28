@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B68B8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Digitech SST">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>Central de Plataformas — Digitech Ocupacional SST</title>
+  <link rel="icon" type="image/svg+xml" href="digitech-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style>
+    :root {
+      --primary: #073B6E;
+      --primary-light: #0B68B8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 0.83rem;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.16s ease;
+      text-decoration: none; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--primary-light); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+
+    input {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.88rem; font-family: inherit;
+    }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+
+    /* LOGIN */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #072B52 0%, #0B5AA2 60%, #0ea5e9 100%);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 20px;
+      padding: 32px 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+
+    /* HUB SHELL */
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 12px 26px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 26px 22px 48px; }
+
+    .hero {
+      background: linear-gradient(135deg, #072B52 0%, #0B5AA2 100%);
+      color: #fff; border-radius: 18px; padding: 26px 28px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;
+      box-shadow: 0 12px 30px rgba(7,59,110,0.18);
+    }
+    .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-pill {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 10px 16px; min-width: 120px; text-align: center;
+    }
+    .stat-pill .val { font-size: 1.35rem; font-weight: 800; }
+    .stat-pill .lbl { font-size: 0.7rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+
+    .sec-title {
+      font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em;
+      color: #475569; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px;
+    }
+
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .portal-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .portal-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(15,23,42,0.08); }
+    .portal-top { padding: 18px 20px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .portal-ico { width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .portal-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .portal-desc { font-size: 0.85rem; color: #475569; line-height: 1.5; }
+    .portal-audience { font-size: 0.75rem; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 10px; }
+    .portal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .cloud-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .cloud-link {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-decoration: none; color: var(--text); transition: border-color 0.15s;
+    }
+    .cloud-link:hover { border-color: var(--primary-light); background: #f8fafc; }
+
+    #toast-box {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px; }
+      .container { padding: 16px 14px 36px; }
+      .hero { padding: 20px 18px; }
+      .portal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<style id="v41-sso-guard-css">
+  html.v41-sso-active #login-screen,
+  html.v41-sso-active #login-view { display: none !important; visibility: hidden !important; }
+  #v41-sso-splash {
+    position: fixed; inset: 0; z-index: 99998; display: none;
+    align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html.v41-sso-active #v41-sso-splash { display: flex !important; }
+  .v41-spin {
+    width: 40px; height: 40px; border: 3.5px solid rgba(255,255,255,0.28);
+    border-top-color: #fff; border-radius: 50%; animation: v41spin 0.75s linear infinite;
+  }
+  @keyframes v41spin { to { transform: rotate(360deg); } }
+</style>
+<script id="v41-sso-guard-js">
+(function(){
+  try {
+    var raw = localStorage.getItem("digitech_admin_sso_v1");
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.email && s.ts && (Date.now() - Number(s.ts)) <= 8*3600*1000) {
+        document.documentElement.classList.add("v41-sso-active");
+      }
+    }
+  } catch(_) {}
+})();
+</script>
+
+<style id="v60-hub-login-css">
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 55%, #0284C7 100%) !important;
+  }
+  #login-screen.hidden { display: none !important; }
+  .v60-login-wrap {
+    width: 100%;
+    max-width: 860px;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    box-shadow: 0 24px 60px rgba(7, 59, 110, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .v60-login-left {
+    background: linear-gradient(155deg, #073B6E 0%, #0B68B8 100%);
+    color: #ffffff;
+    padding: 42px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .v60-logo-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    width: fit-content;
+    margin-bottom: 28px;
+  }
+  .v60-logo-pill img { height: 38px; object-fit: contain; display: block; }
+  .v60-login-left h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 14px;
+    color: #ffffff;
+  }
+  .v60-login-left p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #dbeafe;
+    margin: 0;
+  }
+  .v60-login-left-ftr {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.76rem;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+  .v60-login-right {
+    padding: 42px 38px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .v60-mobile-logo { display: none; text-align: center; margin-bottom: 18px; }
+  .v60-mobile-logo img { height: 42px; object-fit: contain; }
+  .v60-login-right h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px;
+  }
+  .v60-login-right .v60-sub {
+    font-size: 0.84rem;
+    color: #64748b;
+    margin: 0 0 22px;
+  }
+  .v60-login-right label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .v60-login-right input[type="email"],
+  .v60-login-right input[type="password"],
+  .v60-login-right input[type="text"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    background: #f8fafc;
+    color: #0f172a;
+    box-sizing: border-box;
+    transition: border-color .15s, background .15s;
+  }
+  .v60-login-right input:focus {
+    outline: none;
+    border-color: #0B68B8;
+    background: #ffffff;
+  }
+  .v60-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 2px 0 6px;
+  }
+  .v60-forgot-link {
+    background: none;
+    border: none;
+    color: #0B68B8;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .v60-forgot-link:hover { text-decoration: underline; }
+  .v60-submit-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #0B68B8 0%, #073B6E 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(11, 104, 184, 0.28);
+  }
+  .v60-submit-btn:hover { opacity: 0.95; }
+  .v60-rec-ov {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15, 23, 42, 0.62);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .v60-rec-ov.hidden { display: none !important; }
+  .v60-rec-box {
+    width: 100%; max-width: 430px; background: #fff; border-radius: 16px;
+    padding: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+  @media (max-width: 768px) {
+    .v60-login-wrap { grid-template-columns: 1fr; max-width: 430px; }
+    .v60-login-left { display: none !important; }
+    .v60-mobile-logo { display: block; }
+    .v60-login-right { padding: 30px 24px; }
+  }
+</style>
+
+<style id="v63-hub-exec-css">
+  /* ==================== HUB EXECUTIVO SST v63.0 (CORES SÓLIDAS) ==================== */
+  body { background: #f1f5f9; }
+  .container { max-width: 1280px !important; margin: 0 auto; padding: 24px 24px 36px !important; }
+
+  /* Hero Sólido Executivo (White-Label Ready) */
+  .hero {
+    background: var(--navy, #073B6E) !important;
+    border-left: 5px solid var(--primary, #0B68B8) !important;
+    color: #ffffff; border-radius: 14px !important;
+    padding: 24px 28px !important; margin-bottom: 24px !important;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;
+    box-shadow: 0 6px 20px rgba(7, 59, 110, 0.14) !important;
+  }
+  .hero h1 { font-size: 1.48rem !important; font-weight: 800 !important; letter-spacing: -0.015em; margin-bottom: 5px !important; color: #ffffff !important; }
+  .hero p { font-size: 0.87rem !important; color: #dbeafe !important; max-width: 580px; line-height: 1.5; }
+  .hero-scope-badge {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2); font-size: 0.72rem; font-weight: 700; color: #e0f2fe;
+  }
+  .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255, 255, 255, 0.11) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 11px !important; padding: 11px 18px !important;
+    min-width: 132px; text-align: center;
+  }
+  .stat-pill .val { font-size: 1.42rem !important; font-weight: 800 !important; color: #ffffff; }
+  .stat-pill .lbl { font-size: 0.69rem !important; color: #bfdbfe; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; font-weight: 700; }
+
+  /* Barra de Edição de Layout (Personalizar Hub) */
+  #v63-hub-edit-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: #ffffff; border: 2px solid var(--primary, #0B68B8); border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(11, 104, 184, 0.12);
+    position: sticky; top: 70px; z-index: 250;
+  }
+  #v63-hub-edit-bar.active { display: flex; }
+  .v63-edit-cols { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 9px; }
+  .v63-col-btn {
+    border: none; background: transparent; color: #475569; font-weight: 700; font-size: 0.78rem;
+    padding: 6px 11px; border-radius: 7px; cursor: pointer; font-family: inherit;
+  }
+  .v63-col-btn.active { background: var(--navy, #073B6E); color: #ffffff; }
+
+  /* Títulos de Seção */
+  .sec-title {
+    font-size: 0.78rem !important; font-weight: 800 !important; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #334155 !important; margin: 26px 0 13px !important;
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 7px; border-bottom: 1px solid #e2e8f0;
+  }
+  .sec-title svg { width: 16px; height: 16px; color: var(--primary, #0B68B8); }
+
+  /* Grade Configurável (2, 3 ou 4 colunas no desktop; 1 no mobile) */
+  .portal-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+  .portal-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .portal-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .portal-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+  /* Cards Executivos com Cores Sólidas (Sem Degradês Pesados) */
+  .portal-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 4px solid var(--card-accent, #073B6E) !important;
+    border-radius: 13px !important;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+    position: relative;
+  }
+  .portal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border-color: #cbd5e1 !important;
+  }
+  .portal-card.v63-card-hidden-edit {
+    opacity: 0.48; border-style: dashed !important; background: #f8fafc !important;
+  }
+  .portal-card.v63-drag-over {
+    outline: 2px dashed var(--primary, #0B68B8); outline-offset: 2px;
+  }
+  .v63-card-head {
+    padding: 18px 18px 10px;
+    display: flex; align-items: flex-start; gap: 13px;
+  }
+  .v63-card-ico {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: var(--card-accent, #073B6E); color: #ffffff;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .v63-card-ico svg { width: 22px; height: 22px; }
+  .v63-card-meta { flex: 1; min-width: 0; }
+  .v63-card-eyebrow {
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--card-accent, #0B68B8); margin-bottom: 3px;
+  }
+  .v63-card-title {
+    font-size: 1.03rem; font-weight: 800; color: #0f172a; line-height: 1.25; margin: 0;
+  }
+  .portal-body {
+    padding: 6px 18px 18px !important; flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 13px !important;
+  }
+  .portal-desc { font-size: 0.84rem !important; color: #475569 !important; line-height: 1.52 !important; margin: 0; }
+  .portal-audience {
+    font-size: 0.74rem !important; color: #64748b !important;
+    background: #f8fafc !important; border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important; padding: 7px 10px !important; line-height: 1.4;
+  }
+  .portal-audience strong { color: #334155; }
+  .portal-actions { display: flex; gap: 8px; align-items: center; }
+  .v63-open-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 13px; border-radius: 9px; font-weight: 700; font-size: 0.82rem;
+    background: var(--card-accent, var(--primary, #0B68B8)); color: #ffffff !important;
+    text-decoration: none !important; border: none; cursor: pointer; transition: filter 0.14s;
+  }
+  .v63-open-btn:hover { filter: brightness(0.92); }
+  .v63-open-btn svg { width: 15px; height: 15px; }
+  .v63-copy-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 9px 11px; border-radius: 9px; font-weight: 700; font-size: 0.78rem;
+    background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+    cursor: pointer; transition: background 0.14s, border-color 0.14s; font-family: inherit;
+  }
+  .v63-copy-btn:hover { background: #f8fafc; border-color: var(--primary, #0B68B8); color: var(--navy, #073B6E); }
+  .v63-copy-btn svg { width: 14px; height: 14px; }
+
+  /* Controles do Modo de Edição dentro do Card */
+  .v63-card-edit-ctrl {
+    display: none; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 12px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+    cursor: grab;
+  }
+  body.v63-hub-editing .v63-card-edit-ctrl { display: flex; }
+  .v63-edit-mini-btn {
+    border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+    border-radius: 7px; padding: 4px 8px; font-size: 0.74rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+  }
+  .v63-edit-mini-btn:hover { border-color: var(--primary, #0B68B8); color: var(--primary, #0B68B8); }
+  .v63-edit-mini-btn.is-hidden { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+
+  /* Infraestrutura em Nuvem */
+  .cloud-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .cloud-link {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    text-decoration: none; color: #0f172a; transition: border-color 0.15s, background 0.15s;
+  }
+  .cloud-link:hover { border-color: var(--primary, #0B68B8); background: #f8fafc; }
+
+  @media (max-width: 1100px) {
+    .portal-grid, .portal-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 680px) {
+    .container { padding: 16px 14px 28px !important; }
+    .hero { padding: 20px 18px !important; }
+    .portal-grid, .portal-grid.cols-2, .portal-grid.cols-3, .portal-grid.cols-4 { grid-template-columns: 1fr !important; }
+  }
+</style>
+<link id="v65-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<style id="v67-instant-paint-css">
+  @view-transition { navigation: auto; }
+  html, body { background: #f1f5f9; }
+</style>
+<link rel="stylesheet" href="digitech-shell.css?v=69" />
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "href_matches": "*.html" },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+<script id="v67-perf-swr-js">
+(function(){
+  if (window.__v67SwrInstalled) return;
+  window.__v67SwrInstalled = true;
+  window.__v61SwrInstalled = true;
+
+  const DB_KEY = "digitech_gestao_treinamentos_v1";
+  const TS_KEY = "digitech_last_sync_ts";
+  const COOLDOWN_MS = 50000; // 50s cooldown inteligente entre pulls automáticos
+  const origFetch = window.fetch.bind(window);
+  window.__v61OrigFetch = origFetch;
+
+  function isDemoSeed(d){
+    if (!d || typeof d !== "object") return true;
+    if (d.__isSeed) return true;
+    const comps = Array.isArray(d.companies) ? d.companies : [];
+    const emps = Array.isArray(d.employees) ? d.employees : [];
+    if (comps.length <= 3 && emps.length <= 6 && comps.some(c => /alpha|beta|demo|exemplo/i.test(String(c.name||"")))) return true;
+    return false;
+  }
+  window.__digitechIsDemoSeed = isDemoSeed;
+
+  window.fetch = function(input, init){
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      const isAppsScript = url.indexOf("script.google.com/macros/s/") !== -1;
+
+      // 1. Proteção Anti-Wipe em PUSH (imediato quando válido, bloqueia seed/demo)
+      if (isAppsScript && init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string") {
+        try {
+          const bodyObj = JSON.parse(init.body);
+          if (bodyObj && bodyObj.action === "push") {
+            if (isDemoSeed(bodyObj.data)) {
+              return Promise.resolve(new Response(JSON.stringify({ ok: false, blocked: "anti_wipe_seed_guard" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+            localStorage.setItem(TS_KEY, String(Date.now()));
+          }
+        } catch(_) {}
+        return origFetch(input, init);
+      }
+
+      // 2. Cache-First SWR + Cooldown 50s em PULL
+      if (isAppsScript && url.indexOf("action=pull") !== -1) {
+        const force = Boolean(window.__v61ForceCloud);
+        window.__v61ForceCloud = false;
+        const lastTs = Number(localStorage.getItem(TS_KEY) || "0");
+        const raw = localStorage.getItem(DB_KEY);
+        if (!force && lastTs > 0 && raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && !isDemoSeed(parsed)) {
+              const age = Date.now() - lastTs;
+              // Só revalida em segundo plano se passou do cooldown de 50s
+              if (age >= COOLDOWN_MS) {
+                origFetch(input, init).then(r => r.json()).then(j => {
+                  if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+                    const prevUpd = parsed.updatedAt || "";
+                    const newUpd = j.data.updatedAt || "";
+                    localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+                    localStorage.setItem(TS_KEY, String(Date.now()));
+                    if (newUpd && newUpd !== prevUpd) {
+                      window.dispatchEvent(new CustomEvent("digitech:cloud-updated", { detail: { updatedAt: newUpd } }));
+                    }
+                  }
+                }).catch(() => {});
+              }
+              return Promise.resolve(new Response(JSON.stringify({ ok: true, data: parsed, cached: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+          } catch(_) {}
+        }
+        // Sem cache válido ou Sync manual: busca ao vivo e atualiza cache
+        return origFetch(input, init).then(res => {
+          const clone = res.clone();
+          clone.json().then(j => {
+            if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+              localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+              localStorage.setItem(TS_KEY, String(Date.now()));
+            }
+          }).catch(() => {});
+          return res;
+        });
+      }
+    } catch(_) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
+</head>
+<body>
+<div id="v41-sso-splash">
+  <div class="v41-spin"></div>
+  <div style="font-size:1.05rem;font-weight:800;letter-spacing:0.03em;">DIGITECH OCUPACIONAL SST</div>
+  <div style="font-size:0.82rem;color:#bfdbfe;">Sessão única autenticada — Carregando portal...</div>
+</div>
+
+    <!-- LOGIN OFICIAL UNIFICADO (v60) -->
+  <div id="login-screen">
+    <div class="v60-login-wrap">
+      <div class="v60-login-left">
+        <div>
+          <div class="v60-logo-pill">
+            <img id="login-logo" alt="Digitech Ocupacional" />
+          </div>
+          <h1>Seja bem-vindo ao mundo digital em SST</h1>
+          <p>Gestão Integrada de Treinamentos, CIPA, Inspeções, Digitech GED e Certificações em um único lugar.</p>
+        </div>
+        <div class="v60-login-left-ftr">• Digitech Ocupacional • Saúde e Segurança do Trabalho</div>
+      </div>
+      <div class="v60-login-right">
+        <div class="v60-mobile-logo">
+          <img id="login-logo-mobile" alt="Digitech Ocupacional" />
+        </div>
+        <h2>Acessar Plataforma</h2>
+        <p class="v60-sub">Entre com seu e-mail e senha corporativos</p>
+        <form id="hub-login-form" style="display:grid;gap:12px;">
+          <div>
+            <label for="hub-email">E-mail</label>
+            <input type="email" id="hub-email" required autocomplete="username" placeholder="seu.email@empresa.com.br" />
+          </div>
+          <div>
+            <label for="hub-pass">Senha</label>
+            <input type="password" id="hub-pass" required autocomplete="current-password" placeholder="Digite sua senha" />
+          </div>
+          <div class="v60-forgot-row">
+            <button type="button" class="v60-forgot-link" id="btn-open-recovery">Esqueci minha senha</button>
+          </div>
+          <button type="submit" class="v60-submit-btn">Entrar →</button>
+        </form>
+        <div id="hub-err" style="margin-top:12px;font-size:0.82rem;font-weight:600;color:#dc2626;text-align:center;min-height:18px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECUPERAÇÃO DE SENHA (v60) -->
+  <div id="v60-rec-modal" class="v60-rec-ov hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="v60-rec-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;color:#073B6E;font-size:1.05rem;">🔐 Recuperar Senha</h3>
+        <button type="button" onclick="document.getElementById('v60-rec-modal').classList.add('hidden')" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:#64748b;">✕</button>
+      </div>
+      <div id="v60-rec-step1">
+        <p style="font-size:0.82rem;color:#475569;margin:0 0 12px;">Informe seu e-mail cadastrado. Enviaremos um código de verificação de 6 dígitos válido por 15 minutos.</p>
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:4px;">E-mail cadastrado</label>
+        <input type="email" id="rec-email" placeholder="seu.email@empresa.com.br" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;box-sizing:border-box;margin-bottom:12px;" />
+        <button type="button" id="btn-rec-send" class="v60-submit-btn">Enviar Código por E-mail</button>
+      </div>
+      <div id="v60-rec-step2" class="hidden">
+        <p style="font-size:0.82rem;color:#059669;font-weight:600;margin:0 0 10px;">Código enviado! Verifique sua caixa de entrada e defina sua nova senha:</p>
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:4px;">Código (6 dígitos)</label>
+        <input type="text" id="rec-code" maxlength="6" placeholder="000000" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;box-sizing:border-box;margin-bottom:10px;letter-spacing:4px;font-weight:700;text-align:center;" />
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:4px;">Nova Senha (mín. 6 caracteres)</label>
+        <input type="password" id="rec-new-pass" placeholder="Digite sua nova senha" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;box-sizing:border-box;margin-bottom:10px;" />
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:4px;">Confirmar Nova Senha</label>
+        <input type="password" id="rec-new-pass2" placeholder="Repita a nova senha" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;box-sizing:border-box;margin-bottom:12px;" />
+        <button type="button" id="btn-rec-confirm" class="v60-submit-btn">Redefinir Senha e Entrar</button>
+      </div>
+      <div id="v60-rec-msg" style="margin-top:10px;font-size:0.8rem;font-weight:600;text-align:center;min-height:18px;"></div>
+    </div>
+  </div>
+
+  <!-- HUB PRINCIPAL -->
+  <div id="hub-shell" class="hidden">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img id="top-logo" style="height:32px;object-fit:contain;" alt="Digitech" />
+        <span class="badge badge-primary">CENTRAL DE PLATAFORMAS</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="hub-maint-pill" class="badge badge-success">🟢 OPERAÇÃO ONLINE</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-hub-sync">🔄 Atualizar Dados</button>
+        <span id="hub-user" style="font-size:0.8rem;font-weight:700;color:#334155;"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-v41-dev-mode" style="display:none;background:#1e293b;color:#fff;border-color:#1e293b;" onclick="window.openDevModal && window.openDevModal()">🛠️ Modo Desenvolvedor</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.DigitechV40 && window.DigitechV40.openComplianceHub()">📘 Políticas &amp; Manuais</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-hub-logout" style="color:#dc2626;border-color:#fecaca;">🚪 Sair</button>
+      </div>
+    </header>
+
+        <main class="container">
+      <!-- HERO EXECUTIVO SÓLIDO -->
+      <div class="hero">
+        <div>
+          <h1>Ecossistema Digitech Ocupacional SST</h1>
+          <p>Central integrada de governança, treinamentos, inspeções de campo, CIPA, PPP/LTCAT, financeiro e repositório documental GED.</p>
+          <div class="hero-scope-badge" id="hub-scope-badge">Escopo ativo: Todas as empresas liberadas</div>
+        </div>
+        <div class="hero-stats" id="hub-stats">
+          <div class="stat-pill" id="pill-courses"><div class="val" id="st-courses">—</div><div class="lbl">Cursos EAD</div></div>
+          <div class="stat-pill" id="pill-students"><div class="val" id="st-students">—</div><div class="lbl">Trabalhadores</div></div>
+          <div class="stat-pill" id="pill-pending"><div class="val" id="st-pending">—</div><div class="lbl">Cobranças Pend.</div></div>
+        </div>
+      </div>
+
+      <!-- BARRA DO MODO EDITAR TELA / ORDENAR CARDS -->
+      <div id="v63-hub-edit-bar">
+        <div>
+          <div style="font-size:0.92rem;font-weight:800;color:#073B6E;">Personalizar Central de Portais</div>
+          <div style="font-size:0.76rem;color:#64748b;">Arraste os cards ou use as setas para reordenar, oculte/exiba portais e ajuste as colunas.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="v63-edit-cols" role="group" aria-label="Colunas da grade">
+            <button type="button" class="v63-col-btn" data-cols="2">2 Colunas</button>
+            <button type="button" class="v63-col-btn active" data-cols="3">3 Colunas</button>
+            <button type="button" class="v63-col-btn" data-cols="4">4 Colunas</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="v63-hub-restore">Restaurar Padrão</button>
+          <button type="button" class="btn btn-outline btn-sm" id="v63-hub-cancel">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="v63-hub-save" style="background:#059669;">Salvar Layout</button>
+        </div>
+      </div>
+
+      <!-- CONTAINER DINÂMICO DOS PORTAIS (RENDERIZADO COM CORES SÓLIDAS, RBAC E LAYOUT DO USUÁRIO) -->
+      <div id="v63-hub-portals-root"></div>
+
+      </main>
+  </div>
+
+  <div id="toast-box" class="hidden"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const LOGO_DATA = (window.DIGITECH_LOGO_DATA || "digitech-logo.svg");
+      const CLOUD_URL = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+      const SESSION_KEY = "digitech_admin_sso_v1";
+
+      document.getElementById("login-logo").src = LOGO_DATA;
+      const _ml = document.getElementById("login-logo-mobile"); if (_ml) _ml.src = LOGO_DATA;
+      document.getElementById("top-logo").src = LOGO_DATA;
+
+      let db = null, currentUser = null;
+
+      function toast(msg) {
+        const el = document.getElementById("toast-box");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 3000);
+      }
+      async function hashPassword(plain) {
+        const buf = new TextEncoder().encode("gt_salt_2026::" + plain);
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      async function pullCloud() {
+        try {
+          const res = await fetch(CLOUD_URL + "?action=pull&_t=" + Date.now(), { mode: "cors", redirect: "follow", cache: "no-store" });
+          const j = await res.json();
+          if (j && j.ok && j.data) { db = j.data; if (!j.data.__isSeed) { try { localStorage.setItem("digitech_gestao_treinamentos_v1", JSON.stringify(j.data)); localStorage.setItem("digitech_last_sync_ts", String(Date.now())); } catch(_){} } return true; }
+        } catch (e) {}
+        return false;
+      }
+
+      function renderStats() {
+        if (!db) return;
+        const prods = db.eadProducts || [];
+        const emps = db.employees || [];
+        const orders = db.eadOrders || [];
+        const pend = orders.filter(o => !["aprovado","pago","cancelado"].includes(String(o.status || "").toLowerCase())).length;
+        document.getElementById("st-courses").textContent = prods.length;
+        document.getElementById("st-students").textContent = emps.length;
+        document.getElementById("st-pending").textContent = pend;
+        const maint = db.platformSettings && db.platformSettings.maintenanceMode === true;
+        const pill = document.getElementById("hub-maint-pill");
+        pill.textContent = maint ? "🚧 EM MANUTENÇÃO" : "🟢 OPERAÇÃO ONLINE";
+        pill.className = "badge " + (maint ? "badge-warning" : "badge-success");
+      }
+
+      function enterHub(user) {
+        currentUser = user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ email: user.email, name: user.name || user.email, ts: Date.now() }));
+        localStorage.setItem("digitech_sso_v1", JSON.stringify({ email: user.email, name: user.name || user.email, exp: Date.now() + 8 * 3600 * 1000 }));
+        try {
+          const _p = new URLSearchParams(window.location.search);
+          const _nx = _p.get("next");
+          if (_nx && /^[a-z0-9_-]+\.html$/i.test(_nx) && _nx !== "hub.html") { window.location.replace(_nx); return; }
+          const _pids = Array.isArray(user.profileIds) ? user.profileIds : (user.role ? [user.role] : []);
+          if (_pids.length === 1 && _pids[0] === "prof_aluno") { window.location.replace("aluno.html"); return; }
+        } catch(_) {}
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("hub-shell").classList.remove("hidden");
+        document.getElementById("hub-user").textContent = user.name || user.email;
+        // Enforce user.portalAccess visibility on internal portal cards
+        const pa = user.portalAccess || null;
+        if (pa) {
+          const map = { "index.html": pa.erp, "studio.html": pa.studio, "financeiro.html": pa.financeiro, "cipa.html": pa.cipa, "ppp.html": pa.ppp, "checklists.html": pa.checklists, "ged.html": pa.ged };
+          document.querySelectorAll(".portal-card").forEach(card => {
+            const link = card.querySelector("a[href]");
+            if (!link) return;
+            const href = link.getAttribute("href");
+            if (href in map && map[href] && map[href].consultar === false) {
+              card.style.display = "none";
+            } else {
+              card.style.display = "";
+            }
+          });
+        }
+        renderStats();
+      }
+
+      document.getElementById("hub-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("hub-email").value.trim().toLowerCase();
+        const pass = document.getElementById("hub-pass").value;
+        const err = document.getElementById("hub-err");
+        err.style.color = "#0B68B8";
+        err.textContent = "⏳ Conectando...";
+        const ok = await pullCloud();
+        if (!ok || !db) { err.style.color = "#dc2626"; err.textContent = "Erro de conexão com a nuvem."; return; }
+        const user = (db.users || []).find(u => String(u.email || "").toLowerCase() === email && u.active !== false && u.status !== "Inativo");
+        const hashed = await hashPassword(pass);
+        const passOk = user && (user.passwordHash ? (hashed === user.passwordHash) : Boolean(user.password && pass === user.password));
+        if (!passOk) {
+          err.style.color = "#dc2626"; err.textContent = "E-mail ou senha inválidos."; return;
+        }
+        if (!user.passwordHash || "password" in user) {
+          if (!user.passwordHash) user.passwordHash = hashed;
+          delete user.password;
+          try {
+            localStorage.setItem("digitech_gestao_treinamentos_v1", JSON.stringify(db));
+            if (!(window.__digitechIsDemoSeed && window.__digitechIsDemoSeed(db))) {
+              await fetch(CLOUD_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "push", token: "", data: db })
+              });
+            }
+          } catch (_) {}
+        }
+        err.textContent = "";
+        enterHub(user);
+      });
+
+      document.getElementById("btn-hub-sync").addEventListener("click", async () => {
+        toast("🔄 Atualizando indicadores...");
+        await pullCloud();
+        renderStats();
+        toast("✅ Indicadores atualizados!");
+      });
+
+      document.getElementById("btn-hub-logout").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem("digitech_sso_v1");
+        document.getElementById("hub-shell").classList.add("hidden");
+        document.getElementById("login-screen").classList.remove("hidden");
+      });
+
+      window.copyPortalLink = function (file) {
+        const base = window.location.href.replace(/[^/]*$/, "");
+        const url = base + file;
+        navigator.clipboard.writeText(url).then(() => toast("📋 Link copiado: " + url)).catch(async () => await window.digitechPrompt("Copie o link:", url));
+      };
+
+      (async function init() {
+        let saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!saved || !saved.email || (saved.ts && Date.now() - Number(saved.ts) > 8 * 3600 * 1000)) {
+          const s2 = JSON.parse(localStorage.getItem("digitech_sso_v1") || "null");
+          if (s2 && s2.email && (!s2.exp || s2.exp > Date.now())) saved = s2;
+          else saved = null;
+        }
+        if (saved && saved.email) {
+          await pullCloud();
+          const u = (db && db.users || []).find(x => String(x.email || "").toLowerCase() === saved.email.toLowerCase() && x.active !== false && x.status !== "Inativo");
+          if (u) enterHub(u);
+        }
+      })();
+    
+      
+      // === V60 PASSWORD RECOVERY (ESQUECI MINHA SENHA) ===
+      let _recState = null;
+      const btnOpenRec = document.getElementById("btn-open-recovery");
+      if (btnOpenRec) {
+        btnOpenRec.addEventListener("click", () => {
+          const pre = document.getElementById("hub-email")?.value?.trim() || "";
+          document.getElementById("rec-email").value = pre;
+          document.getElementById("v60-rec-step1").classList.remove("hidden");
+          document.getElementById("v60-rec-step2").classList.add("hidden");
+          document.getElementById("v60-rec-msg").textContent = "";
+          document.getElementById("v60-rec-modal").classList.remove("hidden");
+        });
+      }
+      const btnRecSend = document.getElementById("btn-rec-send");
+      if (btnRecSend) {
+        btnRecSend.addEventListener("click", async () => {
+          const em = (document.getElementById("rec-email").value || "").trim().toLowerCase();
+          const msg = document.getElementById("v60-rec-msg");
+          if (!em || em.indexOf("@") < 1) { msg.style.color = "#dc2626"; msg.textContent = "Informe um e-mail válido."; return; }
+          msg.style.color = "#0B68B8"; msg.textContent = "⏳ Verificando cadastro e enviando código...";
+          const ok = await pullCloud();
+          if (!ok || !db) { msg.style.color = "#dc2626"; msg.textContent = "Erro de conexão com a nuvem."; return; }
+          const u = (db.users || []).find(x => String(x.email || "").toLowerCase() === em && x.active !== false && x.status !== "Inativo");
+          if (!u) { msg.style.color = "#dc2626"; msg.textContent = "E-mail não encontrado ou usuário inativo."; return; }
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          try {
+            const res = await fetch(CLOUD_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "send_recovery_email", token: "", email: em, name: u.name || em, code })
+            }).then(r => r.json());
+            if (!res || !res.ok) throw new Error(res?.error || "Falha no envio do código.");
+            _recState = { email: em, code, exp: Date.now() + 15 * 60 * 1000 };
+            document.getElementById("v60-rec-step1").classList.add("hidden");
+            document.getElementById("v60-rec-step2").classList.remove("hidden");
+            msg.style.color = "#059669"; msg.textContent = "✅ Código enviado para " + em + ".";
+          } catch (e) {
+            msg.style.color = "#dc2626"; msg.textContent = "❌ " + (e.message || e);
+          }
+        });
+      }
+      const btnRecConf = document.getElementById("btn-rec-confirm");
+      if (btnRecConf) {
+        btnRecConf.addEventListener("click", async () => {
+          const msg = document.getElementById("v60-rec-msg");
+          const c = (document.getElementById("rec-code").value || "").trim();
+          const p1 = document.getElementById("rec-new-pass").value;
+          const p2 = document.getElementById("rec-new-pass2").value;
+          if (!_recState || Date.now() > _recState.exp) { msg.style.color = "#dc2626"; msg.textContent = "Código expirado. Solicite novamente."; return; }
+          if (c !== _recState.code) { msg.style.color = "#dc2626"; msg.textContent = "Código incorreto."; return; }
+          if (!p1 || p1.length < 6) { msg.style.color = "#dc2626"; msg.textContent = "A nova senha deve ter no mínimo 6 caracteres."; return; }
+          if (p1 !== p2) { msg.style.color = "#dc2626"; msg.textContent = "As senhas não conferem."; return; }
+          msg.style.color = "#0B68B8"; msg.textContent = "⏳ Salvando nova senha na nuvem...";
+          const u = (db.users || []).find(x => String(x.email || "").toLowerCase() === _recState.email);
+          if (!u) { msg.style.color = "#dc2626"; msg.textContent = "Usuário não localizado."; return; }
+          u.passwordHash = await hashPassword(p1);
+          delete u.password;
+          try {
+            await fetch(CLOUD_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "push", token: "", data: db })
+            });
+            localStorage.setItem("digitech_gestao_treinamentos_v1", JSON.stringify(db));
+            document.getElementById("v60-rec-modal").classList.add("hidden");
+            toast("✅ Senha redefinida com sucesso!");
+            enterHub(u);
+          } catch (e) {
+            msg.style.color = "#dc2626"; msg.textContent = "❌ Erro ao salvar na nuvem: " + (e.message || e);
+          }
+        });
+      }
+      // === /V60 PASSWORD RECOVERY ===
+
+      window.__DIGITECH_CTX = { getDb: () => db, getUser: () => currentUser, getLogo: () => LOGO_DATA, getCloudUrl: () => CLOUD_URL };
+    })();
+  </script>
+
+<!-- ==================== DIGITECH V40 GOVERNANCE, ISO & UNIVERSAL EMAIL ==================== -->
+<style id="digitech-v40-style">
+  .v40-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.62); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; z-index: 99990; padding: 16px;
+  }
+  .v40-backdrop.v40-hidden { display: none !important; }
+  .v40-modal {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 780px; max-height: 92vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(2,6,23,0.35); border: 1px solid #cbd5e1;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a;
+  }
+  .v40-modal-lg { max-width: 980px; }
+  .v40-head {
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+    padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .v40-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #fff; }
+  .v40-head-sub { font-size: 0.76rem; color: #bfdbfe; margin-top: 2px; }
+  .v40-close {
+    background: rgba(255,255,255,0.16); border: none; color: #fff; width: 32px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 700;
+  }
+  .v40-close:hover { background: rgba(255,255,255,0.28); }
+  .v40-body { padding: 18px 22px; overflow-y: auto; flex: 1; font-size: 0.88rem; line-height: 1.55; }
+  .v40-foot {
+    padding: 12px 22px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+    display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .v40-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 7px 13px;
+    border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .v40-btn:hover { background: #f1f5f9; }
+  .v40-btn-primary { background: #0B68B8; border-color: #0B68B8; color: #fff; }
+  .v40-btn-primary:hover { background: #073B6E; }
+  .v40-btn-success { background: #059669; border-color: #059669; color: #fff; }
+  .v40-btn-success:hover { background: #047857; }
+  .v40-btn-danger { background: #fff; border-color: #fecaca; color: #dc2626; }
+  .v40-btn-danger:hover { background: #fef2f2; }
+  .v40-field { margin-bottom: 10px; }
+  .v40-field label { display: block; font-size: 0.74rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+  .v40-input, .v40-textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 0.84rem; font-family: inherit; color: #0f172a; background: #fff;
+  }
+  .v40-input[readonly] { background: #f1f5f9; color: #334155; font-weight: 600; }
+  .v40-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
+  .v40-tab {
+    padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc;
+    color: #334155; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .v40-tab.active { background: #073B6E; color: #fff; border-color: #073B6E; }
+  .v40-doc-box {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px;
+    max-height: 55vh; overflow-y: auto;
+  }
+  .v40-doc-box h4 { color: #073B6E; margin: 14px 0 6px; font-size: 0.93rem; }
+  .v40-doc-box p, .v40-doc-box li { font-size: 0.84rem; color: #334155; }
+  .v40-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .v40-pill-iso { background: #dbeafe; color: #1e40af; }
+  .v40-pill-sec { background: #fef3c7; color: #92400e; }
+  .v40-pill-conf { background: #fee2e2; color: #991b1b; }
+  .v40-pill-pub { background: #dcfce7; color: #166534; }
+  .v40-admin-box {
+    margin-top: 14px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px 14px;
+  }
+  .v40-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
+  .v40-tbl th, .v40-tbl td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+  .v40-tbl th { background: #f1f5f9; color: #073B6E; font-weight: 800; }
+</style>
+
+<!-- MODAL: E-MAIL CORPORATIVO UNIVERSAL DIGITECH -->
+<div id="v40-email-modal" class="v40-backdrop v40-hidden">
+  <div class="v40-modal">
+    <div class="v40-head">
+      <div>
+        <h3 id="v40-em-title">📧 Enviar Documento por E-mail — Digitech Ocupacional</h3>
+        <div class="v40-head-sub">Corpo institucional Digitech + Anexo(s) em PDF no padrão documental controlado</div>
+      </div>
+      <button type="button" class="v40-close" onclick="window.DigitechV40.closeEmailModal()">✕</button>
+    </div>
+    <div class="v40-body">
+      <div class="v40-field">
+        <label>De (Remetente vinculado ao usuário logado)</label>
+        <input type="text" id="v40-em-from" class="v40-input" readonly />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="v40-field">
+          <label>Para (destinatários separados por vírgula ou ponto-e-vírgula) *</label>
+          <input type="text" id="v40-em-to" class="v40-input" placeholder="cliente@empresa.com.br; gestor@empresa.com.br" />
+        </div>
+        <div class="v40-field">
+          <label>Cópia (CC — opcional)</label>
+          <input type="text" id="v40-em-cc" class="v40-input" placeholder="copia@digitechocupacional.com" />
+        </div>
+      </div>
+      <div class="v40-field">
+        <label>Assunto do E-mail *</label>
+        <input type="text" id="v40-em-subj" class="v40-input" />
+      </div>
+      <div class="v40-field">
+        <label>Mensagem de Apresentação (inserida no corpo institucional Digitech)</label>
+        <textarea id="v40-em-msg" class="v40-textarea" rows="6"></textarea>
+      </div>
+      <div id="v40-em-att-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-size:0.8rem;color:#334155;"></div>
+      <div id="v40-em-status" style="margin-top:10px;font-size:0.83rem;font-weight:700;min-height:20px;"></div>
+    </div>
+    <div class="v40-foot">
+      <button type="button" class="v40-btn" onclick="window.DigitechV40.closeEmailModal()">Fechar</button>
+      <button type="button" class="v40-btn v40-btn-primary" id="v40-em-send-btn" onclick="window.DigitechV40.sendEmailNow()">🚀 Enviar E-mail com PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CENTRAL DE POLÍTICAS, MANUAIS, PLANO PEDAGÓGICO, RTs & GOVERNANÇA -->
+<div id="v40-compliance-modal" class="v40-backdrop v40-hidden">
+  <div class="v40-modal v40-modal-lg">
+    <div class="v40-head">
+      <div>
+        <h3>📘 Central de Políticas, Manuais &amp; Governança — Digitech Ocupacional</h3>
+        <div class="v40-head-sub">Plano Pedagógico • Responsabilidades Técnicas (RTs/ARTs) • Padrão Documental (ISO 9001/27001) • LGPD • Compliance</div>
+      </div>
+      <button type="button" class="v40-close" onclick="window.DigitechV40.closeComplianceHub()">✕</button>
+    </div>
+    <div class="v40-body">
+      <div class="v40-tabs" id="v40-comp-tabs">
+        <button type="button" class="v40-tab active" data-doc="pedagogico" onclick="window.DigitechV40.selectPolicy('pedagogico')">📚 Plano Pedagógico</button>
+        <button type="button" class="v40-tab" data-doc="rts" onclick="window.DigitechV40.selectPolicy('rts')">👷 Responsabilidades Técnicas (RTs)</button>
+        <button type="button" class="v40-tab" data-doc="iso9001" onclick="window.DigitechV40.selectPolicy('iso9001')">🏅 Qualidade (Padrão ISO 9001)</button>
+        <button type="button" class="v40-tab" data-doc="iso27001" onclick="window.DigitechV40.selectPolicy('iso27001')">🔐 Segurança (Padrão ISO 27001)</button>
+        <button type="button" class="v40-tab" data-doc="lgpd" onclick="window.DigitechV40.selectPolicy('lgpd')">🛡️ Privacidade &amp; LGPD</button>
+        <button type="button" class="v40-tab" data-doc="compliance" onclick="window.DigitechV40.selectPolicy('compliance')">⚖️ Ética &amp; Compliance</button>
+      </div>
+      <div id="v40-comp-content" class="v40-doc-box"></div>
+    </div>
+    <div class="v40-foot" style="justify-content:space-between;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://drive.google.com/drive/folders/1mX23rgBAsYLUIiP74_abkSubRyOheuzO" target="_blank" rel="noopener" class="v40-btn">📂 Pasta RTs &amp; Plano Pedagógico ↗</a>
+        <a href="https://drive.google.com/drive/folders/1Gnfw1eFCdbYk0IxfuInNhVOICPqJ81bo" target="_blank" rel="noopener" class="v40-btn">📁 Manual Técnico ↗</a>
+        <a href="https://drive.google.com/file/d/1TrnouGL1-TzwqT_k5jzanNlnkXEsP9Gf/view" target="_blank" rel="noopener" class="v40-btn" style="background:#073B6E;color:#fff;border-color:#073B6E;">⚙️ Manual Usuários Internos ↗</a>
+        <a href="https://drive.google.com/file/d/139G-Z6tYfLs-AOhjAkUMfM2yF6u4PJlP/view" target="_blank" rel="noopener" class="v40-btn" style="background:#0B68B8;color:#fff;border-color:#0B68B8;">🏢 Manual Cliente RH/SST ↗</a>
+        <a href="https://drive.google.com/file/d/1RP51F8slfgZz15r3tqJL_NN9jspREP0V/view" target="_blank" rel="noopener" class="v40-btn" style="background:#059669;color:#fff;border-color:#059669;">🎓 Manual Portal do Aluno ↗</a>
+        <a href="https://drive.google.com/drive/folders/1Z7V66mIZWI5wzDANNKrZz2inShNwLodI" target="_blank" rel="noopener" class="v40-btn">📚 Pasta Manuais (Drive) ↗</a>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="v40-btn" onclick="window.DigitechV40.printActivePolicy()">🖨️ Imprimir / Salvar PDF</button>
+        <button type="button" class="v40-btn v40-btn-primary" onclick="window.DigitechV40.closeComplianceHub()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="digitech-v40-engine">
+(function () {
+  if (window.DigitechV40) return;
+  const DEFAULT_DIGITECH_LOGO = (window.DIGITECH_LOGO_DATA || "digitech-logo.svg");
+  const DEFAULT_CLOUD = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+  const RT_DRIVE_URL = "https://drive.google.com/drive/folders/1mX23rgBAsYLUIiP74_abkSubRyOheuzO";
+  const SSO_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 horas — boa prática de controle de sessão
+
+  try {
+    const rawSso = localStorage.getItem("digitech_admin_sso_v1");
+    if (rawSso) {
+      const s = JSON.parse(rawSso);
+      if (!s || !s.ts || (Date.now() - Number(s.ts)) > SSO_MAX_AGE_MS) {
+        localStorage.removeItem("digitech_admin_sso_v1");
+      }
+    }
+  } catch (_) {}
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtDateBR(d) {
+    if (!d) return new Date().toLocaleDateString("pt-BR");
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[3] + "/" + m[2] + "/" + m[1];
+    const dt = new Date(d);
+    return isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString("pt-BR");
+  }
+
+  function sanitizeEmails(raw) {
+    return String(raw || "")
+      .split(/[,;\n\r]+/)
+      .map(s => s.trim())
+      .filter(s => s && s.includes("@") && !s.includes(" "))
+      .join(",");
+  }
+
+  function getCtx() { return window.__DIGITECH_CTX || {}; }
+  function getDb() { try { return (typeof getCtx().getDb === "function" ? getCtx().getDb() : null) || {}; } catch (_) { return {}; } }
+  function getUser() { try { return (typeof getCtx().getUser === "function" ? getCtx().getUser() : null) || null; } catch (_) { return null; } }
+  function getDigitechLogo() { try { return (typeof getCtx().getLogo === "function" ? getCtx().getLogo() : "") || DEFAULT_DIGITECH_LOGO; } catch (_) { return DEFAULT_DIGITECH_LOGO; } }
+  function getCloudUrl() { try { return (typeof getCtx().getCloudUrl === "function" ? getCtx().getCloudUrl() : "") || DEFAULT_CLOUD; } catch (_) { return DEFAULT_CLOUD; } }
+
+  function isAdminPortalUser() {
+    const u = getUser();
+    if (!u || !u.email) return false;
+    // Em aluno.html e ead.html o usuário é aluno/visitante, não gestor administrativo
+    const fn = (window.location.pathname || "").toLowerCase();
+    if (fn.endsWith("aluno.html") || fn.endsWith("ead.html")) return false;
+    return true;
+  }
+
+
+  function fmtDateTimeBR(d) {
+    if (!d) return new Date().toLocaleString("pt-BR");
+    const dt = new Date(d);
+    return isNaN(dt.getTime()) ? String(d) : dt.toLocaleString("pt-BR");
+  }
+
+  function makeSignHash(id, signedAt, signer) {
+    const raw = String(id || "DOC") + "|" + String(signedAt || "") + "|" + String(signer || "DIGITECH");
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "DIG-" + ((h >>> 0).toString(16).toUpperCase().padStart(8, "0")) + "-" + String(Date.parse(signedAt) || Date.now()).slice(-6);
+  }
+
+  function isDocSigned(d) {
+    return Boolean(d && (d.signedAt || String(d.status || "").toUpperCase() === "ASSINADO"));
+  }
+
+  function buildElectronicSignatureBlock(d) {
+    if (!isDocSigned(d)) return "";
+    const signer = d.signedBy || "Responsável Técnico Autenticado — Digitech Ocupacional";
+    const signerEmail = d.signedByEmail ? (" (" + d.signedByEmail + ")") : "";
+    const dtStr = fmtDateTimeBR(d.signedAt || d.date || new Date().toISOString());
+    const hash = d.signHash || makeSignHash(d.id || d.code, d.signedAt, signer);
+    return `
+      <table style="width:100%;border-collapse:collapse;margin-top:20px;background:#ecfdf5;border:1.5px solid #10b981;">
+        <tr>
+          <td style="border:none;padding:10px 14px;vertical-align:middle;">
+            <div style="font-size:11.5px;font-weight:800;color:#065f46;letter-spacing:0.03em;text-transform:uppercase;">
+              &#9989; DOCUMENTO ASSINADO ELETRONICAMENTE — PLATAFORMA DIGITECH SST
+            </div>
+            <div style="font-size:11px;color:#0f172a;margin-top:4px;line-height:1.45;">
+              <strong>Assinado por:</strong> ${esc(signer)}${esc(signerEmail)}<br/>
+              <strong>Data e Hora da Assinatura:</strong> ${esc(dtStr)} &nbsp;|&nbsp; <strong>Código de Autenticação:</strong> <span style="font-family:monospace;font-weight:700;color:#065f46;">${esc(hash)}</span>
+            </div>
+            <div style="font-size:9px;color:#047857;margin-top:4px;">
+              Assinatura eletrônica realizada por usuário autenticado na Plataforma Digitech SST (Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80), com registro de auditoria e validade jurídica nos termos da Lei nº 14.063/2020 e MP 2.200-2/2001.
+            </div>
+          </td>
+        </tr>
+      </table>`;
+  }
+
+  function findMatchingGedDoc(companyName, titleOrCode, dateStr) {
+    const list = (getDb().gedDocs || []);
+    if (!list.length) return null;
+    const cLow = String(companyName || "").trim().toLowerCase();
+    const tLow = String(titleOrCode || "").trim().toLowerCase();
+    const dStr = String(dateStr || "").slice(0, 10);
+    // Match por código exato primeiro
+    let hit = list.find(x => tLow && (String(x.code || "").trim().toLowerCase() === tLow || String(x.id || "").trim().toLowerCase() === tLow));
+    if (hit) return hit;
+    // Match por empresa + título/data
+    hit = list.find(x => {
+      const xc = String(x.company || "").trim().toLowerCase();
+      const xt = String(x.title || x.course || "").trim().toLowerCase();
+      const xd = String(x.date || x.createdAt || "").slice(0, 10);
+      if (cLow && xc && xc !== cLow) return false;
+      if (tLow && xt && (xt.includes(tLow) || tLow.includes(xt))) return true;
+      if (cLow && xc === cLow && dStr && xd === dStr) return true;
+      return false;
+    });
+    return hit || null;
+  }
+
+  function getClientCompany(companyName) {
+    if (!companyName) return null;
+    const target = String(companyName).trim().toLowerCase();
+    const list = (getDb().companies || []);
+    return list.find(c => String(c.name || "").trim().toLowerCase() === target) || null;
+  }
+
+  async function pushDbToCloud(dbObj) {
+    try {
+      await fetch(getCloudUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "push", token: "", data: dbObj })
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function wrapIsoPdfDoc(opts) {
+    const o = opts || {};
+    const title = o.title || "Documento Técnico SST";
+    const code = o.code || "DIG-FOR-SST-001";
+    const revision = o.revision || "01";
+    const issueDate = fmtDateBR(o.issueDate || new Date().toISOString().slice(0, 10));
+    const classification = o.classification || "USO RESTRITO";
+    const companyName = o.companyName || "";
+    const client = getClientCompany(companyName);
+    const digiLogo = o.logoData || getDigitechLogo();
+    const user = getUser();
+    const issuer = o.issuerName || (user && (user.name || user.email)) || "Digitech Ocupacional";
+    const nowStr = new Date().toLocaleString("pt-BR");
+
+    const clientLogoHtml = (client && client.logo)
+      ? `<td style="width:120px;text-align:center;vertical-align:middle;padding:8px 10px;border:1px solid #94a3b8;background:#ffffff;">
+           <img src="${client.logo}" style="max-height:42px;max-width:108px;object-fit:contain;" alt="Logo Cliente" />
+           <div style="font-size:8px;color:#64748b;margin-top:2px;">CLIENTE</div>
+         </td>`
+      : "";
+
+    const clientLine = companyName
+      ? `<div style="font-size:11px;color:#334155;margin-top:3px;"><strong>Empresa Cliente:</strong> ${esc(companyName)}${client && client.cnpj ? " • CNPJ: " + esc(client.cnpj) : ""}</div>`
+      : "";
+
+    const classColor = classification === "CONFIDENCIAL" ? "#991b1b" : (classification === "PÚBLICO" ? "#166534" : "#92400e");
+    const classBg = classification === "CONFIDENCIAL" ? "#fee2e2" : (classification === "PÚBLICO" ? "#dcfce7" : "#fef3c7");
+
+    return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc(title)}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 10mm 14mm 10mm;
+      @bottom-left {
+        content: "DIGITECH OCUPACIONAL LTDA. • CNPJ 46.697.718/0001-80 • Controle Documental & LGPD";
+        font-family: Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: bold;
+        color: #073B6E;
+      }
+    }
+    body {
+      font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 16px 20px;
+      color: #0f172a;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: #ffffff;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+    .iso-header-tbl { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .iso-header-tbl td { border: 1px solid #94a3b8; }
+    .iso-footer-box {
+      margin-top: 26px;
+      padding-top: 8px;
+      border-top: 2px solid #073B6E;
+      font-size: 9.5px;
+      color: #475569;
+    }
+    .iso-page-wrap { width: 100%; }
+    .iso-doc-body { width: 100%; }
+    @media print {
+      html, body { height: 100%; margin: 0; padding: 0; }
+      .iso-page-wrap { min-height: 266mm; display: flex; flex-direction: column; }
+      .iso-doc-body { flex: 1 0 auto; }
+      .iso-footer-box { margin-top: auto !important; page-break-inside: avoid; break-inside: avoid; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="iso-page-wrap">
+  <!-- CABEÇALHO DE CONTROLE DOCUMENTAL (Padrão alinhado às boas práticas ISO 9001 / ISO 27001) -->
+  <table class="iso-header-tbl">
+    <tr>
+      <td style="width:130px;text-align:center;vertical-align:middle;padding:8px 10px;background:#ffffff;">
+        <img src="${digiLogo}" style="max-height:44px;max-width:118px;object-fit:contain;" alt="Digitech Ocupacional" />
+      </td>
+      ${clientLogoHtml}
+      <td style="vertical-align:middle;padding:8px 12px;background:#f8fafc;">
+        <div style="font-size:9.5px;font-weight:700;color:#0B68B8;letter-spacing:0.05em;text-transform:uppercase;">DIGITECH OCUPACIONAL LTDA. • ENGENHARIA, SAÚDE E SEGURANÇA DO TRABALHO</div>
+        <div style="font-size:15px;font-weight:800;color:#073B6E;margin-top:2px;">${esc(title)}</div>
+        ${clientLine}
+      </td>
+      <td style="width:170px;vertical-align:middle;padding:6px 9px;font-size:10px;line-height:1.45;background:#ffffff;">
+        <div><strong>Código:</strong> ${esc(code)}</div>
+        <div><strong>Revisão:</strong> ${esc(revision)}</div>
+        <div><strong>Emissão:</strong> ${esc(issueDate)}</div>
+        <div style="margin-top:3px;"><strong>Classificação:</strong><br/>
+          <span style="display:inline-block;padding:1px 6px;border-radius:4px;font-weight:800;font-size:9px;color:${classColor};background:${classBg};">${esc(classification)}</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="iso-doc-body">
+    ${o.bodyHtml || ""}
+    ${(o.signedDoc && !String(o.bodyHtml || "").includes("DOCUMENTO ASSINADO ELETRONICAMENTE")) ? buildElectronicSignatureBlock(o.signedDoc) : ""}
+  </div>
+
+  <!-- RODAPÉ DE CONTROLE DOCUMENTAL & LGPD -->
+  <div class="iso-footer-box">
+    <table style="width:100%;border:none;">
+      <tr>
+        <td style="border:none;padding:2px 0;font-size:9.5px;color:#334155;">
+          <strong>DIGITECH OCUPACIONAL LTDA.</strong> • CNPJ: 46.697.718/0001-80<br/>
+          Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000 • financeiro@digitechocupacional.com
+        </td>
+        <td style="border:none;padding:2px 0;text-align:right;font-size:9px;color:#64748b;">
+          <strong>Emitido por:</strong> ${esc(issuer)}<br/>
+          <strong>Data/Hora:</strong> ${esc(nowStr)} • <strong>Doc:</strong> ${esc(code)} Rev.${esc(revision)}
+        </td>
+      </tr>
+    </table>
+    <div style="margin-top:5px;font-size:8.5px;color:#64748b;text-align:justify;">
+      <strong>Aviso de Confidencialidade &amp; LGPD (Lei nº 13.709/2018):</strong> Este documento segue o padrão interno de controle documental da Digitech Ocupacional Ltda. (alinhado às boas práticas ISO 9001 e ISO/IEC 27001), destinado exclusivamente aos destinatários autorizados. Reprodução ou compartilhamento indevido são vedados. Canal DPO/Encarregado de Dados: financeiro@digitechocupacional.com.
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  function openIsoPrintWindow(opts) {
+    const html = wrapIsoPdfDoc(opts);
+    const w = window.open("", "_blank", "width=920,height=740");
+    if (!w) { (window.digitechToast||console.warn)("Permita pop-ups no navegador para visualizar/imprimir o PDF."); return; }
+    w.document.open();
+    w.document.write(html + '<script>setTimeout(function(){window.print();},400);<\/script>');
+    w.document.close();
+  }
+
+  // ==================== E-MAIL UNIVERSAL ====================
+  let currentEmailPayload = null;
+
+  function openUniversalEmailModal(cfg) {
+    currentEmailPayload = cfg || {};
+    const user = getUser();
+    const uName = (user && user.name) ? user.name : "Equipe Digitech Ocupacional";
+    const uEmail = (user && user.email) ? user.email : "financeiro@digitechocupacional.com";
+
+    const client = getClientCompany(cfg.companyName || "");
+    const autoTo = cfg.defaultTo || (client && (client.email || (String(client.contact || "").includes("@") ? client.contact : ""))) || "";
+
+    document.getElementById("v40-em-title").textContent = "📧 " + (cfg.modalTitle || "Enviar Documento por E-mail — Digitech Ocupacional");
+    document.getElementById("v40-em-from").value = `${uName} <${uEmail}>`;
+    document.getElementById("v40-em-to").value = autoTo;
+    document.getElementById("v40-em-cc").value = cfg.defaultCc || "";
+    document.getElementById("v40-em-subj").value = cfg.defaultSubject || ("Documento Oficial SST — Digitech Ocupacional");
+    document.getElementById("v40-em-msg").value = cfg.defaultMessage || "Prezado(a),\n\nSegue em anexo o documento oficial emitido pela Digitech Ocupacional Ltda.\n\nPermanecemos à disposição!\nEquipe Digitech Ocupacional Ltda.";
+    document.getElementById("v40-em-status").textContent = "";
+
+    const atts = Array.isArray(cfg.attachments) ? cfg.attachments : [];
+    const attBox = document.getElementById("v40-em-att-box");
+    if (atts.length) {
+      attBox.innerHTML = `<div style="font-weight:800;color:#073B6E;margin-bottom:6px;">📎 ${atts.length} PDF(s) Padronizado(s) Digitech anexado(s):</div>` +
+        atts.map((a, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #e2e8f0;">
+            <span>📄 <strong>${esc(a.fileName)}</strong></span>
+            <button type="button" class="v40-btn" style="padding:3px 9px;font-size:0.74rem;" onclick="window.DigitechV40.previewEmailAttachment(${i})">👁️ Pré-visualizar PDF</button>
+          </div>`).join("");
+    } else {
+      attBox.innerHTML = `<span style="color:#64748b;">Nenhum PDF anexado.</span>`;
+    }
+
+    document.getElementById("v40-email-modal").classList.remove("v40-hidden");
+  }
+
+  function previewEmailAttachment(idx) {
+    if (!currentEmailPayload || !Array.isArray(currentEmailPayload.attachments)) return;
+    const a = currentEmailPayload.attachments[idx];
+    if (!a) return;
+    openIsoPrintWindow({
+      title: a.title || currentEmailPayload.moduleTitle || "Documento Digitech",
+      code: a.code || currentEmailPayload.docCode || "DIG-FOR-SST-001",
+      classification: a.classification || "USO RESTRITO",
+      companyName: currentEmailPayload.companyName || "",
+      signedDoc: a.signedDoc || currentEmailPayload.signedDoc || null,
+      bodyHtml: a.bodyHtml || ""
+    });
+  }
+
+  function closeEmailModal() {
+    document.getElementById("v40-email-modal").classList.add("v40-hidden");
+  }
+
+  async function sendEmailNow() {
+    if (!currentEmailPayload) return;
+    const to = sanitizeEmails(document.getElementById("v40-em-to").value);
+    const cc = sanitizeEmails(document.getElementById("v40-em-cc").value);
+    const subject = document.getElementById("v40-em-subj").value.trim();
+    const msg = document.getElementById("v40-em-msg").value.trim();
+    const st = document.getElementById("v40-em-status");
+    const btn = document.getElementById("v40-em-send-btn");
+
+    if (!to) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Informe pelo menos um e-mail de destinatário válido (ex: cliente@empresa.com.br).";
+      return;
+    }
+    if (!subject) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Informe o assunto do e-mail.";
+      return;
+    }
+
+    btn.disabled = true;
+    st.style.color = "#0B68B8";
+    st.textContent = "⏳ Gerando PDF(s) padronizados Digitech e enviando e-mail corporativo...";
+
+    const user = getUser();
+    const senderName = (user && user.name) ? (user.name + " — Digitech Ocupacional") : "Digitech Ocupacional — Plataforma SST";
+    const _rawRt = (user && user.email) ? String(user.email).trim() : "";
+    const replyTo = (_rawRt && !/@digitech\.com$/i.test(_rawRt)) ? _rawRt : "financeiro@digitechocupacional.com";
+
+    const atts = Array.isArray(currentEmailPayload.attachments) ? currentEmailPayload.attachments : [];
+    const pdfAttachments = atts.map(a => ({
+      fileName: a.fileName || "Documento_Digitech.pdf",
+      html: wrapIsoPdfDoc({
+        title: a.title || currentEmailPayload.moduleTitle || "Documento Digitech",
+        code: a.code || currentEmailPayload.docCode || "DIG-FOR-SST-001",
+        classification: a.classification || "USO RESTRITO",
+        companyName: currentEmailPayload.companyName || "",
+        signedDoc: a.signedDoc || currentEmailPayload.signedDoc || null,
+        bodyHtml: a.bodyHtml || ""
+      })
+    }));
+
+    const attListHtml = pdfAttachments.length
+      ? `<div style="margin-top:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#334155;">
+           <strong>📎 Documento(s) anexado(s) em PDF (Padrão Documental Digitech):</strong><br/>
+           ${pdfAttachments.map((p, i) => `• <strong>PDF ${i + 1}:</strong> ${esc(p.fileName)}`).join("<br/>")}
+         </div>`
+      : "";
+
+    const sigNote = (currentEmailPayload.signedDoc && isDocSigned(currentEmailPayload.signedDoc))
+      ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;"><tr><td style="padding:10px 14px;font-size:12px;color:#065f46;"><strong>&#9989; Documento Assinado Eletronicamente</strong> — Assinado por <strong>${esc(currentEmailPayload.signedDoc.signedBy || senderName)}</strong> (Lei nº 14.063/2020)</td></tr></table>`
+      : "";
+    const emailHtml = `
+      <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#eef2f7" style="background-color:#eef2f7;padding:26px 12px;font-family:Segoe UI,Arial,Helvetica,sans-serif;">
+        <tr><td align="center">
+          <table width="620" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:620px;width:100%;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;">
+            <tr>
+              <td bgcolor="#073B6E" style="background-color:#073B6E;padding:22px 26px;border-bottom:4px solid #0B68B8;">
+                <div style="font-size:11px;font-weight:700;color:#93c5fd;letter-spacing:0.08em;text-transform:uppercase;">COMUNICAÇÃO OFICIAL • SAÚDE E SEGURANÇA DO TRABALHO</div>
+                <div style="font-size:20px;font-weight:800;color:#ffffff;margin-top:4px;">DIGITECH OCUPACIONAL</div>
+                <div style="font-size:12.5px;color:#dbeafe;margin-top:2px;">${esc(currentEmailPayload.moduleTitle || "Plataforma Integrada Digitech SST")}</div>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#ffffff" style="background-color:#ffffff;padding:24px 26px;font-size:14px;line-height:1.68;color:#1e293b;">
+                <div>${esc(msg).replace(/\r?\n/g, "<br/>")}</div>
+                ${sigNote}
+                ${attListHtml}
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#f8fafc" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 24px;font-size:11px;color:#475569;text-align:center;">
+                <strong style="color:#073B6E;">DIGITECH OCUPACIONAL LTDA.</strong> • CNPJ 46.697.718/0001-80<br/>
+                Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000 • financeiro@digitechocupacional.com<br/>
+                <span style="font-size:10px;color:#64748b;">Remetente autenticado: ${esc(senderName)} (${esc(replyTo)}) • Padrão Documental Digitech &amp; LGPD</span>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+      </table>`;
+
+    try {
+      const res = await fetch(getCloudUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "send_notification_email",
+          token: "",
+          to, cc, subject,
+          body: msg,
+          htmlBody: emailHtml,
+          pdfAttachments,
+          pdfHtml: pdfAttachments.length ? pdfAttachments[0].html : "",
+          pdfFileName: pdfAttachments.length ? pdfAttachments[0].fileName : "",
+          senderName,
+          replyTo
+        })
+      });
+      const j = await res.json().catch(() => null);
+      if (j && j.ok) {
+        st.style.color = "#059669";
+        let extra = "";
+        if (Array.isArray(j.pdfWarnings) && j.pdfWarnings.length) {
+          extra = " (Aviso PDF: " + j.pdfWarnings[0] + ")";
+        }
+        const selfHint = (user && user.email && to.toLowerCase().includes(user.email.toLowerCase()))
+          ? " • Obs.: ao enviar para o próprio e-mail do titular do Apps Script, verifique também a pasta Enviados."
+          : "";
+        if (pdfAttachments.length > 0 && !(j.pdfCount > 0 || j.withPdf)) {
+          st.style.color = "#d97706";
+          st.textContent = `⚠️ E-mail enviado para ${j.to || to}, porém SEM anexo PDF (0 PDF)! Atualize o Apps Script: Extensões → Apps Script → Implantar → Gerenciar implantações → Editar (lápis) → Versão: Nova versão → Implantar.`;
+        } else {
+          st.textContent = `✅ E-mail enviado com sucesso para ${j.to || to} com ${j.pdfCount || (j.withPdf ? 1 : 0)} PDF(s)!${extra}${selfHint}`;
+        }
+      } else {
+        st.style.color = "#dc2626";
+        st.textContent = "❌ Falha no envio: " + ((j && j.error) ? j.error : "Verifique se a nova versão do Codigo.gs (v40) foi implantada no Apps Script.");
+      }
+    } catch (err) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Erro de conexão ao enviar e-mail: " + String(err && err.message || err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ==================== CENTRAL DE POLÍTICAS, PLANO PEDAGÓGICO & RTs ====================
+  const STATIC_POLICIES = {
+    iso9001: {
+      code: "DIG-MAN-SGQ-001",
+      title: "Diretrizes Internas de Qualidade & Controle Documental (Padrão ISO 9001)",
+      classification: "USO INTERNO",
+      html: `
+        <p><span class="v40-pill v40-pill-iso">PADRÃO ISO 9001</span> <strong>Código:</strong> DIG-MAN-SGQ-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <p style="background:#eff6ff;border-left:4px solid #0B68B8;padding:8px 12px;border-radius:6px;font-size:0.8rem;"><strong>Nota:</strong> Documento de referência interna da Digitech Ocupacional Ltda. estruturado conforme as boas práticas de controle documental da NBR ISO 9001:2015.</p>
+        <h4>1. Objetivo e Escopo</h4>
+        <p>Estabelecer o padrão interno de qualidade e rastreabilidade documental da <strong>Digitech Ocupacional Ltda.</strong> (CNPJ 46.697.718/0001-80) para serviços de Medicina do Trabalho, Engenharia de SST (PGR, PCMSO, LTCAT, PPP, eSocial), Treinamentos NR (Presenciais e EAD), Gestão de CIPA, Inspeções de Campo e Digitech GED.</p>
+        <h4>2. Diretrizes de Controle de Formulários</h4>
+        <ul>
+          <li>Todos os relatórios, checklists, atas de CIPA, certificados NR, recibos e formulários emitidos pelo sistema seguem cabeçalho padronizado (Logo Digitech + Logo do Cliente quando cadastrado, Código, Revisão, Data de Emissão e Classificação) e rodapé com numeração de páginas e rastreabilidade do emissor.</li>
+          <li>Não conformidades identificadas em campo são registradas com evidência fotográfica e integradas ao Plano de Ação 5W2H até encerramento verificado.</li>
+        </ul>`
+    },
+    iso27001: {
+      code: "DIG-POL-SGI-001",
+      title: "Diretrizes Internas de Segurança da Informação (Padrão ISO 27001)",
+      classification: "USO INTERNO",
+      html: `
+        <p><span class="v40-pill v40-pill-sec">PADRÃO ISO 27001</span> <strong>Código:</strong> DIG-POL-SGI-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <p style="background:#fffbeb;border-left:4px solid #d97706;padding:8px 12px;border-radius:6px;font-size:0.8rem;"><strong>Nota:</strong> Diretrizes internas de proteção da informação adotadas pela Digitech Ocupacional Ltda., alinhadas às boas práticas da ISO/IEC 27001.</p>
+        <h4>1. Controle de Acesso e Autenticação</h4>
+        <ul>
+          <li>Acesso por perfil (RBAC) com Matriz de Portais granular (Consultar / Incluir / Alterar / Excluir) por usuário e módulo.</li>
+          <li>Senhas armazenadas via hash criptográfico <strong>SHA-256</strong> e sessões administrativas SSO com expiração automática após <strong>8 horas</strong>.</li>
+        </ul>
+        <h4>2. Níveis de Classificação de Documentos</h4>
+        <ul>
+          <li><span class="v40-pill v40-pill-pub">PÚBLICO</span> — Catálogo de cursos EAD, Plano Pedagógico, RTs públicas e políticas institucionais.</li>
+          <li><span class="v40-pill v40-pill-iso">USO INTERNO</span> — Manuais operacionais e procedimentos internos.</li>
+          <li><span class="v40-pill v40-pill-sec">USO RESTRITO</span> — Checklists de inspeção, atas de CIPA, planos 5W2H e relatórios técnicos de clientes.</li>
+          <li><span class="v40-pill v40-pill-conf">CONFIDENCIAL</span> — Dados pessoais/CPF de trabalhadores, certificados individuais, prontuários e recibos financeiros.</li>
+        </ul>
+        <h4>3. Auditoria e Backup</h4>
+        <p>Ações críticas ficam registradas na aba <strong>Logs_Auditoria</strong>, com backups e sincronização contínua na nuvem Google Workspace.</p>`
+    },
+    lgpd: {
+      code: "DIG-POL-LGP-001",
+      title: "Política de Privacidade e Proteção de Dados — LGPD (Lei nº 13.709/2018)",
+      classification: "PÚBLICO",
+      html: `
+        <p><span class="v40-pill v40-pill-pub">LGPD • LEI 13.709/2018</span> <strong>Código:</strong> DIG-POL-LGP-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <h4>1. Controlador e Encarregado de Dados (DPO)</h4>
+        <p><strong>Digitech Ocupacional Ltda.</strong> — CNPJ 46.697.718/0001-80<br/>
+        Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000<br/>
+        <strong>Canal Oficial DPO:</strong> financeiro@digitechocupacional.com</p>
+        <h4>2. Bases Legais e Finalidade</h4>
+        <ul>
+          <li><strong>Cumprimento de Obrigação Legal (Art. 7º, II):</strong> emissão de certificados NR, registros de CIPA, inspeções SST, ASOs e eventos do eSocial.</li>
+          <li><strong>Execução de Contrato (Art. 7º, V):</strong> gestão de matrículas EAD, acesso ao Portal do Aluno, recibos e atendimento CAA.</li>
+          <li><strong>Consentimento (Art. 7º, I):</strong> aceite expresso no checkout EAD para cadastro e comunicações acadêmicas.</li>
+        </ul>
+        <h4>3. Direitos dos Titulares (Art. 18)</h4>
+        <p>Acesso, correção, confirmação de tratamento, portabilidade e eliminação quando aplicável, mediante solicitação ao canal DPO.</p>`
+    },
+    compliance: {
+      code: "DIG-COD-CMP-001",
+      title: "Código de Ética, Conduta e Compliance Corporativo — Digitech Ocupacional",
+      classification: "PÚBLICO",
+      html: `
+        <p><span class="v40-pill v40-pill-iso">COMPLIANCE &amp; ÉTICA</span> <strong>Código:</strong> DIG-COD-CMP-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <h4>1. Integridade e Veracidade Técnica</h4>
+        <p>A Digitech Ocupacional conduz suas atividades médicas, técnicas, educacionais e comerciais com ética, imparcialidade e compromisso com a vida do trabalhador. Nenhum laudo, inspeção ou certificado é emitido sem a efetiva execução da atividade ou comprovação de aproveitamento.</p>
+        <h4>2. Sigilo, Anticorrupção e Rastreabilidade</h4>
+        <ul>
+          <li>Sigilo absoluto sobre dados ocupacionais, clínicos e empresariais dos clientes.</li>
+          <li>Tolerância zero a conflitos de interesse, suborno ou adulteração de evidências técnicas.</li>
+          <li>Envios externos de relatórios vinculados ao profissional autenticado responsável.</li>
+        </ul>
+        <p><strong>Canal de Ética &amp; Compliance:</strong> financeiro@digitechocupacional.com</p>`
+    }
+  };
+
+  function getGovDocs(cat) {
+    const db = getDb();
+    const list = Array.isArray(db.governanceDocs) ? db.governanceDocs : [];
+    return cat ? list.filter(x => x.category === cat) : list;
+  }
+
+  function buildPedagogicoHtml(forPrint) {
+    const docs = getGovDocs("PEDAGOGICO");
+    const isAdmin = !forPrint && isAdminPortalUser();
+    const rows = docs.length
+      ? `<table class="v40-tbl">
+           <thead><tr><th>Documento / Curso / NR</th><th>Descrição / Versão</th><th>Atualizado</th>${forPrint ? "" : "<th>Acesso / Download</th>"}</tr></thead>
+           <tbody>
+             ${docs.map(d => `
+               <tr>
+                 <td><strong>${esc(d.title)}</strong>${d.courses ? `<br/><span style="font-size:0.74rem;color:#64748b;">${esc(d.courses)}</span>` : ""}</td>
+                 <td>${esc(d.notes || "Plano Pedagógico Oficial")}</td>
+                 <td>${fmtDateBR(d.date || d.createdAt)}</td>
+                 ${forPrint ? "" : `<td style="white-space:nowrap;">
+                   ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="v40-btn v40-btn-primary" style="padding:4px 9px;font-size:0.74rem;">📥 Baixar / Abrir</a>` : `<span style="color:#64748b;">—</span>`}
+                   ${isAdmin ? ` <button type="button" class="v40-btn v40-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.DigitechV40.deleteGovDoc('${esc(d.id)}')">🗑️</button>` : ""}
+                 </td>`}
+               </tr>`).join("")}
+           </tbody>
+         </table>`
+      : `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem;color:#475569;">Nenhum arquivo de Plano Pedagógico complementar anexado ainda. ${!forPrint ? `Você pode consultar a pasta <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" style="color:#0B68B8;font-weight:700;">RTs_e_Plano_Pedagogico no Drive ↗</a>.` : ""}</div>`;
+
+    const adminForm = isAdmin ? `
+      <div class="v40-admin-box">
+        <div style="font-weight:800;color:#073B6E;font-size:0.84rem;margin-bottom:8px;">➕ Publicar Novo Plano Pedagógico (disponível para clientes e alunos)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="v40-field"><label>Título do Plano Pedagógico *</label><input id="v40-ped-title" class="v40-input" placeholder="Ex: Plano Pedagógico NR-35 Trabalho em Altura" /></div>
+          <div class="v40-field"><label>Cursos / NRs Abrangidos</label><input id="v40-ped-courses" class="v40-input" placeholder="Ex: NR-01, NR-10, NR-35..." /></div>
+          <div class="v40-field"><label>Link do PDF (Google Drive ou URL pública) *</label><input id="v40-ped-url" class="v40-input" placeholder="https://drive.google.com/file/d/..." /></div>
+          <div class="v40-field"><label>Observação / Revisão</label><input id="v40-ped-notes" class="v40-input" placeholder="Ex: Rev. 2026 — conforme Anexo II da NR-01" /></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+          <button type="button" class="v40-btn v40-btn-success" onclick="window.DigitechV40.saveGovDoc('PEDAGOGICO')">💾 Salvar e Publicar na Nuvem</button>
+          <span id="v40-gov-status" style="font-size:0.78rem;font-weight:700;"></span>
+        </div>
+      </div>` : "";
+
+    return `
+      <p><span class="v40-pill v40-pill-pub">NR-01 • ANEXO II</span> <strong>Código:</strong> DIG-DOC-PED-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+      <h4>1. Projeto Pedagógico Institucional — Treinamentos SST (Presencial, Semipresencial e EAD)</h4>
+      <p>O <strong>Plano Pedagógico da Digitech Ocupacional Ltda.</strong> estrutura os treinamentos obrigatórios de Saúde e Segurança do Trabalho em total conformidade com a <strong>NR-01 (Anexo II — Diretrizes e Requisitos Mínimos para Utilização da Modalidade de Ensino a Distância e Semipresencial)</strong> e demais Normas Regulamentadoras vigentes.</p>
+      <ul>
+        <li><strong>Estrutura Curricular:</strong> módulos organizados por conteúdo programático mínimo legal, videoaulas, apostilas digitais e parte prática presencial quando exigida pela NR.</li>
+        <li><strong>Avaliação de Aproveitamento:</strong> prova online/presencial com exigência mínima de <strong>70% de aproveitamento</strong> para aprovação e liberação automática do certificado.</li>
+        <li><strong>Rastreabilidade &amp; Certificação:</strong> emissão de certificado digital com código de validação, carga horária, conteúdo programático, identificação do instrutor e do Responsável Técnico (RT).</li>
+        <li><strong>Atendimento ao Aluno (CAA):</strong> canal permanente de suporte pedagógico e tira-dúvidas disponível no Portal do Aluno.</li>
+      </ul>
+      <h4>2. Planos Pedagógicos Publicados por Curso / NR</h4>
+      ${rows}
+      ${adminForm}`;
+  }
+
+  function buildRtsHtml(forPrint) {
+    const docs = getGovDocs("RT");
+    const isAdmin = !forPrint && isAdminPortalUser();
+    const rows = docs.length
+      ? `<table class="v40-tbl">
+           <thead><tr><th>Engenheiro / Responsável Técnico</th><th>Registro (CREA / MTE / CRM)</th><th>Curso(s) / NR(s)</th><th>Nº ART / RT &amp; Validade</th>${forPrint ? "" : "<th>Documento RT</th>"}</tr></thead>
+           <tbody>
+             ${docs.map(d => `
+               <tr>
+                 <td><strong>${esc(d.engineer || d.title)}</strong>${d.role ? `<br/><span style="font-size:0.74rem;color:#64748b;">${esc(d.role)}</span>` : ""}</td>
+                 <td>${esc(d.reg || "—")}</td>
+                 <td>${esc(d.courses || "—")}</td>
+                 <td><strong>${esc(d.artNumber || "—")}</strong>${d.validity ? `<br/><span style="font-size:0.74rem;color:#64748b;">Validade: ${fmtDateBR(d.validity)}</span>` : ""}</td>
+                 ${forPrint ? "" : `<td style="white-space:nowrap;">
+                   ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="v40-btn v40-btn-primary" style="padding:4px 9px;font-size:0.74rem;">📥 Baixar RT</a>` : `<span style="color:#64748b;">Sem link</span>`}
+                   ${isAdmin ? ` <button type="button" class="v40-btn v40-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.DigitechV40.deleteGovDoc('${esc(d.id)}')">🗑️</button>` : ""}
+                 </td>`}
+               </tr>`).join("")}
+           </tbody>
+         </table>`
+      : `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem;color:#475569;">Nenhuma ART / Responsabilidade Técnica cadastrada ainda. ${!forPrint ? `Os documentos também podem ser acessados na pasta <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" style="color:#0B68B8;font-weight:700;">RTs_e_Plano_Pedagogico no Drive ↗</a>.` : ""}</div>`;
+
+    const adminForm = isAdmin ? `
+      <div class="v40-admin-box">
+        <div style="font-weight:800;color:#073B6E;font-size:0.84rem;margin-bottom:8px;">➕ Cadastrar Nova Responsabilidade Técnica (ART / RT de Engenheiro)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="v40-field"><label>Nome do Engenheiro / Responsável Técnico *</label><input id="v40-rt-eng" class="v40-input" placeholder="Ex: Eng. João Silva" /></div>
+          <div class="v40-field"><label>Especialidade / Cargo</label><input id="v40-rt-role" class="v40-input" placeholder="Ex: Engenheiro de Segurança do Trabalho" /></div>
+          <div class="v40-field"><label>Registro Profissional (CREA / MTE / CRM) *</label><input id="v40-rt-reg" class="v40-input" placeholder="Ex: CREA-AM 12345-D" /></div>
+          <div class="v40-field"><label>Curso(s) / NR(s) Cobertos *</label><input id="v40-rt-courses" class="v40-input" placeholder="Ex: NR-10, NR-12, NR-33, NR-35" /></div>
+          <div class="v40-field"><label>Nº da ART / RT</label><input id="v40-rt-art" class="v40-input" placeholder="Ex: ART-2026-009871" /></div>
+          <div class="v40-field"><label>Validade (opcional)</label><input id="v40-rt-val" type="date" class="v40-input" /></div>
+        </div>
+        <div class="v40-field"><label>Link do PDF da RT / ART (Google Drive compartilhado para clientes) *</label><input id="v40-rt-url" class="v40-input" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" /></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" class="v40-btn v40-btn-success" onclick="window.DigitechV40.saveGovDoc('RT')">💾 Salvar RT e Disponibilizar para Clientes</button>
+          <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" class="v40-btn">📂 Subir PDF na Pasta do Drive ↗</a>
+          <span id="v40-gov-status" style="font-size:0.78rem;font-weight:700;"></span>
+        </div>
+      </div>` : "";
+
+    return `
+      <p><span class="v40-pill v40-pill-pub">ACESSO CLIENTE &amp; AUDITORIA</span> <strong>Código:</strong> DIG-DOC-RT-001 • <strong>Revisão:</strong> 01</p>
+      <p>Consulte e faça download a qualquer momento das <strong>Anotações de Responsabilidade Técnica (ARTs / RTs)</strong> dos Engenheiros de Segurança do Trabalho e Profissionais Legalmente Habilitados responsáveis pelos cursos e treinamentos da <strong>Digitech Ocupacional Ltda.</strong></p>
+      ${rows}
+      ${adminForm}`;
+  }
+
+  let activePolicyKey = "pedagogico";
+
+  function selectPolicy(key) {
+    const valid = ["pedagogico", "rts", "iso9001", "iso27001", "lgpd", "compliance"];
+    if (!valid.includes(key)) key = "pedagogico";
+    activePolicyKey = key;
+    document.querySelectorAll("#v40-comp-tabs .v40-tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.doc === key);
+    });
+    const box = document.getElementById("v40-comp-content");
+    if (key === "pedagogico") {
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">📚 Plano Pedagógico Institucional &amp; Cursos NR</h3>` + buildPedagogicoHtml(false);
+    } else if (key === "rts") {
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">👷 Responsabilidades Técnicas (RTs / ARTs dos Engenheiros)</h3>` + buildRtsHtml(false);
+    } else {
+      const p = STATIC_POLICIES[key];
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">${esc(p.title)}</h3>` + p.html;
+    }
+  }
+
+  async function saveGovDoc(cat) {
+    const db = getDb();
+    if (!db || typeof db !== "object") { (window.digitechToast||console.warn)("Base de dados ainda não carregada."); return; }
+    if (!Array.isArray(db.governanceDocs)) db.governanceDocs = [];
+    const st = document.getElementById("v40-gov-status");
+
+    let item = null;
+    if (cat === "PEDAGOGICO") {
+      const title = (document.getElementById("v40-ped-title")?.value || "").trim();
+      const courses = (document.getElementById("v40-ped-courses")?.value || "").trim();
+      const url = (document.getElementById("v40-ped-url")?.value || "").trim();
+      const notes = (document.getElementById("v40-ped-notes")?.value || "").trim();
+      if (!title || !url) { if (st) { st.style.color = "#dc2626"; st.textContent = "Preencha Título e Link do PDF."; } return; }
+      item = { id: "gov_" + Date.now(), category: "PEDAGOGICO", title, courses, url, notes, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString() };
+    } else if (cat === "RT") {
+      const engineer = (document.getElementById("v40-rt-eng")?.value || "").trim();
+      const role = (document.getElementById("v40-rt-role")?.value || "").trim();
+      const reg = (document.getElementById("v40-rt-reg")?.value || "").trim();
+      const courses = (document.getElementById("v40-rt-courses")?.value || "").trim();
+      const artNumber = (document.getElementById("v40-rt-art")?.value || "").trim();
+      const validity = (document.getElementById("v40-rt-val")?.value || "").trim();
+      const url = (document.getElementById("v40-rt-url")?.value || "").trim();
+      if (!engineer || !reg || !courses || !url) { if (st) { st.style.color = "#dc2626"; st.textContent = "Preencha Engenheiro, Registro, Cursos e Link do PDF."; } return; }
+      item = { id: "gov_" + Date.now(), category: "RT", title: engineer, engineer, role, reg, courses, artNumber, validity, url, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString() };
+    }
+    if (!item) return;
+
+    db.governanceDocs.unshift(item);
+    if (st) { st.style.color = "#0B68B8"; st.textContent = "⏳ Salvando na nuvem..."; }
+    const ok = await pushDbToCloud(db);
+    selectPolicy(cat === "RT" ? "rts" : "pedagogico");
+    const st2 = document.getElementById("v40-gov-status");
+    if (st2) {
+      st2.style.color = ok ? "#059669" : "#d97706";
+      st2.textContent = ok ? "✅ Publicado na nuvem! Já disponível para todos os clientes." : "⚠️ Salvo localmente; clique em Sincronizar para enviar à nuvem.";
+    }
+  }
+
+  async function deleteGovDoc(id) {
+    if (!await window.digitechConfirm("Remover este documento da Central de Governança?")) return;
+    const db = getDb();
+    if (!db || !Array.isArray(db.governanceDocs)) return;
+    db.governanceDocs = db.governanceDocs.filter(x => x.id !== id);
+    await pushDbToCloud(db);
+    selectPolicy(activePolicyKey);
+  }
+
+  function openComplianceHub(defaultKey) {
+    selectPolicy(defaultKey || "pedagogico");
+    document.getElementById("v40-compliance-modal").classList.remove("v40-hidden");
+  }
+
+  function closeComplianceHub() {
+    document.getElementById("v40-compliance-modal").classList.add("v40-hidden");
+  }
+
+  function printActivePolicy() {
+    if (activePolicyKey === "pedagogico") {
+      openIsoPrintWindow({ title: "Plano Pedagógico Institucional — Digitech Ocupacional", code: "DIG-DOC-PED-001", classification: "PÚBLICO", bodyHtml: buildPedagogicoHtml(true) });
+    } else if (activePolicyKey === "rts") {
+      openIsoPrintWindow({ title: "Relação de Responsabilidades Técnicas (RTs / ARTs) — Cursos SST", code: "DIG-DOC-RT-001", classification: "PÚBLICO", bodyHtml: buildRtsHtml(true) });
+    } else {
+      const p = STATIC_POLICIES[activePolicyKey] || STATIC_POLICIES.iso9001;
+      openIsoPrintWindow({ title: p.title, code: p.code, revision: "01", classification: p.classification, bodyHtml: p.html });
+    }
+  }
+
+  window.DigitechV40 = {
+    wrapIsoPdfDoc,
+    openIsoPrintWindow,
+    openUniversalEmailModal,
+    previewEmailAttachment,
+    closeEmailModal,
+    sendEmailNow,
+    openComplianceHub,
+    closeComplianceHub,
+    selectPolicy,
+    saveGovDoc,
+    deleteGovDoc,
+    printActivePolicy,
+    getClientCompany,
+    sanitizeEmails,
+    buildElectronicSignatureBlock,
+    isDocSigned,
+    findMatchingGedDoc,
+    makeSignHash
+  };
+})();
+</script>
+
+
+<!-- ==================== DIGITECH V41: ZERO-FLASH SSO & MODO DESENVOLVEDOR ==================== -->
+<div id="v41-maint-overlay" style="display:none;position:fixed;inset:0;z-index:99995;background:linear-gradient(135deg,#073B6E 0%,#0f172a 100%);color:#fff;align-items:center;justify-content:center;padding:24px;font-family:Inter,'Segoe UI',Arial,sans-serif;">
+  <div style="max-width:520px;width:100%;background:#ffffff;color:#0f172a;border-radius:18px;padding:32px 28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.4);">
+    <div style="font-size:2.6rem;margin-bottom:8px;">🛠️</div>
+    <h2 style="margin:0 0 8px;color:#073B6E;font-size:1.3rem;font-weight:800;">Módulo Temporariamente em Manutenção</h2>
+    <p id="v41-maint-msg" style="margin:0 0 18px;font-size:0.9rem;color:#475569;line-height:1.55;">
+      Este módulo está passando por atualizações técnicas pela equipe de Engenharia &amp; Desenvolvimento da Digitech Ocupacional. Tente novamente em breve.
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="hub.html" style="background:#0B68B8;color:#fff;text-decoration:none;padding:9px 18px;border-radius:9px;font-size:0.84rem;font-weight:700;">⊞ Voltar à Central de Portais</a>
+      <button type="button" onclick="location.reload()" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:9px 16px;border-radius:9px;font-size:0.84rem;font-weight:700;cursor:pointer;">🔄 Verificar Novamente</button>
+    </div>
+    <div style="margin-top:18px;font-size:0.74rem;color:#94a3b8;">Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80</div>
+  </div>
+</div>
+
+<div id="v41-dev-banner" style="display:none;position:fixed;bottom:14px;right:14px;z-index:99994;background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;border-radius:12px;padding:9px 14px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:0.78rem;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,0.18);align-items:center;gap:10px;">
+  <span>🛠️ MODO DESENVOLVEDOR: Este módulo está <u>PARADO PARA MANUTENÇÃO</u> para demais usuários.</span>
+  <a href="hub.html" style="background:#073B6E;color:#fff;text-decoration:none;padding:4px 10px;border-radius:7px;font-size:0.74rem;">Gerenciar no Hub →</a>
+</div>
+
+<script id="digitech-v41-runtime">
+(function () {
+  const CURRENT_MOD = "hub";
+
+  function isDevUser(u) {
+    if (!u) return false;
+    const em = String(u.email || "").trim().toLowerCase();
+    const role = String(u.role || u.roleId || u.roleName || "").toLowerCase();
+    return em === "gledson.cavalcante@digitechocupacional.com" || role === "dev" || role.includes("desenvolvedor");
+  }
+
+  function isAppShellVisible() {
+    const ids = ["hub-shell", "studio-shell", "app-shell", "app-view"];
+    for (let i = 0; i < ids.length; i++) {
+      const el = document.getElementById(ids[i]);
+      if (el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none") return true;
+    }
+    return false;
+  }
+
+  function checkMaintenance() {
+    if (CURRENT_MOD === "hub") return;
+    const ctx = window.__DIGITECH_CTX || {};
+    const db = (typeof ctx.getDb === "function" ? ctx.getDb() : null);
+    if (!db || !db.moduleMaintenance) return;
+    const maint = db.moduleMaintenance;
+    const isPaused = Boolean(maint[CURRENT_MOD]);
+    const user = (typeof ctx.getUser === "function" ? ctx.getUser() : null);
+    const ov = document.getElementById("v41-maint-overlay");
+    const ban = document.getElementById("v41-dev-banner");
+    const msgEl = document.getElementById("v41-maint-msg");
+    if (msgEl && maint._message) msgEl.textContent = maint._message;
+
+    if (isPaused) {
+      if (isDevUser(user)) {
+        if (ov) ov.style.display = "none";
+        if (ban) ban.style.display = "flex";
+      } else {
+        if (ov) ov.style.display = "flex";
+        if (ban) ban.style.display = "none";
+      }
+    } else {
+      if (ov) ov.style.display = "none";
+      if (ban) ban.style.display = "none";
+    }
+  }
+
+  // Dismiss Zero-Flash SSO splash as soon as app shell is visible (or timeout fallback)
+  let ticks = 0;
+  const iv = setInterval(() => {
+    ticks++;
+    if (isAppShellVisible()) {
+      document.documentElement.classList.remove("v41-sso-active");
+      checkMaintenance();
+      if (ticks > 30) clearInterval(iv);
+    } else if (ticks >= 45) {
+      // Fallback ~9s: se nuvem falhar ou usuário inválido, libera tela de login
+      document.documentElement.classList.remove("v41-sso-active");
+      clearInterval(iv);
+    }
+    if (ticks % 4 === 0) checkMaintenance();
+  }, 200);
+
+  window.DigitechV41 = { isDevUser, checkMaintenance, CURRENT_MOD };
+})();
+</script>
+
+
+<!-- ==================== DIGITECH V41: PAINEL ADMINISTRADOR DESENVOLVEDOR ==================== -->
+<div id="v41-dev-modal" class="v40-backdrop v40-hidden">
+  <div class="v40-modal">
+    <div class="v40-head" style="background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);">
+      <div>
+        <h3>🛠️ Painel Administrador Desenvolvedor — Controle de Módulos</h3>
+        <div class="v40-head-sub">Coloque módulos individuais em Manutenção (bloqueia demais usuários, libera acesso exclusivo para você)</div>
+      </div>
+      <button type="button" class="v40-close" onclick="window.closeDevModal()">✕</button>
+    </div>
+    <div class="v40-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button type="button" class="v40-btn v40-btn-danger" onclick="window.setAllModulesMaint(true)">🚨 Parar Todos para Manutenção</button>
+        <button type="button" class="v40-btn v40-btn-success" onclick="window.setAllModulesMaint(false)">✅ Liberar Todos Online</button>
+      </div>
+      <div id="v41-dev-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;"></div>
+      <div class="v40-field">
+        <label>Mensagem exibida aos usuários quando o módulo estiver em manutenção</label>
+        <textarea id="v41-dev-msg" class="v40-textarea" rows="2" placeholder="Este módulo está em manutenção técnica programada pela equipe Digitech. Retornaremos em breve."></textarea>
+      </div>
+      <div id="v41-dev-status" style="font-size:0.82rem;font-weight:700;min-height:20px;"></div>
+    </div>
+    <div class="v40-foot">
+      <button type="button" class="v40-btn" onclick="window.closeDevModal()">Fechar</button>
+      <button type="button" class="v40-btn v40-btn-primary" id="v41-dev-save" onclick="window.saveDevMaintenance()">💾 Salvar &amp; Aplicar na Nuvem</button>
+    </div>
+  </div>
+</div>
+<script id="v41-hub-dev-js">
+(function () {
+  const MODS = [
+    { key: "dashboard", label: "📊 Dashboard Executivo (BI)", file: "dashboard.html" },
+    { key: "estrutura", label: "🏢 Estrutura da Empresa Cliente", file: "estrutura.html" },
+    { key: "relatorios", label: "📈 Gestão de Relatórios", file: "relatorios.html" },
+    { key: "index", label: "🎓 Gestão de Treinamentos", file: "index.html" },
+    { key: "studio", label: "🎬 Studio de Cursos EAD", file: "studio.html" },
+    { key: "financeiro", label: "💼 Departamento Financeiro", file: "financeiro.html" },
+    { key: "cipa", label: "🛡️ Gestão de CIPA (NR-05)", file: "cipa.html" },
+    { key: "ppp", label: "📄 Gestão de PPP & LTCAT", file: "ppp.html" },
+    { key: "checklists", label: "📋 Checklists, Inspeções & DDS", file: "checklists.html" },
+    { key: "ged", label: "🗂️ Central Digitech GED", file: "ged.html" },
+    { key: "ead", label: "🛒 Vitrine Pública EAD", file: "ead.html" },
+    { key: "aluno", label: "👨‍🎓 Portal do Aluno SST", file: "aluno.html" }
+  ];
+
+  function getHubDb() {
+    return (window.__DIGITECH_CTX && typeof window.__DIGITECH_CTX.getDb === "function") ? window.__DIGITECH_CTX.getDb() : null;
+  }
+
+  function renderDevList() {
+    const db = getHubDb() || {};
+    const maint = db.moduleMaintenance || {};
+    const box = document.getElementById("v41-dev-list");
+    if (!box) return;
+    box.innerHTML = MODS.map(m => {
+      const paused = Boolean(maint[m.key]);
+      return `
+        <div style="border:1px solid ${paused ? "#f59e0b" : "#cbd5e1"};background:${paused ? "#fffbeb" : "#f8fafc"};border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:0.82rem;font-weight:800;color:#0f172a;">${m.label}</div>
+            <div style="font-size:0.7rem;font-weight:700;color:${paused ? "#b45309" : "#059669"};margin-top:2px;">
+              ${paused ? "🛠️ PARADO PARA MANUTENÇÃO" : "🟢 ONLINE"}
+            </div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.74rem;font-weight:700;">
+            <input type="checkbox" data-dev-mod="${m.key}" ${paused ? "checked" : ""} onchange="window.toggleDevDraft('${m.key}', this.checked)" />
+            <span>Pausar</span>
+          </label>
+        </div>`;
+    }).join("");
+    const msgEl = document.getElementById("v41-dev-msg");
+    if (msgEl) msgEl.value = maint._message || "Este módulo está temporariamente em manutenção técnica pela equipe de Engenharia & Desenvolvimento da Digitech Ocupacional. Tente novamente em breve.";
+  }
+
+  window.openDevModal = function () {
+    const u = (window.__DIGITECH_CTX && typeof window.__DIGITECH_CTX.getUser === "function") ? window.__DIGITECH_CTX.getUser() : null;
+    if (window.DigitechV41 && !window.DigitechV41.isDevUser(u)) {
+      (window.digitechToast||console.warn)("Acesso restrito ao perfil Administrador Desenvolvedor.");
+      return;
+    }
+    document.getElementById("v41-dev-status").textContent = "";
+    renderDevList();
+    document.getElementById("v41-dev-modal").classList.remove("v40-hidden");
+  };
+
+  window.closeDevModal = function () {
+    document.getElementById("v41-dev-modal").classList.add("v40-hidden");
+  };
+
+  window.toggleDevDraft = function (key, checked) {
+    const db = getHubDb();
+    if (!db) return;
+    if (!db.moduleMaintenance) db.moduleMaintenance = {};
+    db.moduleMaintenance[key] = Boolean(checked);
+    renderDevList();
+  };
+
+  window.setAllModulesMaint = function (paused) {
+    const db = getHubDb();
+    if (!db) return;
+    if (!db.moduleMaintenance) db.moduleMaintenance = {};
+    MODS.forEach(m => { db.moduleMaintenance[m.key] = Boolean(paused); });
+    renderDevList();
+  };
+
+  window.saveDevMaintenance = async function () {
+    const db = getHubDb();
+    const st = document.getElementById("v41-dev-status");
+    const btn = document.getElementById("v41-dev-save");
+    if (!db) return;
+    if (!db.moduleMaintenance) db.moduleMaintenance = {};
+    db.moduleMaintenance._message = (document.getElementById("v41-dev-msg")?.value || "").trim();
+    db.moduleMaintenance._updatedAt = new Date().toISOString();
+
+    btn.disabled = true;
+    st.style.color = "#0B68B8";
+    st.textContent = "⏳ Salvando status dos módulos na nuvem...";
+    try {
+      const url = (window.__DIGITECH_CTX && window.__DIGITECH_CTX.getCloudUrl()) || "";
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "push", token: "", data: db })
+      });
+      const j = await r.json().catch(() => null);
+      if (j && j.ok) {
+        st.style.color = "#059669";
+        st.textContent = "✅ Status de manutenção aplicado na nuvem com sucesso!";
+        updateHubCardBadges();
+      } else {
+        st.style.color = "#dc2626";
+        st.textContent = "❌ Erro ao salvar na nuvem.";
+      }
+    } catch (e) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Erro de conexão: " + String(e);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  function updateHubCardBadges() {
+    const db = getHubDb();
+    if (!db || !db.moduleMaintenance) return;
+    const maint = db.moduleMaintenance;
+    MODS.forEach(m => {
+      const links = document.querySelectorAll(`a[href="${m.file}"], a[href="./${m.file}"]`);
+      links.forEach(a => {
+        const card = a.closest(".portal-card, .card");
+        if (!card) return;
+        let badge = card.querySelector(".v41-maint-pill");
+        if (maint[m.key]) {
+          if (!badge) {
+            badge = document.createElement("div");
+            badge.className = "v41-maint-pill";
+            badge.style.cssText = "margin-top:8px;padding:4px 8px;border-radius:7px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.72rem;font-weight:800;text-align:center;";
+            card.appendChild(badge);
+          }
+          badge.textContent = "🛠️ PARADO PARA MANUTENÇÃO (Acesso restrito ao Desenvolvedor)";
+        } else if (badge) {
+          badge.remove();
+        }
+      });
+    });
+  }
+
+  // Mostra botão Desenvolvedor apenas para Admin/Dev e atualiza badges dos cards
+  setInterval(() => {
+    const u = (window.__DIGITECH_CTX && typeof window.__DIGITECH_CTX.getUser === "function") ? window.__DIGITECH_CTX.getUser() : null;
+    const devBtn = document.getElementById("btn-v41-dev-mode");
+    if (devBtn && window.DigitechV41) {
+      devBtn.style.display = window.DigitechV41.isDevUser(u) ? "inline-flex" : "none";
+    }
+    updateHubCardBadges();
+  }, 600);
+})();
+</script>
+
+
+<!-- DIGITECH V50 UNIVERSAL WHITE-LABEL RUNTIME -->
+<script id="v50-whitelabel-runtime">
+(function(){
+  if (window.__v50BrandingInstalled) return;
+  window.__v50BrandingInstalled = true;
+
+  function darkenHex(hex, amt) {
+    try {
+      let c = String(hex || "").replace("#", "").trim();
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      if (c.length !== 6) return "#074B87";
+      const num = parseInt(c, 16);
+      const r = Math.max(0, ((num >> 16) & 255) - amt);
+      const g = Math.max(0, ((num >> 8) & 255) - amt);
+      const b = Math.max(0, (num & 255) - amt);
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    } catch (e) { return "#074B87"; }
+  }
+
+  function readBranding() {
+    try {
+      const raw = localStorage.getItem("digitech_gestao_treinamentos_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.appBranding && typeof parsed.appBranding === "object") {
+          try { localStorage.setItem("digitech_branding_v50", JSON.stringify(parsed.appBranding)); } catch(_) {}
+          return parsed.appBranding;
+        }
+      }
+    } catch (e) {}
+    try {
+      const cached = localStorage.getItem("digitech_branding_v50");
+      if (cached) return JSON.parse(cached);
+    } catch (e) {}
+    return null;
+  }
+
+  function applyGlobalBranding(customObj) {
+    const b = customObj || readBranding();
+    if (!b) return;
+    const root = document.documentElement;
+    if (b.primaryColor && /^#[0-9a-fA-F]{3,6}$/.test(b.primaryColor)) {
+      const pDark = darkenHex(b.primaryColor, 26);
+      root.style.setProperty("--primary", b.primaryColor);
+      root.style.setProperty("--primary-dark", pDark);
+      root.style.setProperty("--brand-primary", b.primaryColor);
+      root.style.setProperty("--brand", b.primaryColor);
+    }
+    if (b.navyColor && /^#[0-9a-fA-F]{3,6}$/.test(b.navyColor)) {
+      const nDark = darkenHex(b.navyColor, 18);
+      root.style.setProperty("--navy", b.navyColor);
+      root.style.setProperty("--navy-dark", nDark);
+      root.style.setProperty("--brand-navy", b.navyColor);
+      root.style.setProperty("--sidebar-bg", b.navyColor);
+    }
+    if (b.logoData && String(b.logoData).startsWith("data:image")) {
+      ["top-logo", "side-logo", "hub-logo", "brand-logo", "login-logo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.tagName === "IMG") el.src = b.logoData;
+      });
+      document.querySelectorAll("img.brand-logo-img").forEach(img => { img.src = b.logoData; });
+    }
+    if (b.appName && String(b.appName).trim()) {
+      const appName = String(b.appName).trim();
+      document.querySelectorAll(".v50-app-name").forEach(el => { el.textContent = appName; });
+      if (document.title && document.title.indexOf("Digitech Ocupacional") !== -1 && appName !== "Digitech Ocupacional") {
+        document.title = document.title.replace("Digitech Ocupacional", appName);
+      }
+    }
+  }
+
+  window.applyGlobalBranding = applyGlobalBranding;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => applyGlobalBranding());
+  } else {
+    applyGlobalBranding();
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "digitech_gestao_treinamentos_v1" || ev.key === "digitech_branding_v50") applyGlobalBranding();
+  });
+  setTimeout(() => applyGlobalBranding(), 1500);
+  setTimeout(() => applyGlobalBranding(), 4000);
+})();
+</script>
+
+
+<!-- DIGITECH V54: MOTOR UNIVERSAL RBAC (I/E/A/C/AT) + ISOLAMENTO LGPD + RODAPÉ DISCRETO -->
+<style id="v54-footer-css">
+  .v54-brand-ftr { margin-top:24px; padding:10px 18px; border-top:1px solid #e2e8f0; font-size:.72rem; color:#64748b; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:rgba(255,255,255,.72); }
+  .v54-brand-ftr strong { color:#073B6E; }
+</style>
+<script id="v54-rbac-lgpd-runtime">
+(function(){
+  if (window.__v54RbacInstalled) return;
+  window.__v54RbacInstalled = true;
+
+  const PAGE_MAP = {
+    "dashboard.html": "dashboard", "estrutura.html": "estrutura", "index.html": "index",
+    "checklists.html": "checklists", "cipa.html": "cipa", "ppp.html": "ppp", "ged.html": "ged",
+    "relatorios.html": "relatorios", "financeiro.html": "financeiro", "studio.html": "studio",
+    "acessos.html": "acessos", "comunicacao.html": "comunicacao", "admin.html": "admin", "ead.html": "ead", "aluno.html": "aluno"
+  };
+
+  function curFile() {
+    const p = (location.pathname || "").split("/").pop() || "hub.html";
+    return p.toLowerCase();
+  }
+
+  function resolveRbac() {
+    try {
+      const sso = JSON.parse(localStorage.getItem("digitech_sso_v1") || "null");
+      if (!sso || !sso.email) return null;
+      const em = String(sso.email).toLowerCase().trim();
+      const role = String(sso.role || "").toLowerCase();
+      if (em === "gledson.cavalcante@digitechocupacional.com" || role === "dev" || role === "prof_dev") {
+        return { isDev: true, perms: null, allowedCompanies: null };
+      }
+      const db = JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}") || {};
+      const user = (db.users || []).find(u => String(u.email || "").toLowerCase().trim() === em);
+      if (!user) return { isDev: false, perms: null, allowedCompanies: null };
+
+      const pids = Array.isArray(user.profileIds) ? user.profileIds : (user.role ? [user.role] : []);
+      if (pids.includes("prof_dev") || pids.includes("dev")) return { isDev: true, perms: null, allowedCompanies: null };
+
+      const profiles = (db.accessProfiles || []).filter(p => pids.includes(p.id));
+      let merged = null;
+      let enforceScope = user.accessAllCompanies === false;
+      if (profiles.length) {
+        merged = {};
+        profiles.forEach(pr => {
+          if (pr.locks && pr.locks.enforceCompanyScope) enforceScope = true;
+          Object.keys(pr.perms || {}).forEach(mk => {
+            const mp = pr.perms[mk] || {};
+            merged[mk] = merged[mk] || { I:false, E:false, A:false, C:false, AT:false };
+            ["I","E","A","C","AT"].forEach(k => { if (mp[k]) merged[mk][k] = true; });
+          });
+        });
+      }
+      const allowed = enforceScope && user.accessAllCompanies === false ? (user.allowedCompanies || []) : null;
+      return { isDev: false, perms: merged, allowedCompanies: allowed, user };
+    } catch (e) { return null; }
+  }
+
+  function applyRbacAndFooter() {
+    const rb = resolveRbac();
+    window.DigitechRBAC = rb;
+
+    if (rb && !rb.isDev && rb.perms) {
+      const f = curFile();
+      const curMod = PAGE_MAP[f];
+      // 1. Block direct URL access if profile lacks C (Consultar)
+      if (curMod && rb.perms[curMod] && !rb.perms[curMod].C) {
+        const main = document.querySelector("main.content") || document.body;
+        main.innerHTML = `<div style="max-width:520px;margin:60px auto;background:#fff;border:1px solid #fecaca;border-radius:14px;padding:28px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08);">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
+          <h2 style="color:#991b1b;margin-bottom:6px;font-size:1.1rem;">Acesso Restrito pelo Perfil</h2>
+          <p style="font-size:.84rem;color:#475569;margin-bottom:16px;">Seu perfil de acesso não possui permissão de consulta para este módulo. Solicite liberação ao Administrador da Digitech Ocupacional.</p>
+          <a href="hub.html" style="display:inline-block;background:#0B68B8;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:.84rem;">🏠 Voltar à Central de Portais</a>
+        </div>`;
+      }
+      // 2. Hide unauthorized links in Sidebar & Hub cards
+      Object.keys(PAGE_MAP).forEach(href => {
+        const mk = PAGE_MAP[href];
+        const mp = rb.perms[mk];
+        if (mp && (!mp.C || !mp.AT)) {
+          document.querySelectorAll(`a[href^="${href}"]`).forEach(a => {
+            const card = a.closest(".portal-card");
+            if (card) card.style.display = "none";
+            else a.style.display = "none";
+          });
+        }
+      });
+    }
+
+    // 3. LGPD Company Scope lock for restricted client users
+    if (rb && !rb.isDev && Array.isArray(rb.allowedCompanies) && rb.allowedCompanies.length > 0) {
+      const firstComp = rb.allowedCompanies[0];
+      const curScope = localStorage.getItem("digitech_global_scope_v1") || "";
+      if (!rb.allowedCompanies.includes(curScope)) {
+        try { localStorage.setItem("digitech_global_scope_v1", firstComp); } catch(e) {}
+      }
+    }
+
+    // 4. Discrete Institutional Digitech Footer on internal portals
+    if (!document.getElementById("v54-brand-ftr")) {
+      const container = document.querySelector("main.content") || document.querySelector("main.container") || document.querySelector(".main-col") || document.querySelector(".main-area");
+      if (container) {
+        const ftr = document.createElement("footer");
+        ftr.id = "v54-brand-ftr";
+        ftr.className = "v54-brand-ftr";
+        ftr.innerHTML = '<span><strong>Digitech Ocupacional Ltda.</strong> • Plataforma Integrada SST (CNPJ 46.697.718/0001-80)</span><span>Rua Comendador Clementino, 227 — Centro, Manaus/AM • financeiro@digitechocupacional.com</span>';
+        container.appendChild(ftr);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyRbacAndFooter, 350));
+  else setTimeout(applyRbacAndFooter, 350);
+})();
+</script>
+
+<script id="v63-hub-exec-js">
+(function(){
+  if (window.__v63HubExecInstalled) return;
+  window.__v63HubExecInstalled = true;
+
+  const CLOUD_URL = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+
+  const HUB_CARDS = [
+    { id:"dashboard.html",  section:"gov", accent:"#073B6E", ico:"dashboard",  modKey:"dashboard",  eyebrow:"Indicadores Consolidados", title:"Dashboard Executivo (BI)",      desc:"Espelha em tempo real os indicadores de Treinamentos, Inspeções & LV Aquaviário, CIPA (NR-05), Financeiro, GED e EAD com filtro global por empresa.", audience:"Diretoria, Gestores de Contrato e Clientes", btnLabel:"Abrir Dashboard" },
+    { id:"estrutura.html",  section:"gov", accent:"#059669", ico:"estrutura",  modKey:"estrutura",  eyebrow:"Cadastros Mestres (MDM)",  title:"Estrutura da Empresa Cliente",  desc:"Base estruturada herdada por todos os módulos: Grupos/Holdings, Empresas & Logomarca, Unidades/Obras, Setores, Cargos, GHE e Funcionários.", audience:"Implantação, RH, DP e Coordenação SST", btnLabel:"Abrir Estrutura" },
+    { id:"relatorios.html", section:"gov", accent:"#1D4ED8", ico:"relatorios", modKey:"relatorios", eyebrow:"Exportação Multi-Módulo",  title:"Gestão de Relatórios",          desc:"Central unificada de relatórios gerenciais por módulo e empresa cliente com exportação imediata em Excel (.csv), PDF ABNT, Word (.doc) e E-mail.", audience:"Auditorias, Diretoria e Prestação de Contas", btnLabel:"Abrir Relatórios" },
+    { id:"acessos.html",    section:"gov", accent:"#0B68B8", ico:"key",        modKey:"acessos",    eyebrow:"Identidade, RBAC & A1",       title:"Acessos & Assinatura A1",    desc:"Gestão centralizada de Pessoas & Usuários, Perfis RBAC (LGPD), Cofre Local de Certificado Digital A1, Biometria e Assinador PAdES/ITI (Cloud Run).", audience:"Administração, RTs e Signatários A1", btnLabel:"Abrir Acessos & A1" },
+    { id:"comunicacao.html",section:"gov", accent:"#0284C7", ico:"bell",       modKey:"comunicacao",eyebrow:"Alertas, E-mail & WhatsApp",  title:"Comunicação & Alertas",      desc:"Central de Alertas do Sino em tempo real, Regras de Notificações Automáticas, Templates de E-mail, Mensagens WhatsApp e Histórico de Disparos.", audience:"Gestores SST, Operação e Financeiro", btnLabel:"Abrir Comunicação" },
+    { id:"admin.html",      section:"gov", accent:"#334155", ico:"admin",      modKey:"admin",      eyebrow:"Infraestrutura & Sistema",    title:"Administração do APP",       desc:"Personalização White-Label, Modo Desenvolvedor, Nuvem & Snapshots de Backup, Lixeira 30 dias, Logs de Auditoria com Evidência e Importação Universal.", audience:"Administração Geral e Desenvolvedor", btnLabel:"Abrir Administração" },
+
+    { id:"index.html",      section:"ops", accent:"#0B68B8", ico:"index",      modKey:"index",      eyebrow:"Operação Técnica",         title:"Gestão de Treinamentos",        desc:"Gestão completa de Turmas, Trabalhadores, Provas Online, Certificados NR-01 (eSocial Tab. 28), Matriz por Cargo, Assinatura em Lote e A1.", audience:"Diretoria, Coordenação SST e Equipe Técnica", btnLabel:"Abrir Treinamentos" },
+    { id:"studio.html",     section:"ops", accent:"#4338CA", ico:"studio",     modKey:"studio",     eyebrow:"Produção de Conteúdo",     title:"Studio de Cursos EAD",          desc:"Ambiente isolado para criar cursos, editar NRs, vincular vídeos no Google Drive, anexar apostilas PDF, montar provas e publicar na vitrine.", audience:"Conteúdo e Instrutores (sem acesso ao Financeiro)", btnLabel:"Abrir Studio EAD" },
+    { id:"financeiro.html", section:"ops", accent:"#047857", ico:"financeiro", modKey:"financeiro", eyebrow:"Controladoria & Caixa",    title:"Departamento Financeiro",       desc:"Contas a Receber e a Pagar, baixa de pagamentos, emissão e envio de Recibo PDF, Faturamento B2B por empresa, Tabela de Preços e Cupons.", audience:"Equipe Financeira e Contabilidade", btnLabel:"Abrir Financeiro" },
+    { id:"cipa.html",       section:"ops", accent:"#0F766E", ico:"cipa",       modKey:"cipa",       eyebrow:"Norma NR-05",              title:"Gestão de CIPA (NR-05)",        desc:"Mandatos, membros cipeiros, reuniões e atas em PDF, plano de ação 5W2H, calculadora eleitoral NR-05 e arquivamento automático no GED.", audience:"Técnicos SST, Cipeiros e RH das Empresas", btnLabel:"Abrir CIPA" },
+    { id:"ppp.html",        section:"ops", accent:"#017A42", ico:"ppp",        modKey:"ppp",        eyebrow:"Previdenciário • Módulo #04", title:"Gestão de PPP & LTCAT",      desc:"Emissão oficial de PPP (3 páginas em PDF e Word .doc), cruzamento com base estruturada de LTCATs (IN 128/2022) e fila SIGED integrada ao GED.", audience:"SESMT, Engenheiros/Enfermeiros SST e RH", btnLabel:"Abrir PPP & LTCAT" },
+    { id:"checklists.html", section:"ops", accent:"#C2410C", ico:"checklists", modKey:"checklists", eyebrow:"Campo & Auditoria",        title:"Inspeções, Checklists & DDS",   desc:"Inspeções de campo (NR-23 Extintores, LV Aquaviário, NR-35, NR-06, 5S, NR-10) com fotos, PDF/Word, envio com 2 anexos por e-mail e GED.", audience:"Técnicos em Campo, Engenheiros e Supervisores", btnLabel:"Abrir Checklists" },
+    { id:"ged.html",        section:"ops", accent:"#475569", ico:"ged",        modKey:"ged",        eyebrow:"Ponte Multi-Módulo",       title:"Central Digitech GED",          desc:"Repositório documental unificado conectado a todos os módulos com assinatura eletrônica em lote, filtros por período e download em pacote .zip.", audience:"Ponte Documental de Todos os Módulos", btnLabel:"Abrir Central GED" },
+
+    { id:"ead.html",        section:"ext", accent:"#B45309", ico:"ead",        modKey:"ead",        eyebrow:"Loja Online",              title:"Vitrine Pública de Cursos",     desc:"Catálogo comercial público com capas, valores, cronograma, cupons, validação de certificados por QR/código e carrinho para PF e empresas.", audience:"Divulgação em WhatsApp, Site e Propostas", btnLabel:"Abrir Vitrine", external:true },
+    { id:"aluno.html",      section:"ext", accent:"#0369A1", ico:"aluno",      modKey:"aluno",      eyebrow:"Campus Virtual",           title:"Portal do Aluno SST",           desc:"Ambiente exclusivo para alunos matriculados: Meus Cursos com progresso, Sala de Aula (AVA), Prova Final Online, Notas, Recibos e Certificados.", audience:"Acesso direto enviado no e-mail de Boas-Vindas", btnLabel:"Abrir Portal do Aluno", external:true }
+  ];
+
+  const SECTIONS = [
+    { key:"gov", label:"Governança, BI Executivo & Estrutura Corporativa" },
+    { key:"ops", label:"Portais Internos & Gestão Operacional" },
+    { key:"ext", label:"Portais Externos (Clientes, Empresas & Alunos)" }
+  ];
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const norm = s => String(s || "").trim().toLowerCase();
+
+  function getDb(){
+    if (window.__DIGITECH_CTX && window.__DIGITECH_CTX.getDb) { const d = window.__DIGITECH_CTX.getDb(); if (d) return d; }
+    try { return JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}"); } catch(_) { return {}; }
+  }
+  function getUser(){
+    if (window.__DIGITECH_CTX && window.__DIGITECH_CTX.getUser) { const u = window.__DIGITECH_CTX.getUser(); if (u) return u; }
+    try {
+      const s = JSON.parse(localStorage.getItem("digitech_admin_sso_v1") || localStorage.getItem("digitech_sso_v1") || "null");
+      if (s && s.email) {
+        const db = getDb();
+        return (db.users || []).find(u => norm(u.email) === norm(s.email)) || s;
+      }
+    } catch(_) {}
+    return null;
+  }
+
+  function resolveUserAccess(){
+    const db = getDb();
+    const u = getUser();
+    const em = norm(u && u.email);
+    const pids = u ? (Array.isArray(u.profileIds) ? u.profileIds : (u.role ? [u.role] : [])) : [];
+    const isDev = em === "gledson.cavalcante@digitechocupacional.com" || pids.includes("prof_dev") || pids.includes("dev");
+    if (isDev) return { isDev:true, allowedCompanies:null, canViewFinancial:true, perms:null, user:u };
+
+    const profiles = (db.accessProfiles || []).filter(p => pids.includes(p.id));
+    let perms = null;
+    let enforceScope = Boolean(u && u.accessAllCompanies === false);
+    let hideFinLock = false;
+    if (profiles.length) {
+      perms = {};
+      profiles.forEach(pr => {
+        if (pr.locks && pr.locks.enforceCompanyScope) enforceScope = true;
+        if (pr.locks && pr.locks.hideFinancialValues) hideFinLock = true;
+        Object.keys(pr.perms || {}).forEach(mk => {
+          const mp = pr.perms[mk] || {};
+          perms[mk] = perms[mk] || { I:false, E:false, A:false, C:false, AT:false };
+          ["I","E","A","C","AT"].forEach(k => { if (mp[k]) perms[mk][k] = true; });
+        });
+      });
+    }
+    const allowedCompanies = (enforceScope && u && u.accessAllCompanies === false) ? (u.allowedCompanies || []) : null;
+
+    let canViewFinancial = true;
+    if (hideFinLock) canViewFinancial = false;
+    else if (pids.some(p => ["prof_cli_sst","prof_cli_rh","prof_aluno","cliente"].includes(String(p).toLowerCase()))) canViewFinancial = false;
+    else if (perms && perms.financeiro && (!perms.financeiro.C || !perms.financeiro.AT)) canViewFinancial = false;
+    else if (u && u.portalAccess && u.portalAccess.financeiro && u.portalAccess.financeiro.consultar === false) canViewFinancial = false;
+
+    return { isDev:false, allowedCompanies, canViewFinancial, perms, user:u };
+  }
+
+  function isCardPermitted(card, acc){
+    if (acc.isDev) return true;
+    if (card.id === "acessos.html") return true;
+    if (acc.perms && acc.perms[card.modKey]) {
+      const mp = acc.perms[card.modKey];
+      if (!mp.C || !mp.AT) return false;
+    }
+    const u = acc.user;
+    if (u && u.portalAccess) {
+      const map = { "index.html": u.portalAccess.erp, "studio.html": u.portalAccess.studio, "financeiro.html": u.portalAccess.financeiro, "cipa.html": u.portalAccess.cipa, "ppp.html": u.portalAccess.ppp, "checklists.html": u.portalAccess.checklists, "ged.html": u.portalAccess.ged };
+      if (card.id in map && map[card.id] && map[card.id].consultar === false) return false;
+    }
+    return true;
+  }
+
+  /* ==================== KPIs LGPD + FILTRO GLOBAL + RBAC ==================== */
+  function renderHubStatsV63(){
+    const db = getDb();
+    if (!db || typeof db !== "object") return;
+    const acc = resolveUserAccess();
+    let globalComp = localStorage.getItem("digitech_global_company") || "";
+    if (globalComp.includes("@")) globalComp = "";
+
+    // Determinar conjunto efetivo de empresas permitidas
+    let effectiveSet = null; // null = todas
+    if (Array.isArray(acc.allowedCompanies)) {
+      const allowedNorm = new Set(acc.allowedCompanies.map(norm).filter(Boolean));
+      if (globalComp && allowedNorm.has(norm(globalComp))) {
+        effectiveSet = new Set([norm(globalComp)]);
+      } else {
+        effectiveSet = allowedNorm;
+      }
+    } else if (globalComp) {
+      effectiveSet = new Set([norm(globalComp)]);
+    }
+
+    const matchCompany = (rec) => {
+      if (!effectiveSet) return true;
+      const c = norm(rec && (rec.company || rec.companyName || rec.empresa || rec.clientCompany || rec.buyerCompany || ""));
+      return c && effectiveSet.has(c);
+    };
+
+    const allEmps = (db.employees || []).filter(e => !e.deletedAt);
+    const scopedEmps = allEmps.filter(matchCompany);
+
+    const allProds = (db.eadProducts || []).filter(p => !p.deletedAt);
+    const pubProds = allProds.filter(p => String(p.status || "PUBLICADO").toUpperCase() !== "ARQUIVADO");
+
+    const orders = (db.eadOrders || []).filter(o => !o.deletedAt && matchCompany(o));
+    const pendOrders = orders.filter(o => !["aprovado","pago","cancelado","quitado"].includes(norm(o.status))).length;
+
+    const elCourses = document.getElementById("st-courses");
+    const elStudents = document.getElementById("st-students");
+    const elPending = document.getElementById("st-pending");
+    const pillPending = document.getElementById("pill-pending");
+    const scopeBadge = document.getElementById("hub-scope-badge");
+
+    if (elCourses) elCourses.textContent = pubProds.length;
+    if (elStudents) elStudents.textContent = scopedEmps.length;
+    if (pillPending) {
+      if (acc.canViewFinancial) {
+        pillPending.style.display = "";
+        if (elPending) elPending.textContent = pendOrders;
+      } else {
+        pillPending.style.display = "none";
+      }
+    }
+    if (scopeBadge) {
+      if (globalComp && (!Array.isArray(acc.allowedCompanies) || acc.allowedCompanies.map(norm).includes(norm(globalComp)))) {
+        scopeBadge.textContent = "Empresa selecionada: " + globalComp;
+      } else if (Array.isArray(acc.allowedCompanies)) {
+        scopeBadge.textContent = acc.allowedCompanies.length === 1
+          ? ("Escopo LGPD: " + acc.allowedCompanies[0])
+          : ("Escopo LGPD: " + acc.allowedCompanies.length + " empresas liberadas");
+      } else {
+        scopeBadge.textContent = "Escopo ativo: Todas as empresas liberadas";
+      }
+    }
+  }
+
+  /* ==================== LAYOUT PERSONALIZADO POR USUÁRIO ==================== */
+  function layoutStorageKey(){
+    const u = getUser();
+    return "digitech_hub_layout_v63_" + (norm(u && u.email) || "default");
+  }
+  function loadUserLayout(){
+    const u = getUser();
+    if (u && u.hubLayout && typeof u.hubLayout === "object") return JSON.parse(JSON.stringify(u.hubLayout));
+    try {
+      const raw = localStorage.getItem(layoutStorageKey());
+      if (raw) return JSON.parse(raw);
+    } catch(_) {}
+    return null;
+  }
+
+  let editMode = false;
+  let draftLayout = null;
+  let dragSrcId = null;
+
+  function buildCardHtml(card, idx, total, isHiddenInEdit){
+    const svgFn = window.__v63Svg || (() => "");
+    const targetAttr = card.external ? ' target="_blank" rel="noopener"' : '';
+    const copySvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const arrowSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>';
+    return `
+      <div class="portal-card ${isHiddenInEdit ? "v63-card-hidden-edit" : ""}" data-portal-id="${card.id}" style="--card-accent:${card.accent};" ${editMode ? 'draggable="true"' : ''}>
+        <div class="v63-card-edit-ctrl">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button type="button" class="v63-edit-mini-btn" data-act="left" data-id="${card.id}" ${idx === 0 ? "disabled" : ""} title="Mover para trás">←</button>
+            <button type="button" class="v63-edit-mini-btn" data-act="right" data-id="${card.id}" ${idx === total - 1 ? "disabled" : ""} title="Mover para frente">→</button>
+          </div>
+          <button type="button" class="v63-edit-mini-btn ${isHiddenInEdit ? "is-hidden" : ""}" data-act="toggle" data-id="${card.id}">${isHiddenInEdit ? "Oculto (Exibir)" : "Visível (Ocultar)"}</button>
+        </div>
+        <div class="v63-card-head">
+          <div class="v63-card-ico">${svgFn(card.ico)}</div>
+          <div class="v63-card-meta">
+            <div class="v63-card-eyebrow">${esc(card.eyebrow)}</div>
+            <h2 class="v63-card-title">${esc(card.title)}</h2>
+          </div>
+        </div>
+        <div class="portal-body">
+          <p class="portal-desc">${esc(card.desc)}</p>
+          <div class="portal-audience"><strong>Indicado para:</strong> ${esc(card.audience)}</div>
+          <div class="portal-actions">
+            <a href="${card.id}"${targetAttr} class="v63-open-btn">${esc(card.btnLabel)}${arrowSvg}</a>
+            <button type="button" class="v63-copy-btn" onclick="copyPortalLink('${card.id}')">${copySvg}<span>Copiar Link</span></button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHubPortals(){
+    const root = document.getElementById("v63-hub-portals-root");
+    if (!root) return;
+    const acc = resolveUserAccess();
+    const permitted = HUB_CARDS.filter(c => isCardPermitted(c, acc));
+    const layout = editMode ? draftLayout : loadUserLayout();
+    const cols = (layout && [2,3,4].includes(Number(layout.cols))) ? Number(layout.cols) : 3;
+
+    // Atualizar botões de coluna na barra de edição
+    document.querySelectorAll(".v63-col-btn").forEach(b => {
+      b.classList.toggle("active", Number(b.getAttribute("data-cols")) === cols);
+    });
+
+    if (editMode || (layout && Array.isArray(layout.order) && layout.order.length)) {
+      const order = (layout && Array.isArray(layout.order)) ? layout.order : permitted.map(c => c.id);
+      const hiddenSet = new Set((layout && Array.isArray(layout.hidden)) ? layout.hidden : []);
+      const mapById = new Map(permitted.map(c => [c.id, c]));
+      const ordered = [];
+      order.forEach(id => { if (mapById.has(id)) { ordered.push(mapById.get(id)); mapById.delete(id); } });
+      mapById.forEach(c => ordered.push(c));
+
+      const visibleList = editMode ? ordered : ordered.filter(c => !hiddenSet.has(c.id));
+      root.innerHTML = `
+        <div class="sec-title">${editMode ? "Ordem Personalizada dos Seus Portais (Arraste ou Use as Setas)" : "Meus Portais Digitech SST"}</div>
+        <div class="portal-grid cols-${cols}">
+          ${visibleList.map((c, idx) => buildCardHtml(c, idx, visibleList.length, hiddenSet.has(c.id))).join("")}
+        </div>
+      `;
+    } else {
+      // Padrão agrupado por seção executiva
+      root.innerHTML = SECTIONS.map(sec => {
+        const items = permitted.filter(c => c.section === sec.key);
+        if (!items.length) return "";
+        return `
+          <div class="sec-title">${esc(sec.label)}</div>
+          <div class="portal-grid cols-${cols}">
+            ${items.map((c, idx) => buildCardHtml(c, idx, items.length, false)).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (editMode) bindEditEvents(root);
+  }
+
+  function bindEditEvents(root){
+    root.querySelectorAll(".v63-edit-mini-btn[data-act]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const act = btn.getAttribute("data-act");
+        const id = btn.getAttribute("data-id");
+        if (!draftLayout) return;
+        if (act === "toggle") {
+          const s = new Set(draftLayout.hidden || []);
+          if (s.has(id)) s.delete(id); else s.add(id);
+          draftLayout.hidden = [...s];
+        } else if (act === "left" || act === "right") {
+          const i = draftLayout.order.indexOf(id);
+          if (i < 0) return;
+          const j = act === "left" ? i - 1 : i + 1;
+          if (j < 0 || j >= draftLayout.order.length) return;
+          const tmp = draftLayout.order[i];
+          draftLayout.order[i] = draftLayout.order[j];
+          draftLayout.order[j] = tmp;
+        }
+        renderHubPortals();
+      });
+    });
+
+    root.querySelectorAll(".portal-card[draggable='true']").forEach(card => {
+      card.addEventListener("dragstart", () => { dragSrcId = card.getAttribute("data-portal-id"); });
+      card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("v63-drag-over"); });
+      card.addEventListener("dragleave", () => { card.classList.remove("v63-drag-over"); });
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("v63-drag-over");
+        const targetId = card.getAttribute("data-portal-id");
+        if (!dragSrcId || !targetId || dragSrcId === targetId || !draftLayout) return;
+        const arr = draftLayout.order.slice();
+        const from = arr.indexOf(dragSrcId);
+        const to = arr.indexOf(targetId);
+        if (from < 0 || to < 0) return;
+        arr.splice(from, 1);
+        arr.splice(to, 0, dragSrcId);
+        draftLayout.order = arr;
+        dragSrcId = null;
+        renderHubPortals();
+      });
+    });
+  }
+
+  window.enterHubLayoutEditMode = function(){
+    const acc = resolveUserAccess();
+    const permittedIds = HUB_CARDS.filter(c => isCardPermitted(c, acc)).map(c => c.id);
+    const saved = loadUserLayout();
+    const baseOrder = (saved && Array.isArray(saved.order) && saved.order.length)
+      ? saved.order.filter(id => permittedIds.includes(id)).concat(permittedIds.filter(id => !saved.order.includes(id)))
+      : permittedIds.slice();
+    draftLayout = {
+      order: baseOrder,
+      hidden: (saved && Array.isArray(saved.hidden)) ? saved.hidden.slice() : [],
+      cols: (saved && [2,3,4].includes(Number(saved.cols))) ? Number(saved.cols) : 3
+    };
+    editMode = true;
+    document.body.classList.add("v63-hub-editing");
+    document.getElementById("v63-hub-edit-bar")?.classList.add("active");
+    renderHubPortals();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  function exitEditMode(){
+    editMode = false;
+    draftLayout = null;
+    document.body.classList.remove("v63-hub-editing");
+    document.getElementById("v63-hub-edit-bar")?.classList.remove("active");
+    renderHubPortals();
+  }
+
+  async function persistLayoutToCloud(layoutObj){
+    const key = layoutStorageKey();
+    if (layoutObj) localStorage.setItem(key, JSON.stringify(layoutObj));
+    else localStorage.removeItem(key);
+
+    const db = getDb();
+    const u = getUser();
+    if (!db || db.__isSeed || !u || !u.email) return;
+    const usr = (db.users || []).find(x => norm(x.email) === norm(u.email));
+    if (!usr) return;
+    if (layoutObj) usr.hubLayout = layoutObj;
+    else delete usr.hubLayout;
+    localStorage.setItem("digitech_gestao_treinamentos_v1", JSON.stringify(db));
+    try {
+      const fn = window.__v61OrigFetch || window.fetch;
+      await fn(CLOUD_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ action:"push", token:"", data:db }) });
+    } catch(_) {}
+  }
+
+  function wireToolbar(){
+    document.querySelectorAll(".v63-col-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!draftLayout) return;
+        draftLayout.cols = Number(btn.getAttribute("data-cols")) || 3;
+        renderHubPortals();
+      });
+    });
+    document.getElementById("v63-hub-cancel")?.addEventListener("click", exitEditMode);
+    document.getElementById("v63-hub-save")?.addEventListener("click", async () => {
+      const btn = document.getElementById("v63-hub-save");
+      if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
+      const toSave = Object.assign({}, draftLayout, { updatedAt: new Date().toISOString() });
+      await persistLayoutToCloud(toSave);
+      if (btn) { btn.disabled = false; btn.textContent = "Salvar Layout"; }
+      exitEditMode();
+    });
+    document.getElementById("v63-hub-restore")?.addEventListener("click", async () => {
+      const btn = document.getElementById("v63-hub-restore");
+      if (btn) { btn.disabled = true; btn.textContent = "Restaurando..."; }
+      await persistLayoutToCloud(null);
+      if (btn) { btn.disabled = false; btn.textContent = "Restaurar Padrão"; }
+      exitEditMode();
+    });
+  }
+
+  function refreshAll(){
+    renderHubStatsV63();
+    if (!editMode) renderHubPortals();
+  }
+
+  window.addEventListener("digitech:company-changed", refreshAll);
+
+  // Observar quando o hub-shell fica visível após o login
+  const obs = new MutationObserver(() => {
+    const sh = document.getElementById("hub-shell");
+    if (sh && !sh.classList.contains("hidden")) refreshAll();
+  });
+  function bootHubV63(){
+    wireToolbar();
+    const sh = document.getElementById("hub-shell");
+    if (sh) obs.observe(sh, { attributes: true, attributeFilter: ["class"] });
+    refreshAll();
+    setTimeout(refreshAll, 600);
+    setTimeout(refreshAll, 1600);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootHubV63);
+  else bootHubV63();
+})();
+</script>
+<script src="digitech-shell.js?v=69.1" defer></script>
+</body>
+</html>
