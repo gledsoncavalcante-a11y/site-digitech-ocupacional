@@ -134,4 +134,132 @@
       });
     }
   }
+
+  // Carrossel automático de Publicações do Instagram (#publicacoes)
+  const carousel = document.getElementById("insta-carousel");
+  if (carousel) {
+    const track = carousel.querySelector(".carousel-track");
+    const slides = Array.from(carousel.querySelectorAll(".insta-slide"));
+    const prevBtn = carousel.querySelector("[data-carousel-prev]");
+    const nextBtn = carousel.querySelector("[data-carousel-next]");
+    const dotsWrap = carousel.querySelector(".carousel-dots");
+    let currentIndex = 0;
+    let timer = null;
+    let isPaused = false;
+    let touchStartX = 0;
+
+    function getPerView() {
+      if (window.innerWidth <= 640) return 1;
+      if (window.innerWidth <= 1024) return 2;
+      return 3;
+    }
+
+    function getMaxIndex() {
+      return Math.max(0, slides.length - getPerView());
+    }
+
+    function buildDots() {
+      if (!dotsWrap) return;
+      const totalPos = getMaxIndex() + 1;
+      dotsWrap.innerHTML = "";
+      for (let i = 0; i < totalPos; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "carousel-dot" + (i === currentIndex ? " is-active" : "");
+        dot.setAttribute("aria-label", "Ir para grupo de publicações " + (i + 1));
+        if (i === currentIndex) dot.setAttribute("aria-current", "true");
+        dot.addEventListener("click", function () {
+          goTo(i);
+          restartTimer();
+        });
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function updatePosition() {
+      const maxIdx = getMaxIndex();
+      if (currentIndex > maxIdx) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = maxIdx;
+      const slideWidth = slides[0] ? slides[0].getBoundingClientRect().width : 0;
+      const gap = 20;
+      const offset = currentIndex * (slideWidth + gap);
+      track.style.transform = "translate3d(-" + offset + "px, 0, 0)";
+      if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach(function (dot, idx) {
+          const active = idx === currentIndex;
+          dot.classList.toggle("is-active", active);
+          if (active) dot.setAttribute("aria-current", "true");
+          else dot.removeAttribute("aria-current");
+        });
+      }
+    }
+
+    function goTo(idx) {
+      const maxIdx = getMaxIndex();
+      if (idx > maxIdx) currentIndex = 0;
+      else if (idx < 0) currentIndex = maxIdx;
+      else currentIndex = idx;
+      updatePosition();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timer = window.setInterval(function () {
+        if (!isPaused) goTo(currentIndex + 1);
+      }, 5000);
+    }
+
+    function stopTimer() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function restartTimer() {
+      stopTimer();
+      startTimer();
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        goTo(currentIndex - 1);
+        restartTimer();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        goTo(currentIndex + 1);
+        restartTimer();
+      });
+    }
+
+    carousel.addEventListener("mouseenter", function () { isPaused = true; });
+    carousel.addEventListener("mouseleave", function () { isPaused = false; });
+    carousel.addEventListener("focusin", function () { isPaused = true; });
+    carousel.addEventListener("focusout", function () { isPaused = false; });
+
+    track.addEventListener("touchstart", function (ev) {
+      isPaused = true;
+      touchStartX = ev.changedTouches[0].clientX;
+    }, { passive: true });
+
+    track.addEventListener("touchend", function (ev) {
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) {
+        goTo(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+      }
+      isPaused = false;
+      restartTimer();
+    }, { passive: true });
+
+    window.addEventListener("resize", function () {
+      buildDots();
+      updatePosition();
+    });
+
+    buildDots();
+    updatePosition();
+    startTimer();
+  }
 })();
