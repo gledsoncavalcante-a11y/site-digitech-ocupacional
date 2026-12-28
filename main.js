@@ -46,14 +46,17 @@
     });
   });
 
-  // Formulário de Orçamento / Visita Técnica (contato.html)
+  // Formulário Inteligente de Orçamento / Visita Técnica (contato.html)
+  // Cole abaixo a URL do Web App publicado no Google Apps Script (Code.gs)
+  const APPS_SCRIPT_URL = "";
+  const WHATSAPP_ADMIN_FIN = "5592984082026";
+
   const form = document.getElementById("lead-form");
   if (form) {
     const formTabs = document.querySelectorAll(".form-tab");
     const tipoInput = document.getElementById("tipo-solicitacao");
-    const pilarSelect = document.getElementById("pilar");
+    const submitBtn = document.getElementById("btn-submit-orcamento");
     const feedback = document.getElementById("form-feedback");
-    const btnEmail = document.getElementById("btn-enviar-email");
 
     function selectTab(key) {
       formTabs.forEach(function (t) {
@@ -62,77 +65,119 @@
         t.setAttribute("aria-selected", String(active));
         if (active && tipoInput) tipoInput.value = t.textContent.trim();
       });
+      if (submitBtn) {
+        submitBtn.textContent = key === "visita"
+          ? "Enviar Agendamento de Visita Técnica"
+          : "Enviar Solicitação de Orçamento";
+      }
     }
 
     formTabs.forEach(function (t) {
       t.addEventListener("click", function () { selectTab(t.getAttribute("data-tab")); });
     });
 
-    // Pré-seleção via query string (?tipo=visita&pilar=...)
     const params = new URLSearchParams(window.location.search);
     if (params.get("tipo") === "visita") selectTab("visita");
-    if (params.get("pilar") && pilarSelect) {
-      for (const opt of pilarSelect.options) {
-        if (opt.value.toLowerCase().includes(params.get("pilar").toLowerCase())) {
-          pilarSelect.value = opt.value;
-          break;
-        }
-      }
+    if (params.get("pilar")) {
+      const msgEl = document.getElementById("mensagem");
+      if (msgEl && !msgEl.value) msgEl.value = "Interesse em: " + params.get("pilar");
     }
 
-    function buildPayload() {
+    function collectData() {
       const nome = document.getElementById("nome").value.trim();
-      const empresa = document.getElementById("empresa").value.trim();
-      const email = document.getElementById("email").value.trim();
       const telefone = document.getElementById("telefone").value.trim();
-      const colaboradores = document.getElementById("colaboradores").value;
-      const pilar = pilarSelect.value;
-      const mensagem = document.getElementById("mensagem").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const empresa = (document.getElementById("empresa").value || "").trim();
+      const cnpj = (document.getElementById("cnpj").value || "").trim();
+      const vidas = (document.getElementById("vidas").value || "").trim();
+      const unidades = (document.getElementById("unidades").value || "").trim();
+      const mensagem = (document.getElementById("mensagem").value || "").trim();
       const tipo = tipoInput ? tipoInput.value : "Solicitar Orçamento";
       const lgpd = document.getElementById("lgpd-aceite").checked;
 
-      if (!nome || !empresa || !email || !telefone) {
+      if (!nome || !telefone || !email) {
         feedback.className = "form-feedback is-error";
-        feedback.textContent = "Preencha os campos obrigatórios (nome, empresa, e-mail e telefone/WhatsApp).";
+        feedback.textContent = "Por favor, preencha os 3 campos obrigatórios: Nome, Telefone/WhatsApp e E-mail.";
+        return null;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        feedback.className = "form-feedback is-error";
+        feedback.textContent = "Informe um endereço de e-mail válido para receber a confirmação do seu pedido.";
         return null;
       }
       if (!lgpd) {
         feedback.className = "form-feedback is-error";
-        feedback.textContent = "Confirme a autorização de contato conforme a LGPD para prosseguir.";
+        feedback.textContent = "Confirme a autorização de contato conforme a LGPD para enviar sua solicitação.";
         return null;
       }
-      const texto = [
-        "*" + tipo + " — Site Digitech Ocupacional*",
-        "Nome: " + nome,
-        "Empresa: " + empresa,
-        "E-mail: " + email,
+
+      const linhas = [
+        "*Novo Pedido pelo Site — Digitech Ocupacional*",
+        "Tipo: " + tipo,
+        "Solicitante: " + nome,
         "Telefone/WhatsApp: " + telefone,
-        "Porte: " + colaboradores,
-        "Pilar de interesse: " + pilar,
-        mensagem ? "Detalhes: " + mensagem : ""
-      ].filter(Boolean).join("\n");
-      return { tipo, empresa, texto };
+        "E-mail: " + email,
+        empresa ? "Empresa: " + empresa : "Empresa: (não informada)",
+        cnpj ? "CNPJ: " + cnpj : "",
+        vidas ? "Qtd. aprox. de funcionários/vidas: " + vidas : "",
+        unidades ? "Qtd. de estabelecimentos/unidades: " + unidades : "",
+        mensagem ? "Demanda / Serviços: " + mensagem : "Demanda: Solicitante preferiu contato da equipe para orçamento dedicado."
+      ].filter(Boolean);
+
+      return {
+        tipo: tipo,
+        nome: nome,
+        telefone: telefone,
+        email: email,
+        empresa: empresa || "Não informada",
+        cnpj: cnpj || "Não informado",
+        vidas: vidas || "Não informado",
+        unidades: unidades || "Não informado",
+        mensagem: mensagem || "Solicitante preferiu que a equipe entre em contato para montar um orçamento dedicado.",
+        whatsappText: linhas.join("
+")
+      };
     }
 
-    form.addEventListener("submit", function (ev) {
+    form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
-      const p = buildPayload();
-      if (!p) return;
-      window.open("https://wa.me/" + WHATSAPP_SAC + "?text=" + encodeURIComponent(p.texto), "_blank", "noopener,noreferrer");
-      feedback.className = "form-feedback is-success";
-      feedback.textContent = "WhatsApp aberto com sua solicitação preenchida para o nosso SAC ((92) 98479-7469).";
-    });
+      const data = collectData();
+      if (!data) return;
 
-    if (btnEmail) {
-      btnEmail.addEventListener("click", function () {
-        const p = buildPayload();
-        if (!p) return;
-        const subject = p.tipo + " — " + p.empresa;
-        window.location.href = "mailto:" + EMAIL_OFICIAL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(p.texto.replace(/\*/g, ""));
-        feedback.className = "form-feedback is-success";
-        feedback.textContent = "Seu aplicativo de e-mail foi preparado para envio a " + EMAIL_OFICIAL + ".";
-      });
-    }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando solicitação...";
+      }
+
+      let emailDispatched = false;
+      if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(data)
+          });
+          emailDispatched = true;
+        } catch (_err) {
+          emailDispatched = false;
+        }
+      }
+
+      const waUrl = "https://wa.me/" + WHATSAPP_ADMIN_FIN + "?text=" + encodeURIComponent(data.whatsappText);
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      feedback.className = "form-feedback is-success";
+      feedback.innerHTML = (emailDispatched
+        ? "Solicitação enviada com sucesso! Enviamos uma confirmação para <strong>" + data.email + "</strong> e abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong>. "
+        : "Abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong> com os seus dados preenchidos. ") +
+        '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:700;">Clique aqui caso o WhatsApp não tenha aberto automaticamente.</a>';
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Enviar Solicitação de Orçamento";
+      }
+    });
   }
 
   // Carrossel automático de Publicações do Instagram (#publicacoes)

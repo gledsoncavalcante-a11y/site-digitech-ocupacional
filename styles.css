@@ -792,15 +792,9 @@ details.faq-item p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid 
 }
 .social-btn svg { width: 19px; height: 19px; }
 
-/* Publicações / Carrossel Instagram */
-.carousel-shell {
-  position: relative;
-}
-.carousel-viewport {
-  overflow: hidden;
-  width: 100%;
-  border-radius: var(--radius-md);
-}
+/* Publicações / Carrossel Limpo de Capas */
+.carousel-shell { position: relative; }
+.carousel-viewport { overflow: hidden; width: 100%; border-radius: var(--radius-md); }
 .carousel-track {
   display: flex;
   gap: 20px;
@@ -811,51 +805,47 @@ details.faq-item p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid 
   flex: 0 0 calc((100% - 40px) / 3);
   min-width: 0;
 }
-.insta-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.insta-embed-wrap {
+.pub-card {
   position: relative;
-  width: 100%;
-  height: 510px;
-  background: var(--bg-soft);
+  display: block;
+  border-radius: var(--radius-md);
   overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  background: var(--primary-dark);
+  aspect-ratio: 4 / 5;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-.insta-embed-wrap iframe {
+.pub-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px);
+}
+.pub-card img {
   width: 100%;
   height: 100%;
-  border: 0;
+  object-fit: cover;
   display: block;
+  transition: transform 0.35s ease;
 }
-.insta-card-footer {
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 0.85rem;
-}
-.insta-card-badge {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-.insta-card-link {
-  color: var(--primary);
-  font-weight: 700;
+.pub-card:hover img { transform: scale(1.03); }
+.pub-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(7, 59, 110, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
-.insta-card-link:hover { text-decoration: underline; }
+.pub-play svg { width: 24px; height: 24px; margin-left: 3px; }
 
 .carousel-controls {
   display: flex;
@@ -877,18 +867,10 @@ details.faq-item p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid 
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.carousel-arrow:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
+.carousel-arrow:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
 .carousel-arrow svg { width: 19px; height: 19px; }
 
-.carousel-dots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.carousel-dots { display: flex; align-items: center; gap: 8px; }
 .carousel-dot {
   width: 10px;
   height: 10px;
@@ -899,19 +881,12 @@ details.faq-item p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid 
   cursor: pointer;
   transition: width 0.2s ease, background-color 0.2s ease;
 }
-.carousel-dot.is-active {
-  width: 26px;
-  background: var(--primary);
-}
-.carousel-cta {
-  text-align: center;
-  margin-top: 28px;
-}
+.carousel-dot.is-active { width: 26px; background: var(--primary); }
+.carousel-cta { text-align: center; margin-top: 26px; }
 
 @media (max-width: 1024px) {
   .insta-slide { flex: 0 0 calc((100% - 20px) / 2); }
 }
 @media (max-width: 640px) {
   .insta-slide { flex: 0 0 100%; }
-  .insta-embed-wrap { height: 470px; }
 }
