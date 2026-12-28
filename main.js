@@ -384,4 +384,134 @@
     updatePosition();
     startTimer();
   }
+
+  // Carrossel automático e interativo do Espaço Físico (Hero, Home e Clínica)
+  const clinicCarousels = document.querySelectorAll("[data-clinic-carousel]");
+  clinicCarousels.forEach(function (root) {
+    const cid = root.getAttribute("data-clinic-carousel");
+    const track = root.querySelector("[data-carousel-track]");
+    const prevBtn = root.querySelector("[data-carousel-prev]");
+    const nextBtn = root.querySelector("[data-carousel-next]");
+    const counterEl = root.querySelector("[data-carousel-counter]");
+    const dots = Array.from(root.querySelectorAll(".clinic-carousel-dot"));
+    const thumbsWrap = cid
+      ? document.querySelector('[data-clinic-thumbs-for="' + cid + '"]')
+      : null;
+    const thumbs = thumbsWrap
+      ? Array.from(thumbsWrap.querySelectorAll(".clinic-thumb"))
+      : [];
+    const slides = track ? Array.from(track.children) : [];
+
+    if (!track || slides.length < 2) return;
+
+    const intervalMs = parseInt(root.getAttribute("data-interval"), 10) || 5000;
+    let current = 0;
+    let timer = null;
+    let isPaused = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function render() {
+      track.style.transform = "translateX(-" + current * 100 + "%)";
+      if (counterEl) {
+        counterEl.textContent = (current + 1) + " / " + slides.length + " • Automático";
+      }
+      dots.forEach(function (d, i) {
+        d.classList.toggle("is-active", i === current);
+        d.setAttribute("aria-selected", i === current ? "true" : "false");
+      });
+      thumbs.forEach(function (t, i) {
+        t.classList.toggle("is-active", i === current);
+      });
+    }
+
+    function goTo(idx) {
+      current = (idx + slides.length) % slides.length;
+      render();
+    }
+
+    function stopTimer() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timer = window.setInterval(function () {
+        if (!isPaused) goTo(current + 1);
+      }, intervalMs);
+    }
+
+    function restartTimer() {
+      stopTimer();
+      startTimer();
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        goTo(current - 1);
+        restartTimer();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        goTo(current + 1);
+        restartTimer();
+      });
+    }
+
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () {
+        const target = parseInt(d.getAttribute("data-slide-to"), 10);
+        if (!Number.isNaN(target)) {
+          goTo(target);
+          restartTimer();
+        }
+      });
+    });
+
+    thumbs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        const target = parseInt(t.getAttribute("data-slide-to"), 10);
+        if (!Number.isNaN(target)) {
+          goTo(target);
+          restartTimer();
+        }
+      });
+    });
+
+    root.addEventListener("mouseenter", function () { isPaused = true; });
+    root.addEventListener("mouseleave", function () { isPaused = false; });
+    root.addEventListener("focusin", function () { isPaused = true; });
+    root.addEventListener("focusout", function () { isPaused = false; });
+
+    track.addEventListener(
+      "touchstart",
+      function (ev) {
+        isPaused = true;
+        touchStartX = ev.changedTouches[0].clientX;
+        touchStartY = ev.changedTouches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    track.addEventListener(
+      "touchend",
+      function (ev) {
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+        isPaused = false;
+        restartTimer();
+      },
+      { passive: true }
+    );
+
+    render();
+    startTimer();
+  });
 })();
