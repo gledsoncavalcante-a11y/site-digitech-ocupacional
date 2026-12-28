@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B68B8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Digitech SST">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>Studio de Cursos EAD — Digitech Ocupacional SST</title>
+  <link rel="icon" type="image/svg+xml" href="digitech-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style>
+    :root {
+      --primary: #073B6E;
+      --primary-light: #0B68B8;
+      --sidebar-bg: #111827;
+      --sidebar-hover: #1f2937;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-w: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 0.83rem;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+      text-decoration: none; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--primary-light); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 0.85rem; font-family: inherit; color: var(--text); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(11,104,184,0.12); }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+
+    /* LOGIN */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #072B52 0%, #0B5AA2 100%); padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 18px;
+      padding: 32px 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+
+    /* STUDIO SHELL */
+    #studio-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w); background: var(--sidebar-bg); color: #e2e8f0;
+      display: flex; flex-direction: column; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh; z-index: 40; transition: transform 0.2s ease;
+    }
+    .sidebar-hdr { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .course-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .course-item {
+      text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04); color: #cbd5e1; cursor: pointer; font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .course-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .course-item.active { background: var(--primary-light); color: #fff; border-color: #38bdf8; }
+    .sidebar-ftr { padding: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 6px; }
+
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 10px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .mobile-menu-btn { display: none; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .content { padding: 20px 22px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; }
+
+    #toast-box {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    @media (max-width: 920px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .content { padding: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<style id="v41-sso-guard-css">
+  html.v41-sso-active #login-screen,
+  html.v41-sso-active #login-view { display: none !important; visibility: hidden !important; }
+  #v41-sso-splash {
+    position: fixed; inset: 0; z-index: 99998; display: none;
+    align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html.v41-sso-active #v41-sso-splash { display: flex !important; }
+  .v41-spin {
+    width: 40px; height: 40px; border: 3.5px solid rgba(255,255,255,0.28);
+    border-top-color: #fff; border-radius: 50%; animation: v41spin 0.75s linear infinite;
+  }
+  @keyframes v41spin { to { transform: rotate(360deg); } }
+</style>
+<script id="v41-sso-guard-js">
+(function(){
+  try {
+    var ok = false, em = "", nm = "";
+    var r1 = localStorage.getItem("digitech_admin_sso_v1");
+    if (r1) {
+      var s1 = JSON.parse(r1);
+      if (s1 && s1.email && s1.ts && (Date.now() - Number(s1.ts)) <= 8*3600*1000) { ok = true; em = s1.email; nm = s1.name || s1.email; }
+    }
+    var r2 = localStorage.getItem("digitech_sso_v1");
+    if (!ok && r2) {
+      var s2 = JSON.parse(r2);
+      if (s2 && s2.email && (!s2.exp || s2.exp > Date.now())) { ok = true; em = s2.email; nm = s2.name || s2.email; }
+    }
+    if (ok) {
+      document.documentElement.classList.add("v41-sso-active");
+      if (!r1) localStorage.setItem("digitech_admin_sso_v1", JSON.stringify({ email: em, name: nm, ts: Date.now() }));
+      if (!r2) localStorage.setItem("digitech_sso_v1", JSON.stringify({ email: em, name: nm, exp: Date.now() + 8*3600*1000 }));
+    } else if (!/[?&]direct=1/.test(window.location.search)) {
+      window.location.replace("hub.html?next=studio.html");
+    }
+  } catch(_) {}
+  try {
+    var b = JSON.parse(localStorage.getItem("digitech_branding_v50") || "null");
+    if (b) {
+      if (b.primaryColor) document.documentElement.style.setProperty("--primary", b.primaryColor);
+      if (b.navyColor) document.documentElement.style.setProperty("--navy", b.navyColor);
+    }
+  } catch(_) {}
+})();
+</script>
+<link id="v65-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<style id="v67-instant-paint-css">
+  @view-transition { navigation: auto; }
+  html, body { background: #f1f5f9; }
+</style>
+<link rel="stylesheet" href="digitech-shell.css?v=69" />
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "href_matches": "*.html" },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+<script id="v67-perf-swr-js">
+(function(){
+  if (window.__v67SwrInstalled) return;
+  window.__v67SwrInstalled = true;
+  window.__v61SwrInstalled = true;
+
+  const DB_KEY = "digitech_gestao_treinamentos_v1";
+  const TS_KEY = "digitech_last_sync_ts";
+  const COOLDOWN_MS = 50000; // 50s cooldown inteligente entre pulls automáticos
+  const origFetch = window.fetch.bind(window);
+  window.__v61OrigFetch = origFetch;
+
+  function isDemoSeed(d){
+    if (!d || typeof d !== "object") return true;
+    if (d.__isSeed) return true;
+    const comps = Array.isArray(d.companies) ? d.companies : [];
+    const emps = Array.isArray(d.employees) ? d.employees : [];
+    if (comps.length <= 3 && emps.length <= 6 && comps.some(c => /alpha|beta|demo|exemplo/i.test(String(c.name||"")))) return true;
+    return false;
+  }
+  window.__digitechIsDemoSeed = isDemoSeed;
+
+  window.fetch = function(input, init){
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      const isAppsScript = url.indexOf("script.google.com/macros/s/") !== -1;
+
+      // 1. Proteção Anti-Wipe em PUSH (imediato quando válido, bloqueia seed/demo)
+      if (isAppsScript && init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string") {
+        try {
+          const bodyObj = JSON.parse(init.body);
+          if (bodyObj && bodyObj.action === "push") {
+            if (isDemoSeed(bodyObj.data)) {
+              return Promise.resolve(new Response(JSON.stringify({ ok: false, blocked: "anti_wipe_seed_guard" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+            localStorage.setItem(TS_KEY, String(Date.now()));
+          }
+        } catch(_) {}
+        return origFetch(input, init);
+      }
+
+      // 2. Cache-First SWR + Cooldown 50s em PULL
+      if (isAppsScript && url.indexOf("action=pull") !== -1) {
+        const force = Boolean(window.__v61ForceCloud);
+        window.__v61ForceCloud = false;
+        const lastTs = Number(localStorage.getItem(TS_KEY) || "0");
+        const raw = localStorage.getItem(DB_KEY);
+        if (!force && lastTs > 0 && raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && !isDemoSeed(parsed)) {
+              const age = Date.now() - lastTs;
+              // Só revalida em segundo plano se passou do cooldown de 50s
+              if (age >= COOLDOWN_MS) {
+                origFetch(input, init).then(r => r.json()).then(j => {
+                  if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+                    const prevUpd = parsed.updatedAt || "";
+                    const newUpd = j.data.updatedAt || "";
+                    localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+                    localStorage.setItem(TS_KEY, String(Date.now()));
+                    if (newUpd && newUpd !== prevUpd) {
+                      window.dispatchEvent(new CustomEvent("digitech:cloud-updated", { detail: { updatedAt: newUpd } }));
+                    }
+                  }
+                }).catch(() => {});
+              }
+              return Promise.resolve(new Response(JSON.stringify({ ok: true, data: parsed, cached: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+          } catch(_) {}
+        }
+        // Sem cache válido ou Sync manual: busca ao vivo e atualiza cache
+        return origFetch(input, init).then(res => {
+          const clone = res.clone();
+          clone.json().then(j => {
+            if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+              localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+              localStorage.setItem(TS_KEY, String(Date.now()));
+            }
+          }).catch(() => {});
+          return res;
+        });
+      }
+    } catch(_) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
+</head>
+<body>
+<div id="v41-sso-splash">
+  <div class="v41-spin"></div>
+  <div style="font-size:1.05rem;font-weight:800;letter-spacing:0.03em;">DIGITECH OCUPACIONAL SST</div>
+  <div style="font-size:0.82rem;color:#bfdbfe;">Sessão única autenticada — Carregando portal...</div>
+</div>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:20px;">
+        <img id="login-logo" style="height:44px;object-fit:contain;margin-bottom:10px;" alt="Digitech Ocupacional" />
+        <h1 style="font-size:1.3rem;color:#073B6E;">🎬 Studio de Cursos EAD</h1>
+        <p style="font-size:0.82rem;color:#64748b;margin-top:4px;">Ambiente exclusivo para criar cursos, subir vídeos, apostilas e provas</p>
+      </div>
+      <form id="st-login-form" style="display:grid;gap:12px;">
+        <div><label>E-mail de Acesso (mesmo login do ERP)</label><input type="email" id="st-login-email" required autocomplete="username" placeholder="seu.email@digitechocupacional.com" /></div>
+        <div><label>Senha</label><input type="password" id="st-login-pass" required autocomplete="current-password" placeholder="Digite sua senha" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:0.92rem;">🎬 Entrar no Studio de Cursos</button>
+      </form>
+      <div id="st-login-err" style="margin-top:12px;font-size:0.8rem;font-weight:600;color:#dc2626;text-align:center;min-height:18px;"></div>
+    </div>
+  </div>
+
+  <!-- STUDIO SHELL -->
+  <div id="studio-shell" class="hidden">
+    <!-- SIDEBAR: LISTA DE CURSOS -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-hdr">
+        <div style="font-weight:800;font-size:0.96rem;color:#fff;margin-bottom:10px;">🎬 Studio Digitech EAD</div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-course" style="width:100%;">➕ Criar Novo Curso (Rascunho)</button>
+      </div>
+      <div style="padding:10px 12px 4px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;">
+        Catálogo de Cursos (<span id="side-course-count">0</span>)
+      </div>
+      <div id="side-course-list" class="course-list"></div>
+      
+        <div id="v50-7pilares-nav" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);">
+          <div style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;padding:2px 10px 6px;">🧭 Pilares da Plataforma</div>
+          <a href="hub.html" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>🏠</span> Início (Hub)</a>
+          <a href="dashboard.html" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>📊</span> Indicadores (BI)</a>
+          <a href="estrutura.html" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>🏢</span> Cadastros (MDM)</a>
+          <a href="ged.html?module=TREINAMENTO" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>🗂️</span> Digitech GED</a>
+          <a href="relatorios.html?mod=treinamentos" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>📈</span> Relatórios</a>
+          <a href="admin.html" class="side-btn" style="text-decoration:none;display:flex;align-items:center;gap:8px;"><span>⚙️</span> Administração</a>
+        </div>
+      
+      <div class="sidebar-ftr">
+        <a href="https://drive.google.com/drive/folders/1byNWrMnXFCSETLSOJLvZXwkOGik4ERpW" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">📁 Pasta de Vídeos Drive ↗</a>
+        <button type="button" class="btn btn-sm" id="btn-logout" style="width:100%;background:transparent;color:#fca5a5;">🚪 Sair do Studio</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-col">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="mobile-menu-btn" id="btn-mob-menu">☰</button>
+          <img id="top-logo" style="height:30px;object-fit:contain;" alt="Digitech" />
+          <span class="badge badge-primary">STUDIO EAD</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="hub.html" class="btn btn-outline btn-sm" style="border-color:#0B68B8;color:#0B68B8;font-weight:700;">⊞ Portais</a>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-sync">🔄 Sincronizar</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-dup-draft" title="Clona este curso em Rascunho para testar mudanças sem afetar alunos">📋 Duplicar Rascunho</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.DigitechV40 && window.DigitechV40.openComplianceHub()">📘 Políticas</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.emailCourseSyllabus && window.emailCourseSyllabus()">📧 Enviar Ementa</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-preview">👁️ Ver como Aluno</button>
+          <button type="button" class="btn btn-success btn-sm" id="btn-save">💾 Salvar Curso</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- HERO BANNER DO CURSO ATIVO -->
+        <div class="card" style="background:linear-gradient(135deg,#072E56,#0B5AA2);color:#fff;border:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 id="hero-title" style="font-size:1.25rem;margin:0;">Selecione um curso</h2>
+                <span id="hero-status" class="badge badge-warning">📝 RASCUNHO</span>
+              </div>
+              <div id="hero-meta" style="font-size:0.82rem;color:rgba(255,255,255,0.85);margin-top:4px;">—</div>
+            </div>
+            <div style="min-width:240px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;margin-bottom:5px;">
+                <span>Checklist de Publicação</span>
+                <span id="ready-pct">0%</span>
+              </div>
+              <div style="height:7px;background:rgba(255,255,255,0.22);border-radius:999px;overflow:hidden;margin-bottom:6px;">
+                <div id="ready-fill" style="height:100%;width:0%;background:#34d399;transition:width 0.25s;"></div>
+              </div>
+              <div id="ready-chips" style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.7rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARREIRA DE SEGURANÇA PARA CURSO PUBLICADO -->
+        <div id="live-warning" class="hidden" style="margin-bottom:14px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px 14px;font-size:0.82rem;color:#92400e;">
+          <strong>🛡️ Curso em Operação (PUBLICADO):</strong> Suas alterações só vão ao ar ao clicar em <strong>💾 Salvar Curso</strong> — e um backup automático (Snapshot) é gravado antes de salvar. Para testes grandes sem risco, clique em <strong>📋 Duplicar Rascunho</strong>.
+        </div>
+
+        <!-- TABS -->
+        <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm tab-btn" data-tab="tab-info">📋 1. Identidade, Capa &amp; Preço</button>
+            <button type="button" class="btn btn-outline btn-sm tab-btn" data-tab="tab-lessons">🎬 2. Aulas, Vídeos &amp; Apostilas</button>
+            <button type="button" class="btn btn-outline btn-sm tab-btn" data-tab="tab-exam">📝 3. Prova Final &amp; Questões</button>
+            <button type="button" class="btn btn-outline btn-sm tab-btn" data-tab="tab-publish">🚀 4. Publicação</button>
+          </div>
+          <a href="https://drive.google.com/drive/folders/1byNWrMnXFCSETLSOJLvZXwkOGik4ERpW" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📁 Subir Vídeos no Drive ↗</a>
+        </div>
+
+        <!-- TAB 1: INFO & CAPA -->
+        <div id="tab-info" class="tab-pane">
+          <div class="card">
+            <div style="display:grid;grid-template-columns:minmax(280px,1.6fr) minmax(240px,1fr);gap:18px;align-items:start;">
+              <div class="form-grid">
+                <div class="full"><label>Título Oficial do Curso *</label><input type="text" id="f-title" /></div>
+                <div><label>Norma / NR Tag *</label><input type="text" id="f-nrtag" placeholder="Ex.: NR 20, NR 35, NR 05..." /></div>
+                <div><label>Modalidade</label><select id="f-modality"><option value="Online (EAD)">Online (EAD)</option><option value="Semipresencial">Semipresencial</option><option value="Presencial">Presencial</option></select></div>
+                <div><label>Carga Horária (h)</label><input type="number" id="f-hours" min="1" /></div>
+                <div><label>Validade (meses)</label><input type="number" id="f-validity" min="1" /></div>
+                <div><label>Preço de Venda (R$)</label><input type="number" id="f-price" min="0" step="0.01" /></div>
+                <div><label>Destaque na Vitrine</label><select id="f-featured"><option value="true">⭐ Sim — Destaque</option><option value="false">Não — Apenas Catálogo</option></select></div>
+                <div class="full"><label>Link de Checkout Externo (Opcional)</label><input type="url" id="f-paylink" placeholder="https://..." /></div>
+                <div class="full"><label>Resumo Comercial / Sobre o Curso</label><textarea id="f-desc" rows="4"></textarea></div>
+              </div>
+
+              <!-- COVER -->
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+                <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px;">🖼️ Capa do Curso na Vitrine</div>
+                <div id="cover-preview" style="height:150px;border-radius:12px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#073B6E,#0B68B8);background-size:cover;background-position:center;margin-bottom:10px;">
+                  <span id="cover-tag" style="align-self:flex-start;background:rgba(0,0,0,0.45);padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:700;">Online (EAD) • 8h</span>
+                  <div id="cover-nr" style="font-size:1.35rem;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,0.45);">SST</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;text-align:center;">
+                    📤 Enviar Imagem de Capa (JPG/PNG)
+                    <input type="file" id="f-cover-file" accept="image/*" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-cover-clear" style="color:#dc2626;">🗑️ Remover Imagem</button>
+                  <div style="display:flex;gap:8px;margin-top:4px;">
+                    <button type="button" class="c-dot" data-color="linear-gradient(135deg,#073B6E,#0B68B8)" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;background:linear-gradient(135deg,#073B6E,#0B68B8);"></button>
+                    <button type="button" class="c-dot" data-color="linear-gradient(135deg,#0f766e,#14b8a6)" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;background:linear-gradient(135deg,#0f766e,#14b8a6);"></button>
+                    <button type="button" class="c-dot" data-color="linear-gradient(135deg,#b45309,#f59e0b)" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;background:linear-gradient(135deg,#b45309,#f59e0b);"></button>
+                    <button type="button" class="c-dot" data-color="linear-gradient(135deg,#991b1b,#ef4444)" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;background:linear-gradient(135deg,#991b1b,#ef4444);"></button>
+                    <button type="button" class="c-dot" data-color="linear-gradient(135deg,#4338ca,#6366f1)" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;background:linear-gradient(135deg,#4338ca,#6366f1);"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AULAS, VÍDEOS & APOSTILAS -->
+        <div id="tab-lessons" class="tab-pane hidden">
+          <div class="card" style="background:#eff6ff;border-color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="font-size:0.82rem;color:#1e3a5f;line-height:1.45;">
+              <strong>☁️ Passo a passo para subir vídeos:</strong> 1) Abra a pasta no Google Drive e envie os arquivos MP4/PDF &nbsp;→&nbsp; 2) Compartilhe como <em>Qualquer pessoa com o link (Leitor)</em> &nbsp;→&nbsp; 3) Cole o link no módulo abaixo e clique em <strong>▶️ Testar Vídeo</strong>.
+            </div>
+            <a href="https://drive.google.com/drive/folders/1byNWrMnXFCSETLSOJLvZXwkOGik4ERpW" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📁 Abrir Videos_e_Materiais_EAD ↗</a>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h3 style="font-size:1rem;color:#073B6E;">🎬 Módulos, Vídeos e Apostilas</h3>
+                <div id="lessons-sum" style="font-size:0.8rem;color:#64748b;">0 módulos</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-load-syl">⚡ Carregar Cronograma Oficial da NR</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-mod">➕ Adicionar Módulo / Aula</button>
+              </div>
+            </div>
+            <div id="modules-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PROVA FINAL & BANCO DE QUESTÕES DIRETO NO STUDIO -->
+        <div id="tab-exam" class="tab-pane hidden">
+          <div class="card">
+            <h3 style="font-size:1rem;color:#073B6E;margin-bottom:12px;">📝 Regras da Avaliação &amp; Banco de Questões deste Curso</h3>
+            <div class="form-grid" style="margin-bottom:16px;">
+              <div><label>Nota Mínima para Aprovação (%)</label><input type="number" id="f-mingrade" min="50" max="100" value="70" /></div>
+              <div><label>Conclusão Mínima das Aulas (%)</label><input type="number" id="f-minatt" min="50" max="100" value="96" /></div>
+            </div>
+
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">
+              <h4 style="font-size:0.9rem;color:#073B6E;margin-bottom:10px;">➕ Adicionar Nova Questão à Prova Final</h4>
+              <div style="display:grid;gap:8px;">
+                <input type="text" id="q-text" placeholder="Enunciado da questão..." />
+                <div class="form-grid">
+                  <input type="text" id="q-opt0" placeholder="Alternativa A" />
+                  <input type="text" id="q-opt1" placeholder="Alternativa B" />
+                  <input type="text" id="q-opt2" placeholder="Alternativa C" />
+                  <input type="text" id="q-opt3" placeholder="Alternativa D" />
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <select id="q-ans" style="width:auto;min-width:190px;">
+                    <option value="0">Resposta Correta: A</option>
+                    <option value="1">Resposta Correta: B</option>
+                    <option value="2">Resposta Correta: C</option>
+                    <option value="3">Resposta Correta: D</option>
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-add-q">➕ Incluir Questão</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="exam-q-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: REVISÃO & PUBLICAÇÃO -->
+        <div id="tab-publish" class="tab-pane hidden">
+          <div class="card">
+            <h3 style="font-size:1rem;color:#073B6E;margin-bottom:12px;">🚀 Publicação na Vitrine &amp; Portal do Aluno</h3>
+            <div id="pub-summary" style="margin-bottom:16px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid #e2e8f0;">
+              <button type="button" class="btn btn-success" id="btn-toggle-pub">🚀 Publicar Curso Agora</button>
+              <button type="button" class="btn btn-outline" id="btn-preview-2">👁️ Pré-visualizar como Aluno</button>
+              <a href="ead.html" target="_blank" class="btn btn-outline">🌐 Abrir Vitrine EAD ↗</a>
+              <button type="button" class="btn btn-outline" id="btn-del-course" style="margin-left:auto;color:#dc2626;border-color:#fecaca;">🗑️ Excluir Curso</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL PRÉVIA DO ALUNO -->
+  <div id="modal-preview" class="modal-bg hidden">
+    <div class="modal">
+      <div style="background:#073B6E;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:16px 16px 0 0;">
+        <div><strong id="prev-title">👁️ Prévia do Aluno</strong><div id="prev-sub" style="font-size:0.76rem;color:#bfdbfe;"></div></div>
+        <button type="button" class="btn btn-sm" id="btn-prev-close" style="background:rgba(255,255,255,0.2);color:#fff;">✕ Fechar</button>
+      </div>
+      <div style="padding:18px;display:grid;grid-template-columns:minmax(280px,1.5fr) minmax(220px,1fr);gap:16px;">
+        <div>
+          <div id="prev-player" style="background:#0f172a;border-radius:12px;min-height:280px;display:flex;align-items:center;justify-content:center;color:#94a3b8;overflow:hidden;"></div>
+          <div id="prev-meta" style="margin-top:12px;"></div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+          <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px;">📚 Módulos</div>
+          <div id="prev-list" style="display:flex;flex-direction:column;gap:7px;max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="hidden"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const LOGO_DATA = (window.DIGITECH_LOGO_DATA || "digitech-logo.svg");
+      const CLOUD_URL = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+      const SESSION_KEY = "digitech_admin_sso_v1";
+      const SNAP_KEY = "digitech_safety_snapshots_v1";
+
+      document.getElementById("login-logo").src = LOGO_DATA;
+      document.getElementById("top-logo").src = LOGO_DATA;
+
+      const OFFICIAL_SYLLABI = {
+        "NR 20": [
+          { title: "Módulo 01 — Inflamáveis: Características, Propriedades e Perigos", duration: "2h", desc: "Classes de inflamáveis, ponto de fulgor e limites de explosividade.", videoUrl: "", materials: [] },
+          { title: "Módulo 02 — Controles Coletivo e Individual para Trabalhos com Inflamáveis", duration: "2h", desc: "EPCs, EPIs, aterramento e classificação de áreas.", videoUrl: "", materials: [] },
+          { title: "Módulo 03 — Fontes de Ignição e seu Controle", duration: "2h", desc: "Prevenção contra eletricidade estática, faíscas e trabalhos a quente.", videoUrl: "", materials: [] },
+          { title: "Módulo 04 — Proteção contra Incêndio e Procedimentos de Emergência", duration: "2h", desc: "Extintores, plano de resposta a emergências e evacuação.", videoUrl: "", materials: [] }
+        ],
+        "NR 35": [
+          { title: "Módulo 01 — Normas, Regulamentos e Análise de Risco (AR / PT)", duration: "2h", desc: "Requisitos legais da NR-35, permissão de trabalho e planejamento.", videoUrl: "", materials: [] },
+          { title: "Módulo 02 — Sistemas de Proteção contra Quedas (SPIQ / EPC)", duration: "2h", desc: "Pontos de ancoragem, linhas de vida e fator de queda.", videoUrl: "", materials: [] },
+          { title: "Módulo 03 — EPIs para Trabalho em Altura: Inspeção e Uso", duration: "2h", desc: "Cinturão paraquedista, talabarte, trava-quedas e inspeção pré-uso.", videoUrl: "", materials: [] },
+          { title: "Módulo 04 — Condutas em Situações de Emergência e Resgate", duration: "2h", desc: "Síndrome da suspensão inerte, primeiros socorros e resgate.", videoUrl: "", materials: [] }
+        ],
+        "NR 05": [
+          { title: "Módulo 01 — Estudo do Ambiente, Condições de Trabalho e Riscos", duration: "4h", desc: "Identificação de riscos ocupacionais e mapa de riscos.", videoUrl: "", materials: [] },
+          { title: "Módulo 02 — Metodologia de Investigação e Análise de Acidentes", duration: "4h", desc: "Árvore de causas, CAT e medidas preventivas.", videoUrl: "", materials: [] },
+          { title: "Módulo 03 — Noções sobre Legislação Trabalhista, Previdenciária e Assédio", duration: "4h", desc: "Direitos, deveres, inclusão e combate ao assédio no trabalho.", videoUrl: "", materials: [] },
+          { title: "Módulo 04 — Organização da CIPA, Reuniões e Plano de Trabalho", duration: "4h", desc: "Calendário anual, atas, SIPAT e plano de ação.", videoUrl: "", materials: [] }
+        ]
+      };
+
+      let db = null;
+      let currentCourseId = null;
+      let draftCover = null;
+      let draftColor = "linear-gradient(135deg,#073B6E,#0B68B8)";
+
+      function toast(msg) {
+        const el = document.getElementById("toast-box");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 3400);
+      }
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      }
+      async function hashPassword(plain) {
+        const buf = new TextEncoder().encode("gt_salt_2026::" + plain);
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      function toEmbeddableVideoInfo(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!u) return null;
+        const gd = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
+        if (gd) return { type: "iframe", provider: "Google Drive", embedUrl: `https://drive.google.com/file/d/${gd[1]}/preview` };
+        const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
+        if (yt) return { type: "iframe", provider: "YouTube", embedUrl: `https://www.youtube.com/embed/${yt[1]}` };
+        const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        if (vm) return { type: "iframe", provider: "Vimeo", embedUrl: `https://player.vimeo.com/video/${vm[1]}` };
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) return { type: "video", provider: "MP4", embedUrl: u };
+        return { type: "iframe", provider: "Link", embedUrl: u };
+      }
+
+      function saveSafetySnap(label) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+          arr.unshift({
+            id: "snap_" + Date.now(), ts: new Date().toISOString(), label: "[Studio] " + label,
+            stats: { courses: (db.eadProducts || []).length, employees: (db.employees || []).length, orders: (db.eadOrders || []).length },
+            data: JSON.parse(JSON.stringify(db))
+          });
+          localStorage.setItem(SNAP_KEY, JSON.stringify(arr.slice(0, 6)));
+        } catch (e) {}
+      }
+
+      function ensureDefaultProducts() {
+        if (!Array.isArray(db.eadProducts)) db.eadProducts = [];
+        if (!db.exams || typeof db.exams !== "object") db.exams = {};
+        if (!db.eadProducts.length) {
+          db.eadProducts = [
+            { id: "prod_nr20_inter", title: "NR 20 — Segurança com Líquidos e Inflamáveis (Intermediário)", nrTag: "NR 20", hours: 16, validityMonths: 24, price: 189.90, modality: "Online (EAD)", featured: true, active: true, minGrade: 70, minAttendance: 96, color: "linear-gradient(135deg,#991b1b,#ef4444)", description: "Capacitação completa em inflamáveis e líquidos combustíveis conforme NR-20.", modules: JSON.parse(JSON.stringify(OFFICIAL_SYLLABI["NR 20"])) },
+            { id: "prod_nr35", title: "NR 35 — Trabalho em Altura", nrTag: "NR 35", hours: 8, validityMonths: 24, price: 129.90, modality: "Online (EAD)", featured: true, active: true, minGrade: 70, minAttendance: 96, color: "linear-gradient(135deg,#073B6E,#0B68B8)", description: "Treinamento obrigatório para atividades acima de 2 metros com risco de queda.", modules: JSON.parse(JSON.stringify(OFFICIAL_SYLLABI["NR 35"])) },
+            { id: "prod_nr05", title: "NR 05 — CIPA (Comissão Interna de Prevenção de Acidentes)", nrTag: "NR 05", hours: 16, validityMonths: 12, price: 199.90, modality: "Online (EAD)", featured: true, active: true, minGrade: 70, minAttendance: 96, color: "linear-gradient(135deg,#0f766e,#14b8a6)", description: "Formação completa para cipeiros e designados conforme Nova NR-05.", modules: JSON.parse(JSON.stringify(OFFICIAL_SYLLABI["NR 05"])) }
+          ];
+        }
+      }
+
+      async function pullCloud() {
+        try {
+          const res = await fetch(CLOUD_URL + "?action=pull&_t=" + Date.now(), { mode: "cors", redirect: "follow", cache: "no-store" });
+          const j = await res.json();
+          if (j && j.ok && j.data) { db = j.data; ensureDefaultProducts(); return true; }
+        } catch (e) { console.warn(e); }
+        return false;
+      }
+
+      async function pushCloud() {
+        if (!db) return false;
+        try {
+          const res = await fetch(CLOUD_URL, {
+            method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "push", token: "", data: db })
+          });
+          const j = await res.json();
+          return !!(j && j.ok);
+        } catch (e) { return false; }
+      }
+
+      function getCourse() {
+        ensureDefaultProducts();
+        let p = db.eadProducts.find(x => x.id === currentCourseId);
+        if (!p) { p = db.eadProducts[0]; currentCourseId = p ? p.id : null; }
+        if (p && !Array.isArray(p.modules)) p.modules = [];
+        return p;
+      }
+
+      function getExamKeyForCourse(p) {
+        const keys = Object.keys(db.exams || {});
+        const nr = String(p.nrTag || "").toLowerCase().replace(/\s+/g, "");
+        const tl = String(p.title || "").toLowerCase();
+        for (const k of keys) {
+          if (k.toLowerCase() === tl || (nr && k.toLowerCase().replace(/\s+/g, "").includes(nr))) return k;
+        }
+        return p.title || p.nrTag || "Curso";
+      }
+
+      function getExamQuestions(p) {
+        const k = getExamKeyForCourse(p);
+        const raw = db.exams[k];
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.questions)) return raw.questions;
+        return [];
+      }
+
+      // =========================================================
+      // AUTH
+      // =========================================================
+      let activePerms = { consultar: true, incluir: true, alterar: true, excluir: true };
+      function applyStudioPerms(user) {
+        const pa = (user && user.portalAccess && user.portalAccess.studio) ? user.portalAccess.studio : null;
+        if (pa) activePerms = pa;
+        if (activePerms.consultar === false) {
+          (window.digitechToast||console.warn)("Seu perfil não possui permissão para acessar o Studio de Cursos EAD.");
+          localStorage.removeItem(SESSION_KEY);
+          location.href = "hub.html";
+          return false;
+        }
+        const hide = (id, cond) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", !cond); };
+        hide("btn-new-course", activePerms.incluir !== false);
+        hide("btn-dup-draft", activePerms.incluir !== false);
+        hide("btn-add-mod", activePerms.incluir !== false);
+        hide("btn-add-q", activePerms.incluir !== false);
+        hide("btn-save", activePerms.alterar !== false);
+        hide("btn-toggle-pub", activePerms.alterar !== false);
+        hide("btn-del-course", activePerms.excluir !== false);
+        return true;
+      }
+
+      function enterStudio(user) {
+        if (!applyStudioPerms(user)) return;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ email: user.email, ts: Date.now() }));
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("studio-shell").classList.remove("hidden");
+        renderAll();
+      }
+
+      document.getElementById("st-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("st-login-email").value.trim().toLowerCase();
+        const pass = document.getElementById("st-login-pass").value;
+        const err = document.getElementById("st-login-err");
+        err.style.color = "#0B68B8";
+        err.textContent = "⏳ Conectando à nuvem...";
+        const ok = await pullCloud();
+        if (!ok || !db) { err.style.color = "#dc2626"; err.textContent = "Falha ao conectar à nuvem."; return; }
+        const user = (db.users || []).find(u => String(u.email || "").toLowerCase() === email && u.active);
+        if (!user || (await hashPassword(pass)) !== user.passwordHash) {
+          err.style.color = "#dc2626"; err.textContent = "E-mail ou senha inválidos."; return;
+        }
+        err.textContent = "";
+        enterStudio(user);
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById("studio-shell").classList.add("hidden");
+        document.getElementById("login-screen").classList.remove("hidden");
+      });
+
+      // =========================================================
+      // RENDERING
+      // =========================================================
+      function syncFormToCourse(p) {
+        if (!p) return;
+        p.title = document.getElementById("f-title").value.trim() || p.title;
+        p.nrTag = document.getElementById("f-nrtag").value.trim() || "SST";
+        p.modality = document.getElementById("f-modality").value;
+        p.hours = Math.max(1, Number(document.getElementById("f-hours").value) || 8);
+        p.validityMonths = Math.max(1, Number(document.getElementById("f-validity").value) || 24);
+        p.price = Math.max(0, Number(document.getElementById("f-price").value) || 0);
+        p.featured = document.getElementById("f-featured").value !== "false";
+        p.paymentLink = document.getElementById("f-paylink").value.trim();
+        p.description = document.getElementById("f-desc").value.trim();
+        p.minGrade = Math.min(100, Math.max(50, Number(document.getElementById("f-mingrade").value) || 70));
+        p.minAttendance = Math.min(100, Math.max(50, Number(document.getElementById("f-minatt").value) || 96));
+        p.color = draftColor;
+        if (draftCover) p.coverImage = draftCover;
+        else delete p.coverImage;
+      }
+
+      function refreshCover() {
+        const box = document.getElementById("cover-preview");
+        document.getElementById("cover-tag").textContent = `${document.getElementById("f-modality").value} • ${document.getElementById("f-hours").value || 8}h`;
+        document.getElementById("cover-nr").textContent = document.getElementById("f-nrtag").value || "SST";
+        box.style.backgroundImage = draftCover
+          ? `linear-gradient(180deg, rgba(7,30,56,0.28), rgba(7,30,56,0.72)), url("${draftCover}")`
+          : draftColor;
+      }
+
+      function renderSidebar() {
+        const list = db.eadProducts || [];
+        document.getElementById("side-course-count").textContent = list.length;
+        document.getElementById("side-course-list").innerHTML = list.map(p => {
+          const pub = p.active !== false;
+          const vCnt = (p.modules || []).filter(m => String(m.videoUrl || "").trim().length > 5).length;
+          return `<button type="button" class="course-item ${p.id === currentCourseId ? "active" : ""}" data-cid="${esc(p.id)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="font-size:0.7rem;font-weight:800;opacity:0.9;">${esc(p.nrTag || "SST")}</span>
+              <span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:${pub ? "rgba(16,185,129,0.22)" : "rgba(245,158,11,0.25)"};color:${pub ? "#6ee7b7" : "#fcd34d"};">${pub ? "PUBLICADO" : "RASCUNHO"}</span>
+            </div>
+            <div style="font-size:0.81rem;font-weight:700;line-height:1.3;">${esc(p.title)}</div>
+            <div style="font-size:0.7rem;opacity:0.78;margin-top:4px;">🎬 ${vCnt}/${(p.modules || []).length} vídeos • R$ ${Number(p.price || 0).toFixed(2).replace(".", ",")}</div>
+          </button>`;
+        }).join("");
+        document.querySelectorAll(".course-item").forEach(b => b.addEventListener("click", () => {
+          currentCourseId = b.dataset.cid;
+          document.getElementById("sidebar").classList.remove("mobile-open");
+          renderAll();
+        }));
+      }
+
+      function renderHeaderAndReadiness(p) {
+        const pub = p.active !== false;
+        document.getElementById("hero-title").textContent = p.title || "Curso sem título";
+        document.getElementById("hero-meta").textContent = `${p.nrTag || "SST"} • ${p.hours || 8}h • Validade ${p.validityMonths || 24}m • R$ ${Number(p.price || 0).toFixed(2).replace(".", ",")}`;
+        const st = document.getElementById("hero-status");
+        st.textContent = pub ? "✅ PUBLICADO" : "📝 RASCUNHO (Oculto)";
+        st.className = "badge " + (pub ? "badge-success" : "badge-warning");
+        document.getElementById("live-warning").classList.toggle("hidden", !pub);
+
+        const mods = p.modules || [];
+        const vCnt = mods.filter(m => String(m.videoUrl || "").trim().length > 5).length;
+        const qCnt = getExamQuestions(p).length;
+        const pct = Math.min(100, (p.title ? 25 : 0) + (mods.length ? 25 : 0) + (mods.length ? Math.round((vCnt / mods.length) * 35) : 0) + (qCnt ? 15 : 0));
+        document.getElementById("ready-pct").textContent = pct + "% pronto";
+        document.getElementById("ready-fill").style.width = pct + "%";
+        document.getElementById("ready-chips").innerHTML = [
+          p.title ? "✅ Dados" : "⏳ Dados",
+          mods.length ? `✅ ${mods.length} Mód.` : "⏳ Módulos",
+          `🎬 ${vCnt}/${mods.length} Vídeos`,
+          qCnt ? `✅ ${qCnt} Questões` : "⚠️ 0 Questões"
+        ].map(t => `<span style="background:rgba(255,255,255,0.16);padding:2px 7px;border-radius:999px;">${t}</span>`).join("");
+      }
+
+      function renderModules(p) {
+        const mods = p.modules || [];
+        const vCnt = mods.filter(m => String(m.videoUrl || "").trim().length > 5).length;
+        document.getElementById("lessons-sum").textContent = `${mods.length} módulo(s) • ${vCnt}/${mods.length} com vídeo vinculado`;
+        const box = document.getElementById("modules-list");
+        if (!mods.length) {
+          box.innerHTML = `<div style="padding:26px;text-align:center;border:2px dashed #cbd5e1;border-radius:12px;color:#64748b;">Nenhum módulo ainda. Clique em <strong>⚡ Carregar Cronograma Oficial</strong> ou <strong>➕ Adicionar Módulo</strong>.</div>`;
+          return;
+        }
+        box.innerHTML = mods.map((m, idx) => {
+          const vInfo = toEmbeddableVideoInfo(m.videoUrl || "");
+          const mats = Array.isArray(m.materials) ? m.materials : [];
+          return `<div class="mod-card" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge badge-primary">Módulo ${String(idx + 1).padStart(2, "0")}</span>
+                <span class="badge ${vInfo ? "badge-success" : "badge-warning"}">${vInfo ? "✅ " + vInfo.provider : "⏳ Sem vídeo"}</span>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-outline btn-sm m-up" data-i="${idx}" ${idx === 0 ? "disabled" : ""}>▲</button>
+                <button type="button" class="btn btn-outline btn-sm m-dn" data-i="${idx}" ${idx === mods.length - 1 ? "disabled" : ""}>▼</button>
+                <button type="button" class="btn btn-outline btn-sm m-del" data-i="${idx}" style="color:#dc2626;">🗑️</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px;">
+              <input type="text" class="m-title" data-i="${idx}" value="${esc(m.title)}" placeholder="Título do Módulo" />
+              <input type="text" class="m-dur" data-i="${idx}" value="${esc(m.duration)}" placeholder="2h" />
+            </div>
+            <input type="text" class="m-desc" data-i="${idx}" value="${esc(m.desc)}" placeholder="Resumo / Ementa da aula" style="margin-bottom:8px;" />
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;margin-bottom:8px;">
+              <label>🎬 Link do Vídeo (Google Drive, YouTube, Vimeo ou MP4)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="url" class="m-vid" data-i="${idx}" value="${esc(m.videoUrl || "")}" placeholder="https://drive.google.com/file/d/.../view" style="flex:1;min-width:200px;" />
+                <button type="button" class="btn btn-outline btn-sm m-test" data-i="${idx}">▶️ Testar Vídeo</button>
+              </div>
+              <div id="m-vprev-${idx}" class="hidden" style="margin-top:8px;"></div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;">
+              <label>📎 Materiais de Apoio / Apostilas PDF (${mats.length})</label>
+              <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;">
+                ${mats.map((mt, mi) => `<div style="display:flex;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;padding:5px 9px;border-radius:7px;font-size:0.78rem;"><a href="${esc(mt.url)}" target="_blank" style="color:#0B68B8;font-weight:600;text-decoration:none;">📄 ${esc(mt.title)} ↗</a><button type="button" class="btn btn-outline btn-sm m-delmat" data-i="${idx}" data-mi="${mi}" style="padding:1px 6px;color:#dc2626;">✕</button></div>`).join("")}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input type="text" class="m-mt-t" placeholder="Nome (ex.: Apostila PDF)" style="flex:1;min-width:140px;font-size:0.79rem;" />
+                <input type="url" class="m-mt-u" placeholder="Link do PDF no Drive" style="flex:1.4;min-width:170px;font-size:0.79rem;" />
+                <button type="button" class="btn btn-outline btn-sm m-addmat" data-i="${idx}">+ Anexar</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+
+        box.querySelectorAll(".m-title").forEach(e => e.addEventListener("input", () => p.modules[e.dataset.i].title = e.value));
+        box.querySelectorAll(".m-dur").forEach(e => e.addEventListener("input", () => p.modules[e.dataset.i].duration = e.value));
+        box.querySelectorAll(".m-desc").forEach(e => e.addEventListener("input", () => p.modules[e.dataset.i].desc = e.value));
+        box.querySelectorAll(".m-vid").forEach(e => e.addEventListener("change", () => { p.modules[e.dataset.i].videoUrl = e.value.trim(); renderHeaderAndReadiness(p); renderModules(p); }));
+        box.querySelectorAll(".m-up").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i; [p.modules[i - 1], p.modules[i]] = [p.modules[i], p.modules[i - 1]]; renderModules(p); }));
+        box.querySelectorAll(".m-dn").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i; [p.modules[i + 1], p.modules[i]] = [p.modules[i], p.modules[i + 1]]; renderModules(p); }));
+        box.querySelectorAll(".m-del").forEach(b => b.addEventListener("click", async () => { if (await window.digitechConfirm("Remover módulo?")) { p.modules.splice(+b.dataset.i, 1); renderHeaderAndReadiness(p); renderModules(p); } }));
+        box.querySelectorAll(".m-test").forEach(b => b.addEventListener("click", () => {
+          const i = +b.dataset.i; const vp = document.getElementById("m-vprev-" + i);
+          if (!vp.classList.contains("hidden")) { vp.classList.add("hidden"); vp.innerHTML = ""; return; }
+          const info = toEmbeddableVideoInfo(p.modules[i].videoUrl || "");
+          if (!info) { toast("Cole um link válido de vídeo antes de testar."); return; }
+          vp.classList.remove("hidden");
+          vp.innerHTML = info.type === "video"
+            ? `<video controls style="width:100%;max-height:280px;border-radius:8px;background:#000;" src="${esc(info.embedUrl)}"></video>`
+            : `<iframe src="${esc(info.embedUrl)}" style="width:100%;height:280px;border:none;border-radius:8px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        }));
+        box.querySelectorAll(".m-addmat").forEach(b => b.addEventListener("click", () => {
+          const card = b.closest(".mod-card");
+          const t = card.querySelector(".m-mt-t").value.trim() || "Material PDF";
+          const u = card.querySelector(".m-mt-u").value.trim();
+          if (!u) { toast("Cole o link do material."); return; }
+          const i = +b.dataset.i;
+          if (!Array.isArray(p.modules[i].materials)) p.modules[i].materials = [];
+          p.modules[i].materials.push({ title: t, url: u });
+          renderModules(p);
+        }));
+        box.querySelectorAll(".m-delmat").forEach(b => b.addEventListener("click", () => {
+          p.modules[+b.dataset.i].materials.splice(+b.dataset.mi, 1);
+          renderModules(p);
+        }));
+      }
+
+      function renderExamList(p) {
+        const qs = getExamQuestions(p);
+        const list = document.getElementById("exam-q-list");
+        list.innerHTML = qs.length ? qs.map((q, i) => `
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;">
+            <div style="font-size:0.83rem;"><strong>${i + 1}. ${esc(q.q || q.question)}</strong><div style="font-size:0.75rem;color:#059669;margin-top:3px;">Correta: ${esc((q.options || q.alts || [])[q.answer != null ? q.answer : q.correct] || "—")}</div></div>
+            <button type="button" class="btn btn-outline btn-sm q-del" data-qi="${i}" style="color:#dc2626;height:fit-content;">🗑️</button>
+          </div>`).join("") : `<div style="font-size:0.82rem;color:#64748b;">Nenhuma questão cadastrada para este curso ainda.</div>`;
+        list.querySelectorAll(".q-del").forEach(b => b.addEventListener("click", () => {
+          const k = getExamKeyForCourse(p);
+          const arr = getExamQuestions(p);
+          arr.splice(+b.dataset.qi, 1);
+          db.exams[k] = arr;
+          renderHeaderAndReadiness(p);
+          renderExamList(p);
+        }));
+      }
+
+      function renderPublishTab(p) {
+        const pub = p.active !== false;
+        const vCnt = (p.modules || []).filter(m => String(m.videoUrl || "").trim().length > 5).length;
+        const qCnt = getExamQuestions(p).length;
+        document.getElementById("pub-summary").innerHTML = `
+          <div style="background:${pub ? "#ecfdf5" : "#fffbeb"};border:1px solid ${pub ? "#a7f3d0" : "#fde68a"};border-radius:12px;padding:14px;font-size:0.85rem;color:${pub ? "#065f46" : "#92400e"};">
+            ${pub ? "🌐 <strong>Curso PUBLICADO</strong> — visível na Vitrine (ead.html) e liberado no Portal do Aluno (aluno.html)." : "🔒 <strong>Curso em RASCUNHO</strong> — oculto para alunos até você clicar em Publicar."}
+            <div style="margin-top:8px;font-weight:700;">Resumo: ${(p.modules || []).length} módulos • ${vCnt} vídeos vinculados • ${qCnt} questões na prova • R$ ${Number(p.price || 0).toFixed(2).replace(".", ",")}</div>
+          </div>`;
+        const btn = document.getElementById("btn-toggle-pub");
+        btn.textContent = pub ? "📝 Pausar / Voltar para Rascunho" : "🚀 Publicar Curso Agora";
+        btn.style.background = pub ? "#f59e0b" : "#059669";
+        btn.style.color = pub ? "#1e293b" : "#fff";
+      }
+
+      function renderAll() {
+        const p = getCourse();
+        renderSidebar();
+        if (!p) return;
+        document.getElementById("f-title").value = p.title || "";
+        document.getElementById("f-nrtag").value = p.nrTag || "";
+        document.getElementById("f-modality").value = p.modality || "Online (EAD)";
+        document.getElementById("f-hours").value = p.hours || 8;
+        document.getElementById("f-validity").value = p.validityMonths || 24;
+        document.getElementById("f-price").value = p.price != null ? p.price : 0;
+        document.getElementById("f-featured").value = p.featured === false ? "false" : "true";
+        document.getElementById("f-paylink").value = p.paymentLink || "";
+        document.getElementById("f-desc").value = p.description || "";
+        document.getElementById("f-mingrade").value = p.minGrade || 70;
+        document.getElementById("f-minatt").value = p.minAttendance || 96;
+        draftCover = p.coverImage || null;
+        draftColor = p.color || "linear-gradient(135deg,#073B6E,#0B68B8)";
+        refreshCover();
+        renderHeaderAndReadiness(p);
+        renderModules(p);
+        renderExamList(p);
+        renderPublishTab(p);
+      }
+
+      // =========================================================
+      // EVENTS
+      // =========================================================
+      document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+        const p = getCourse();
+        if (p) { syncFormToCourse(p); renderHeaderAndReadiness(p); renderPublishTab(p); }
+        document.querySelectorAll(".tab-pane").forEach(x => x.classList.toggle("hidden", x.id !== b.dataset.tab));
+        document.querySelectorAll(".tab-btn").forEach(x => { x.classList.toggle("btn-primary", x === b); x.classList.toggle("btn-outline", x !== b); });
+      }));
+
+      ["f-title", "f-nrtag", "f-modality", "f-hours", "f-price"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          refreshCover();
+          const p = getCourse();
+          if (p) { syncFormToCourse(p); renderHeaderAndReadiness(p); }
+        });
+      });
+
+      document.querySelectorAll(".c-dot").forEach(d => d.addEventListener("click", () => { draftColor = d.dataset.color; draftCover = null; refreshCover(); }));
+      document.getElementById("btn-cover-clear").addEventListener("click", () => { draftCover = null; refreshCover(); });
+      document.getElementById("f-cover-file").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, 640 / img.width);
+            const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            draftCover = c.toDataURL("image/jpeg", 0.72);
+            refreshCover();
+            toast("🖼️ Capa otimizada! Clique em Salvar Curso.");
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+
+      document.getElementById("btn-new-course").addEventListener("click", async () => {
+        const nid = "prod_" + Date.now();
+        db.eadProducts.unshift({
+          id: nid, title: "Novo Curso SST (Rascunho)", nrTag: "NR 01", hours: 8, validityMonths: 24, price: 149.90,
+          modality: "Online (EAD)", featured: true, active: false, minGrade: 70, minAttendance: 96,
+          color: "linear-gradient(135deg,#073B6E,#0B68B8)", description: "Treinamento em Segurança e Saúde no Trabalho.",
+          modules: [{ title: "Módulo 01 — Introdução e Base Legal", duration: "2h", desc: "", videoUrl: "", materials: [] }]
+        });
+        currentCourseId = nid;
+        await pushCloud();
+        renderAll();
+        toast("➕ Novo curso criado em modo RASCUNHO!");
+      });
+
+      document.getElementById("btn-dup-draft").addEventListener("click", async () => {
+        const p = getCourse(); if (!p) return;
+        syncFormToCourse(p);
+        const clone = JSON.parse(JSON.stringify(p));
+        clone.id = "prod_" + Date.now();
+        clone.title = p.title + " (Cópia Rascunho)";
+        clone.active = false;
+        db.eadProducts.unshift(clone);
+        currentCourseId = clone.id;
+        await pushCloud();
+        renderAll();
+        toast("📋 Cópia em RASCUNHO criada com segurança!");
+      });
+
+      document.getElementById("btn-save").addEventListener("click", async () => {
+        const p = getCourse(); if (!p) return;
+        saveSafetySnap("Salvar curso " + (p.title || p.nrTag));
+        syncFormToCourse(p);
+        await pushCloud();
+        renderAll();
+        toast("💾 Curso salvo e sincronizado com a nuvem!");
+      });
+
+      document.getElementById("btn-sync").addEventListener("click", async () => {
+        toast("🔄 Sincronizando...");
+        await pullCloud();
+        renderAll();
+        toast("✅ Studio atualizado da nuvem!");
+      });
+
+      document.getElementById("btn-add-mod").addEventListener("click", () => {
+        const p = getCourse(); if (!p) return;
+        p.modules.push({ title: `Módulo ${String(p.modules.length + 1).padStart(2, "0")} — Nova Aula`, duration: "2h", desc: "", videoUrl: "", materials: [] });
+        renderHeaderAndReadiness(p); renderModules(p);
+      });
+
+      document.getElementById("btn-load-syl").addEventListener("click", async () => {
+        const p = getCourse(); if (!p) return;
+        syncFormToCourse(p);
+        const k = Object.keys(OFFICIAL_SYLLABI).find(x => String(p.nrTag || "").toUpperCase().includes(x));
+        if (p.modules.length && !await window.digitechConfirm("Carregar cronograma padrão neste curso?")) return;
+        p.modules = k ? JSON.parse(JSON.stringify(OFFICIAL_SYLLABI[k])) : [
+          { title: `Módulo 01 — Base Legal (${p.nrTag || "NR"})`, duration: "2h", desc: "Normas e responsabilidades.", videoUrl: "", materials: [] },
+          { title: "Módulo 02 — Análise de Riscos e Controles", duration: "2h", desc: "EPIs, EPCs e prevenção.", videoUrl: "", materials: [] },
+          { title: "Módulo 03 — Práticas Seguras em Campo", duration: "2h", desc: "Procedimentos operacionais.", videoUrl: "", materials: [] },
+          { title: "Módulo 04 — Emergências e Avaliação Final", duration: "2h", desc: "Condutas de emergência e prova.", videoUrl: "", materials: [] }
+        ];
+        renderHeaderAndReadiness(p); renderModules(p);
+        toast("⚡ Cronograma carregado!");
+      });
+
+      document.getElementById("btn-add-q").addEventListener("click", () => {
+        const p = getCourse(); if (!p) return;
+        syncFormToCourse(p);
+        const q = document.getElementById("q-text").value.trim();
+        const opts = [0, 1, 2, 3].map(i => document.getElementById("q-opt" + i).value.trim()).filter(Boolean);
+        if (!q || opts.length < 2) { toast("Informe o enunciado e pelo menos 2 alternativas."); return; }
+        const k = getExamKeyForCourse(p);
+        const arr = getExamQuestions(p);
+        arr.push({ q, options: opts, answer: Number(document.getElementById("q-ans").value) || 0 });
+        db.exams[k] = arr;
+        ["q-text", "q-opt0", "q-opt1", "q-opt2", "q-opt3"].forEach(id => document.getElementById(id).value = "");
+        renderHeaderAndReadiness(p); renderExamList(p);
+        toast("➕ Questão adicionada! Clique em Salvar Curso.");
+      });
+
+      document.getElementById("btn-toggle-pub").addEventListener("click", async () => {
+        const p = getCourse(); if (!p) return;
+        syncFormToCourse(p);
+        saveSafetySnap((p.active === false ? "Publicar " : "Pausar ") + p.title);
+        p.active = p.active === false;
+        await pushCloud();
+        renderAll();
+        toast(p.active ? "🚀 Curso PUBLICADO na Vitrine e Portal do Aluno!" : "📝 Curso movido para RASCUNHO.");
+      });
+
+      document.getElementById("btn-del-course").addEventListener("click", async () => {
+        const p = getCourse(); if (!p) return;
+        if (!await window.digitechConfirm(`Excluir o curso "${p.title}"?`)) return;
+        saveSafetySnap("Excluir curso " + p.title);
+        db.eadProducts = db.eadProducts.filter(x => x.id !== p.id);
+        currentCourseId = db.eadProducts.length ? db.eadProducts[0].id : null;
+        await pushCloud();
+        renderAll();
+        toast("Curso excluído.");
+      });
+
+      function openPreview() {
+        const p = getCourse(); if (!p) return;
+        syncFormToCourse(p);
+        document.getElementById("prev-title").textContent = "👁️ Prévia do Aluno — " + p.title;
+        document.getElementById("prev-sub").textContent = `${p.nrTag} • ${p.hours}h • R$ ${Number(p.price || 0).toFixed(2).replace(".", ",")}`;
+        const mods = p.modules || [];
+        function pick(idx) {
+          const m = mods[idx];
+          const pl = document.getElementById("prev-player");
+          const mt = document.getElementById("prev-meta");
+          if (!m) { pl.innerHTML = "Sem módulos."; mt.innerHTML = ""; return; }
+          const info = toEmbeddableVideoInfo(m.videoUrl || "");
+          pl.innerHTML = info ? (info.type === "video" ? `<video controls style="width:100%;max-height:340px;" src="${esc(info.embedUrl)}"></video>` : `<iframe src="${esc(info.embedUrl)}" style="width:100%;height:330px;border:none;" allow="autoplay; fullscreen" allowfullscreen></iframe>`) : `<div style="padding:24px;text-align:center;">🎬 Vídeo ainda não vinculado neste módulo</div>`;
+          mt.innerHTML = `<h4>${esc(m.title)}</h4><p style="font-size:0.84rem;color:#475569;margin:6px 0;">${esc(m.desc || "")}</p>${(m.materials || []).map(x => `<a href="${esc(x.url)}" target="_blank" class="btn btn-outline btn-sm" style="margin-right:6px;">📄 ${esc(x.title)} ↗</a>`).join("")}`;
+        }
+        document.getElementById("prev-list").innerHTML = mods.map((m, i) => `<button type="button" class="btn btn-outline btn-sm pv-btn" data-i="${i}" style="justify-content:flex-start;text-align:left;">${String(i + 1).padStart(2, "0")}. ${esc(m.title)}</button>`).join("");
+        document.querySelectorAll(".pv-btn").forEach(b => b.addEventListener("click", () => pick(+b.dataset.i)));
+        pick(0);
+        document.getElementById("modal-preview").classList.remove("hidden");
+      }
+
+      document.getElementById("btn-preview").addEventListener("click", openPreview);
+      document.getElementById("btn-preview-2").addEventListener("click", openPreview);
+      document.getElementById("btn-prev-close").addEventListener("click", () => { document.getElementById("modal-preview").classList.add("hidden"); document.getElementById("prev-player").innerHTML = ""; });
+      document.getElementById("btn-mob-menu").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("mobile-open"));
+
+      // BOOT
+      (async function init() {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved && saved.email) {
+          await pullCloud();
+          const u = (db && db.users || []).find(x => String(x.email || "").toLowerCase() === saved.email.toLowerCase() && x.active);
+          if (u) enterStudio(u);
+        }
+      })();
+    
+      window.__DIGITECH_CTX = { getDb: () => db, getUser: () => currentUser, getLogo: () => LOGO_DATA, getCloudUrl: () => CLOUD_URL };
+      window.emailCourseSyllabus = function () {
+        const p = (typeof getCourse === "function") ? getCourse() : null;
+        if (!p || !window.DigitechV40) { (window.digitechToast||console.warn)("Selecione ou crie um curso primeiro."); return; }
+        const modsHtml = (p.modules || []).map((m, i) => `
+          <div style="margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;">
+            <strong style="color:#073B6E;">Módulo ${i + 1}: ${esc(m.title || "Módulo")}</strong>
+            <ul style="margin:6px 0 0 18px;font-size:12px;">
+              ${(m.lessons || []).map(l => `<li>${esc(l.title || "Aula")} ${l.duration ? "(" + esc(l.duration) + ")" : ""}</li>`).join("") || "<li>Conteúdo programático em elaboração</li>"}
+            </ul>
+          </div>`).join("");
+        const bodyHtml = `
+          <h2 style="color:#073B6E;margin-top:0;">EMENTA &amp; CONTEÚDO PROGRAMÁTICO — CURSO EAD</h2>
+          <table>
+            <tr><td><strong>Curso:</strong> ${esc(p.title || p.name || "—")}</td><td><strong>Carga Horária:</strong> ${esc(p.hours || "—")}h</td></tr>
+            <tr><td><strong>Categoria / NR:</strong> ${esc(p.category || "SST")}</td><td><strong>Investimento:</strong> R$ ${Number(p.price || 0).toFixed(2).replace(".", ",")}</td></tr>
+          </table>
+          ${p.description ? `<p style="margin-top:12px;"><strong>Objetivo / Descrição:</strong><br/>${esc(p.description)}</p>` : ""}
+          <h3 style="color:#073B6E;margin:14px 0 8px;">Estrutura Curricular</h3>
+          ${modsHtml || "<p>Sem módulos cadastrados.</p>"}`;
+        const safeC = String(p.title || p.name || "Curso_EAD").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 36);
+        window.DigitechV40.openUniversalEmailModal({
+          modalTitle: "Enviar Ementa do Curso EAD por E-mail",
+          moduleTitle: "Studio de Cursos EAD — Digitech Ocupacional",
+          docCode: "DIG-FOR-EAD-001",
+          defaultSubject: `🎓 Ementa Oficial do Curso — ${p.title || p.name || "Digitech EAD"}`,
+          defaultMessage: `Prezado(a),
+
+Segue em anexo a Ementa Oficial e o Conteúdo Programático do curso "${p.title || p.name || "Treinamento SST"}" (${p.hours || "—"}h), ofertado pela Digitech Ocupacional Ltda. em conformidade com as Normas Regulamentadoras.
+
+Permanecemos à disposição para matrículas e turmas in-company!
+Equipe Digitech Ocupacional Ltda.`,
+          attachments: [{
+            title: "Ementa Oficial — " + (p.title || p.name || "Curso EAD"),
+            fileName: `Ementa_${safeC}.pdf`,
+            bodyHtml,
+            code: "DIG-FOR-EAD-001",
+            classification: "PÚBLICO"
+          }]
+        });
+      };
+
+    })();
+  </script>
+
+<!-- ==================== DIGITECH V40 GOVERNANCE, ISO & UNIVERSAL EMAIL ==================== -->
+<style id="digitech-v40-style">
+  .v40-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.62); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; z-index: 99990; padding: 16px;
+  }
+  .v40-backdrop.v40-hidden { display: none !important; }
+  .v40-modal {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 780px; max-height: 92vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(2,6,23,0.35); border: 1px solid #cbd5e1;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a;
+  }
+  .v40-modal-lg { max-width: 980px; }
+  .v40-head {
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+    padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .v40-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #fff; }
+  .v40-head-sub { font-size: 0.76rem; color: #bfdbfe; margin-top: 2px; }
+  .v40-close {
+    background: rgba(255,255,255,0.16); border: none; color: #fff; width: 32px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 700;
+  }
+  .v40-close:hover { background: rgba(255,255,255,0.28); }
+  .v40-body { padding: 18px 22px; overflow-y: auto; flex: 1; font-size: 0.88rem; line-height: 1.55; }
+  .v40-foot {
+    padding: 12px 22px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+    display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .v40-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 7px 13px;
+    border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .v40-btn:hover { background: #f1f5f9; }
+  .v40-btn-primary { background: #0B68B8; border-color: #0B68B8; color: #fff; }
+  .v40-btn-primary:hover { background: #073B6E; }
+  .v40-btn-success { background: #059669; border-color: #059669; color: #fff; }
+  .v40-btn-success:hover { background: #047857; }
+  .v40-btn-danger { background: #fff; border-color: #fecaca; color: #dc2626; }
+  .v40-btn-danger:hover { background: #fef2f2; }
+  .v40-field { margin-bottom: 10px; }
+  .v40-field label { display: block; font-size: 0.74rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+  .v40-input, .v40-textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 0.84rem; font-family: inherit; color: #0f172a; background: #fff;
+  }
+  .v40-input[readonly] { background: #f1f5f9; color: #334155; font-weight: 600; }
+  .v40-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
+  .v40-tab {
+    padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc;
+    color: #334155; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .v40-tab.active { background: #073B6E; color: #fff; border-color: #073B6E; }
+  .v40-doc-box {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px;
+    max-height: 55vh; overflow-y: auto;
+  }
+  .v40-doc-box h4 { color: #073B6E; margin: 14px 0 6px; font-size: 0.93rem; }
+  .v40-doc-box p, .v40-doc-box li { font-size: 0.84rem; color: #334155; }
+  .v40-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .v40-pill-iso { background: #dbeafe; color: #1e40af; }
+  .v40-pill-sec { background: #fef3c7; color: #92400e; }
+  .v40-pill-conf { background: #fee2e2; color: #991b1b; }
+  .v40-pill-pub { background: #dcfce7; color: #166534; }
+  .v40-admin-box {
+    margin-top: 14px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px 14px;
+  }
+  .v40-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
+  .v40-tbl th, .v40-tbl td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+  .v40-tbl th { background: #f1f5f9; color: #073B6E; font-weight: 800; }
+</style>
+
+<!-- MODAL: E-MAIL CORPORATIVO UNIVERSAL DIGITECH -->
+<div id="v40-email-modal" class="v40-backdrop v40-hidden">
+  <div class="v40-modal">
+    <div class="v40-head">
+      <div>
+        <h3 id="v40-em-title">📧 Enviar Documento por E-mail — Digitech Ocupacional</h3>
+        <div class="v40-head-sub">Corpo institucional Digitech + Anexo(s) em PDF no padrão documental controlado</div>
+      </div>
+      <button type="button" class="v40-close" onclick="window.DigitechV40.closeEmailModal()">✕</button>
+    </div>
+    <div class="v40-body">
+      <div class="v40-field">
+        <label>De (Remetente vinculado ao usuário logado)</label>
+        <input type="text" id="v40-em-from" class="v40-input" readonly />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="v40-field">
+          <label>Para (destinatários separados por vírgula ou ponto-e-vírgula) *</label>
+          <input type="text" id="v40-em-to" class="v40-input" placeholder="cliente@empresa.com.br; gestor@empresa.com.br" />
+        </div>
+        <div class="v40-field">
+          <label>Cópia (CC — opcional)</label>
+          <input type="text" id="v40-em-cc" class="v40-input" placeholder="copia@digitechocupacional.com" />
+        </div>
+      </div>
+      <div class="v40-field">
+        <label>Assunto do E-mail *</label>
+        <input type="text" id="v40-em-subj" class="v40-input" />
+      </div>
+      <div class="v40-field">
+        <label>Mensagem de Apresentação (inserida no corpo institucional Digitech)</label>
+        <textarea id="v40-em-msg" class="v40-textarea" rows="6"></textarea>
+      </div>
+      <div id="v40-em-att-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-size:0.8rem;color:#334155;"></div>
+      <div id="v40-em-status" style="margin-top:10px;font-size:0.83rem;font-weight:700;min-height:20px;"></div>
+    </div>
+    <div class="v40-foot">
+      <button type="button" class="v40-btn" onclick="window.DigitechV40.closeEmailModal()">Fechar</button>
+      <button type="button" class="v40-btn v40-btn-primary" id="v40-em-send-btn" onclick="window.DigitechV40.sendEmailNow()">🚀 Enviar E-mail com PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CENTRAL DE POLÍTICAS, MANUAIS, PLANO PEDAGÓGICO, RTs & GOVERNANÇA -->
+<div id="v40-compliance-modal" class="v40-backdrop v40-hidden">
+  <div class="v40-modal v40-modal-lg">
+    <div class="v40-head">
+      <div>
+        <h3>📘 Central de Políticas, Manuais &amp; Governança — Digitech Ocupacional</h3>
+        <div class="v40-head-sub">Plano Pedagógico • Responsabilidades Técnicas (RTs/ARTs) • Padrão Documental (ISO 9001/27001) • LGPD • Compliance</div>
+      </div>
+      <button type="button" class="v40-close" onclick="window.DigitechV40.closeComplianceHub()">✕</button>
+    </div>
+    <div class="v40-body">
+      <div class="v40-tabs" id="v40-comp-tabs">
+        <button type="button" class="v40-tab active" data-doc="pedagogico" onclick="window.DigitechV40.selectPolicy('pedagogico')">📚 Plano Pedagógico</button>
+        <button type="button" class="v40-tab" data-doc="rts" onclick="window.DigitechV40.selectPolicy('rts')">👷 Responsabilidades Técnicas (RTs)</button>
+        <button type="button" class="v40-tab" data-doc="iso9001" onclick="window.DigitechV40.selectPolicy('iso9001')">🏅 Qualidade (Padrão ISO 9001)</button>
+        <button type="button" class="v40-tab" data-doc="iso27001" onclick="window.DigitechV40.selectPolicy('iso27001')">🔐 Segurança (Padrão ISO 27001)</button>
+        <button type="button" class="v40-tab" data-doc="lgpd" onclick="window.DigitechV40.selectPolicy('lgpd')">🛡️ Privacidade &amp; LGPD</button>
+        <button type="button" class="v40-tab" data-doc="compliance" onclick="window.DigitechV40.selectPolicy('compliance')">⚖️ Ética &amp; Compliance</button>
+      </div>
+      <div id="v40-comp-content" class="v40-doc-box"></div>
+    </div>
+    <div class="v40-foot" style="justify-content:space-between;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://drive.google.com/drive/folders/1mX23rgBAsYLUIiP74_abkSubRyOheuzO" target="_blank" rel="noopener" class="v40-btn">📂 Pasta RTs &amp; Plano Pedagógico ↗</a>
+        <a href="https://drive.google.com/drive/folders/1Gnfw1eFCdbYk0IxfuInNhVOICPqJ81bo" target="_blank" rel="noopener" class="v40-btn">📁 Manual Técnico ↗</a>
+        <a href="https://drive.google.com/file/d/1TrnouGL1-TzwqT_k5jzanNlnkXEsP9Gf/view" target="_blank" rel="noopener" class="v40-btn" style="background:#073B6E;color:#fff;border-color:#073B6E;">⚙️ Manual Usuários Internos ↗</a>
+        <a href="https://drive.google.com/file/d/139G-Z6tYfLs-AOhjAkUMfM2yF6u4PJlP/view" target="_blank" rel="noopener" class="v40-btn" style="background:#0B68B8;color:#fff;border-color:#0B68B8;">🏢 Manual Cliente RH/SST ↗</a>
+        <a href="https://drive.google.com/file/d/1RP51F8slfgZz15r3tqJL_NN9jspREP0V/view" target="_blank" rel="noopener" class="v40-btn" style="background:#059669;color:#fff;border-color:#059669;">🎓 Manual Portal do Aluno ↗</a>
+        <a href="https://drive.google.com/drive/folders/1Z7V66mIZWI5wzDANNKrZz2inShNwLodI" target="_blank" rel="noopener" class="v40-btn">📚 Pasta Manuais (Drive) ↗</a>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="v40-btn" onclick="window.DigitechV40.printActivePolicy()">🖨️ Imprimir / Salvar PDF</button>
+        <button type="button" class="v40-btn v40-btn-primary" onclick="window.DigitechV40.closeComplianceHub()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="digitech-v40-engine">
+(function () {
+  if (window.DigitechV40) return;
+  const DEFAULT_DIGITECH_LOGO = (window.DIGITECH_LOGO_DATA || "digitech-logo.svg");
+  const DEFAULT_CLOUD = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+  const RT_DRIVE_URL = "https://drive.google.com/drive/folders/1mX23rgBAsYLUIiP74_abkSubRyOheuzO";
+  const SSO_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 horas — boa prática de controle de sessão
+
+  try {
+    const rawSso = localStorage.getItem("digitech_admin_sso_v1");
+    if (rawSso) {
+      const s = JSON.parse(rawSso);
+      if (!s || !s.ts || (Date.now() - Number(s.ts)) > SSO_MAX_AGE_MS) {
+        localStorage.removeItem("digitech_admin_sso_v1");
+      }
+    }
+  } catch (_) {}
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtDateBR(d) {
+    if (!d) return new Date().toLocaleDateString("pt-BR");
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[3] + "/" + m[2] + "/" + m[1];
+    const dt = new Date(d);
+    return isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString("pt-BR");
+  }
+
+  function sanitizeEmails(raw) {
+    return String(raw || "")
+      .split(/[,;\n\r]+/)
+      .map(s => s.trim())
+      .filter(s => s && s.includes("@") && !s.includes(" "))
+      .join(",");
+  }
+
+  function getCtx() { return window.__DIGITECH_CTX || {}; }
+  function getDb() { try { return (typeof getCtx().getDb === "function" ? getCtx().getDb() : null) || {}; } catch (_) { return {}; } }
+  function getUser() { try { return (typeof getCtx().getUser === "function" ? getCtx().getUser() : null) || null; } catch (_) { return null; } }
+  function getDigitechLogo() { try { return (typeof getCtx().getLogo === "function" ? getCtx().getLogo() : "") || DEFAULT_DIGITECH_LOGO; } catch (_) { return DEFAULT_DIGITECH_LOGO; } }
+  function getCloudUrl() { try { return (typeof getCtx().getCloudUrl === "function" ? getCtx().getCloudUrl() : "") || DEFAULT_CLOUD; } catch (_) { return DEFAULT_CLOUD; } }
+
+  function isAdminPortalUser() {
+    const u = getUser();
+    if (!u || !u.email) return false;
+    // Em aluno.html e ead.html o usuário é aluno/visitante, não gestor administrativo
+    const fn = (window.location.pathname || "").toLowerCase();
+    if (fn.endsWith("aluno.html") || fn.endsWith("ead.html")) return false;
+    return true;
+  }
+
+
+  function fmtDateTimeBR(d) {
+    if (!d) return new Date().toLocaleString("pt-BR");
+    const dt = new Date(d);
+    return isNaN(dt.getTime()) ? String(d) : dt.toLocaleString("pt-BR");
+  }
+
+  function makeSignHash(id, signedAt, signer) {
+    const raw = String(id || "DOC") + "|" + String(signedAt || "") + "|" + String(signer || "DIGITECH");
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "DIG-" + ((h >>> 0).toString(16).toUpperCase().padStart(8, "0")) + "-" + String(Date.parse(signedAt) || Date.now()).slice(-6);
+  }
+
+  function isDocSigned(d) {
+    return Boolean(d && (d.signedAt || String(d.status || "").toUpperCase() === "ASSINADO"));
+  }
+
+  function buildElectronicSignatureBlock(d) {
+    if (!isDocSigned(d)) return "";
+    const signer = d.signedBy || "Responsável Técnico Autenticado — Digitech Ocupacional";
+    const signerEmail = d.signedByEmail ? (" (" + d.signedByEmail + ")") : "";
+    const dtStr = fmtDateTimeBR(d.signedAt || d.date || new Date().toISOString());
+    const hash = d.signHash || makeSignHash(d.id || d.code, d.signedAt, signer);
+    return `
+      <table style="width:100%;border-collapse:collapse;margin-top:20px;background:#ecfdf5;border:1.5px solid #10b981;">
+        <tr>
+          <td style="border:none;padding:10px 14px;vertical-align:middle;">
+            <div style="font-size:11.5px;font-weight:800;color:#065f46;letter-spacing:0.03em;text-transform:uppercase;">
+              &#9989; DOCUMENTO ASSINADO ELETRONICAMENTE — PLATAFORMA DIGITECH SST
+            </div>
+            <div style="font-size:11px;color:#0f172a;margin-top:4px;line-height:1.45;">
+              <strong>Assinado por:</strong> ${esc(signer)}${esc(signerEmail)}<br/>
+              <strong>Data e Hora da Assinatura:</strong> ${esc(dtStr)} &nbsp;|&nbsp; <strong>Código de Autenticação:</strong> <span style="font-family:monospace;font-weight:700;color:#065f46;">${esc(hash)}</span>
+            </div>
+            <div style="font-size:9px;color:#047857;margin-top:4px;">
+              Assinatura eletrônica realizada por usuário autenticado na Plataforma Digitech SST (Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80), com registro de auditoria e validade jurídica nos termos da Lei nº 14.063/2020 e MP 2.200-2/2001.
+            </div>
+          </td>
+        </tr>
+      </table>`;
+  }
+
+  function findMatchingGedDoc(companyName, titleOrCode, dateStr) {
+    const list = (getDb().gedDocs || []);
+    if (!list.length) return null;
+    const cLow = String(companyName || "").trim().toLowerCase();
+    const tLow = String(titleOrCode || "").trim().toLowerCase();
+    const dStr = String(dateStr || "").slice(0, 10);
+    // Match por código exato primeiro
+    let hit = list.find(x => tLow && (String(x.code || "").trim().toLowerCase() === tLow || String(x.id || "").trim().toLowerCase() === tLow));
+    if (hit) return hit;
+    // Match por empresa + título/data
+    hit = list.find(x => {
+      const xc = String(x.company || "").trim().toLowerCase();
+      const xt = String(x.title || x.course || "").trim().toLowerCase();
+      const xd = String(x.date || x.createdAt || "").slice(0, 10);
+      if (cLow && xc && xc !== cLow) return false;
+      if (tLow && xt && (xt.includes(tLow) || tLow.includes(xt))) return true;
+      if (cLow && xc === cLow && dStr && xd === dStr) return true;
+      return false;
+    });
+    return hit || null;
+  }
+
+  function getClientCompany(companyName) {
+    if (!companyName) return null;
+    const target = String(companyName).trim().toLowerCase();
+    const list = (getDb().companies || []);
+    return list.find(c => String(c.name || "").trim().toLowerCase() === target) || null;
+  }
+
+  async function pushDbToCloud(dbObj) {
+    try {
+      await fetch(getCloudUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "push", token: "", data: dbObj })
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function wrapIsoPdfDoc(opts) {
+    const o = opts || {};
+    const title = o.title || "Documento Técnico SST";
+    const code = o.code || "DIG-FOR-SST-001";
+    const revision = o.revision || "01";
+    const issueDate = fmtDateBR(o.issueDate || new Date().toISOString().slice(0, 10));
+    const classification = o.classification || "USO RESTRITO";
+    const companyName = o.companyName || "";
+    const client = getClientCompany(companyName);
+    const digiLogo = o.logoData || getDigitechLogo();
+    const user = getUser();
+    const issuer = o.issuerName || (user && (user.name || user.email)) || "Digitech Ocupacional";
+    const nowStr = new Date().toLocaleString("pt-BR");
+
+    const clientLogoHtml = (client && client.logo)
+      ? `<td style="width:120px;text-align:center;vertical-align:middle;padding:8px 10px;border:1px solid #94a3b8;background:#ffffff;">
+           <img src="${client.logo}" style="max-height:42px;max-width:108px;object-fit:contain;" alt="Logo Cliente" />
+           <div style="font-size:8px;color:#64748b;margin-top:2px;">CLIENTE</div>
+         </td>`
+      : "";
+
+    const clientLine = companyName
+      ? `<div style="font-size:11px;color:#334155;margin-top:3px;"><strong>Empresa Cliente:</strong> ${esc(companyName)}${client && client.cnpj ? " • CNPJ: " + esc(client.cnpj) : ""}</div>`
+      : "";
+
+    const classColor = classification === "CONFIDENCIAL" ? "#991b1b" : (classification === "PÚBLICO" ? "#166534" : "#92400e");
+    const classBg = classification === "CONFIDENCIAL" ? "#fee2e2" : (classification === "PÚBLICO" ? "#dcfce7" : "#fef3c7");
+
+    return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc(title)}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 10mm 14mm 10mm;
+      @bottom-left {
+        content: "DIGITECH OCUPACIONAL LTDA. • CNPJ 46.697.718/0001-80 • Controle Documental & LGPD";
+        font-family: Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: bold;
+        color: #073B6E;
+      }
+    }
+    body {
+      font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 16px 20px;
+      color: #0f172a;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: #ffffff;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+    .iso-header-tbl { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .iso-header-tbl td { border: 1px solid #94a3b8; }
+    .iso-footer-box {
+      margin-top: 26px;
+      padding-top: 8px;
+      border-top: 2px solid #073B6E;
+      font-size: 9.5px;
+      color: #475569;
+    }
+    .iso-page-wrap { width: 100%; }
+    .iso-doc-body { width: 100%; }
+    @media print {
+      html, body { height: 100%; margin: 0; padding: 0; }
+      .iso-page-wrap { min-height: 266mm; display: flex; flex-direction: column; }
+      .iso-doc-body { flex: 1 0 auto; }
+      .iso-footer-box { margin-top: auto !important; page-break-inside: avoid; break-inside: avoid; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="iso-page-wrap">
+  <!-- CABEÇALHO DE CONTROLE DOCUMENTAL (Padrão alinhado às boas práticas ISO 9001 / ISO 27001) -->
+  <table class="iso-header-tbl">
+    <tr>
+      <td style="width:130px;text-align:center;vertical-align:middle;padding:8px 10px;background:#ffffff;">
+        <img src="${digiLogo}" style="max-height:44px;max-width:118px;object-fit:contain;" alt="Digitech Ocupacional" />
+      </td>
+      ${clientLogoHtml}
+      <td style="vertical-align:middle;padding:8px 12px;background:#f8fafc;">
+        <div style="font-size:9.5px;font-weight:700;color:#0B68B8;letter-spacing:0.05em;text-transform:uppercase;">DIGITECH OCUPACIONAL LTDA. • ENGENHARIA, SAÚDE E SEGURANÇA DO TRABALHO</div>
+        <div style="font-size:15px;font-weight:800;color:#073B6E;margin-top:2px;">${esc(title)}</div>
+        ${clientLine}
+      </td>
+      <td style="width:170px;vertical-align:middle;padding:6px 9px;font-size:10px;line-height:1.45;background:#ffffff;">
+        <div><strong>Código:</strong> ${esc(code)}</div>
+        <div><strong>Revisão:</strong> ${esc(revision)}</div>
+        <div><strong>Emissão:</strong> ${esc(issueDate)}</div>
+        <div style="margin-top:3px;"><strong>Classificação:</strong><br/>
+          <span style="display:inline-block;padding:1px 6px;border-radius:4px;font-weight:800;font-size:9px;color:${classColor};background:${classBg};">${esc(classification)}</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="iso-doc-body">
+    ${o.bodyHtml || ""}
+    ${(o.signedDoc && !String(o.bodyHtml || "").includes("DOCUMENTO ASSINADO ELETRONICAMENTE")) ? buildElectronicSignatureBlock(o.signedDoc) : ""}
+  </div>
+
+  <!-- RODAPÉ DE CONTROLE DOCUMENTAL & LGPD -->
+  <div class="iso-footer-box">
+    <table style="width:100%;border:none;">
+      <tr>
+        <td style="border:none;padding:2px 0;font-size:9.5px;color:#334155;">
+          <strong>DIGITECH OCUPACIONAL LTDA.</strong> • CNPJ: 46.697.718/0001-80<br/>
+          Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000 • financeiro@digitechocupacional.com
+        </td>
+        <td style="border:none;padding:2px 0;text-align:right;font-size:9px;color:#64748b;">
+          <strong>Emitido por:</strong> ${esc(issuer)}<br/>
+          <strong>Data/Hora:</strong> ${esc(nowStr)} • <strong>Doc:</strong> ${esc(code)} Rev.${esc(revision)}
+        </td>
+      </tr>
+    </table>
+    <div style="margin-top:5px;font-size:8.5px;color:#64748b;text-align:justify;">
+      <strong>Aviso de Confidencialidade &amp; LGPD (Lei nº 13.709/2018):</strong> Este documento segue o padrão interno de controle documental da Digitech Ocupacional Ltda. (alinhado às boas práticas ISO 9001 e ISO/IEC 27001), destinado exclusivamente aos destinatários autorizados. Reprodução ou compartilhamento indevido são vedados. Canal DPO/Encarregado de Dados: financeiro@digitechocupacional.com.
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  function openIsoPrintWindow(opts) {
+    const html = wrapIsoPdfDoc(opts);
+    const w = window.open("", "_blank", "width=920,height=740");
+    if (!w) { (window.digitechToast||console.warn)("Permita pop-ups no navegador para visualizar/imprimir o PDF."); return; }
+    w.document.open();
+    w.document.write(html + '<script>setTimeout(function(){window.print();},400);<\/script>');
+    w.document.close();
+  }
+
+  // ==================== E-MAIL UNIVERSAL ====================
+  let currentEmailPayload = null;
+
+  function openUniversalEmailModal(cfg) {
+    currentEmailPayload = cfg || {};
+    const user = getUser();
+    const uName = (user && user.name) ? user.name : "Equipe Digitech Ocupacional";
+    const uEmail = (user && user.email) ? user.email : "financeiro@digitechocupacional.com";
+
+    const client = getClientCompany(cfg.companyName || "");
+    const autoTo = cfg.defaultTo || (client && (client.email || (String(client.contact || "").includes("@") ? client.contact : ""))) || "";
+
+    document.getElementById("v40-em-title").textContent = "📧 " + (cfg.modalTitle || "Enviar Documento por E-mail — Digitech Ocupacional");
+    document.getElementById("v40-em-from").value = `${uName} <${uEmail}>`;
+    document.getElementById("v40-em-to").value = autoTo;
+    document.getElementById("v40-em-cc").value = cfg.defaultCc || "";
+    document.getElementById("v40-em-subj").value = cfg.defaultSubject || ("Documento Oficial SST — Digitech Ocupacional");
+    document.getElementById("v40-em-msg").value = cfg.defaultMessage || "Prezado(a),\n\nSegue em anexo o documento oficial emitido pela Digitech Ocupacional Ltda.\n\nPermanecemos à disposição!\nEquipe Digitech Ocupacional Ltda.";
+    document.getElementById("v40-em-status").textContent = "";
+
+    const atts = Array.isArray(cfg.attachments) ? cfg.attachments : [];
+    const attBox = document.getElementById("v40-em-att-box");
+    if (atts.length) {
+      attBox.innerHTML = `<div style="font-weight:800;color:#073B6E;margin-bottom:6px;">📎 ${atts.length} PDF(s) Padronizado(s) Digitech anexado(s):</div>` +
+        atts.map((a, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #e2e8f0;">
+            <span>📄 <strong>${esc(a.fileName)}</strong></span>
+            <button type="button" class="v40-btn" style="padding:3px 9px;font-size:0.74rem;" onclick="window.DigitechV40.previewEmailAttachment(${i})">👁️ Pré-visualizar PDF</button>
+          </div>`).join("");
+    } else {
+      attBox.innerHTML = `<span style="color:#64748b;">Nenhum PDF anexado.</span>`;
+    }
+
+    document.getElementById("v40-email-modal").classList.remove("v40-hidden");
+  }
+
+  function previewEmailAttachment(idx) {
+    if (!currentEmailPayload || !Array.isArray(currentEmailPayload.attachments)) return;
+    const a = currentEmailPayload.attachments[idx];
+    if (!a) return;
+    openIsoPrintWindow({
+      title: a.title || currentEmailPayload.moduleTitle || "Documento Digitech",
+      code: a.code || currentEmailPayload.docCode || "DIG-FOR-SST-001",
+      classification: a.classification || "USO RESTRITO",
+      companyName: currentEmailPayload.companyName || "",
+      signedDoc: a.signedDoc || currentEmailPayload.signedDoc || null,
+      bodyHtml: a.bodyHtml || ""
+    });
+  }
+
+  function closeEmailModal() {
+    document.getElementById("v40-email-modal").classList.add("v40-hidden");
+  }
+
+  async function sendEmailNow() {
+    if (!currentEmailPayload) return;
+    const to = sanitizeEmails(document.getElementById("v40-em-to").value);
+    const cc = sanitizeEmails(document.getElementById("v40-em-cc").value);
+    const subject = document.getElementById("v40-em-subj").value.trim();
+    const msg = document.getElementById("v40-em-msg").value.trim();
+    const st = document.getElementById("v40-em-status");
+    const btn = document.getElementById("v40-em-send-btn");
+
+    if (!to) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Informe pelo menos um e-mail de destinatário válido (ex: cliente@empresa.com.br).";
+      return;
+    }
+    if (!subject) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Informe o assunto do e-mail.";
+      return;
+    }
+
+    btn.disabled = true;
+    st.style.color = "#0B68B8";
+    st.textContent = "⏳ Gerando PDF(s) padronizados Digitech e enviando e-mail corporativo...";
+
+    const user = getUser();
+    const senderName = (user && user.name) ? (user.name + " — Digitech Ocupacional") : "Digitech Ocupacional — Plataforma SST";
+    const _rawRt = (user && user.email) ? String(user.email).trim() : "";
+    const replyTo = (_rawRt && !/@digitech\.com$/i.test(_rawRt)) ? _rawRt : "financeiro@digitechocupacional.com";
+
+    const atts = Array.isArray(currentEmailPayload.attachments) ? currentEmailPayload.attachments : [];
+    const pdfAttachments = atts.map(a => ({
+      fileName: a.fileName || "Documento_Digitech.pdf",
+      html: wrapIsoPdfDoc({
+        title: a.title || currentEmailPayload.moduleTitle || "Documento Digitech",
+        code: a.code || currentEmailPayload.docCode || "DIG-FOR-SST-001",
+        classification: a.classification || "USO RESTRITO",
+        companyName: currentEmailPayload.companyName || "",
+        signedDoc: a.signedDoc || currentEmailPayload.signedDoc || null,
+        bodyHtml: a.bodyHtml || ""
+      })
+    }));
+
+    const attListHtml = pdfAttachments.length
+      ? `<div style="margin-top:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#334155;">
+           <strong>📎 Documento(s) anexado(s) em PDF (Padrão Documental Digitech):</strong><br/>
+           ${pdfAttachments.map((p, i) => `• <strong>PDF ${i + 1}:</strong> ${esc(p.fileName)}`).join("<br/>")}
+         </div>`
+      : "";
+
+    const sigNote = (currentEmailPayload.signedDoc && isDocSigned(currentEmailPayload.signedDoc))
+      ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;"><tr><td style="padding:10px 14px;font-size:12px;color:#065f46;"><strong>&#9989; Documento Assinado Eletronicamente</strong> — Assinado por <strong>${esc(currentEmailPayload.signedDoc.signedBy || senderName)}</strong> (Lei nº 14.063/2020)</td></tr></table>`
+      : "";
+    const emailHtml = `
+      <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#eef2f7" style="background-color:#eef2f7;padding:26px 12px;font-family:Segoe UI,Arial,Helvetica,sans-serif;">
+        <tr><td align="center">
+          <table width="620" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:620px;width:100%;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;">
+            <tr>
+              <td bgcolor="#073B6E" style="background-color:#073B6E;padding:22px 26px;border-bottom:4px solid #0B68B8;">
+                <div style="font-size:11px;font-weight:700;color:#93c5fd;letter-spacing:0.08em;text-transform:uppercase;">COMUNICAÇÃO OFICIAL • SAÚDE E SEGURANÇA DO TRABALHO</div>
+                <div style="font-size:20px;font-weight:800;color:#ffffff;margin-top:4px;">DIGITECH OCUPACIONAL</div>
+                <div style="font-size:12.5px;color:#dbeafe;margin-top:2px;">${esc(currentEmailPayload.moduleTitle || "Plataforma Integrada Digitech SST")}</div>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#ffffff" style="background-color:#ffffff;padding:24px 26px;font-size:14px;line-height:1.68;color:#1e293b;">
+                <div>${esc(msg).replace(/\r?\n/g, "<br/>")}</div>
+                ${sigNote}
+                ${attListHtml}
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#f8fafc" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 24px;font-size:11px;color:#475569;text-align:center;">
+                <strong style="color:#073B6E;">DIGITECH OCUPACIONAL LTDA.</strong> • CNPJ 46.697.718/0001-80<br/>
+                Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000 • financeiro@digitechocupacional.com<br/>
+                <span style="font-size:10px;color:#64748b;">Remetente autenticado: ${esc(senderName)} (${esc(replyTo)}) • Padrão Documental Digitech &amp; LGPD</span>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+      </table>`;
+
+    try {
+      const res = await fetch(getCloudUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "send_notification_email",
+          token: "",
+          to, cc, subject,
+          body: msg,
+          htmlBody: emailHtml,
+          pdfAttachments,
+          pdfHtml: pdfAttachments.length ? pdfAttachments[0].html : "",
+          pdfFileName: pdfAttachments.length ? pdfAttachments[0].fileName : "",
+          senderName,
+          replyTo
+        })
+      });
+      const j = await res.json().catch(() => null);
+      if (j && j.ok) {
+        st.style.color = "#059669";
+        let extra = "";
+        if (Array.isArray(j.pdfWarnings) && j.pdfWarnings.length) {
+          extra = " (Aviso PDF: " + j.pdfWarnings[0] + ")";
+        }
+        const selfHint = (user && user.email && to.toLowerCase().includes(user.email.toLowerCase()))
+          ? " • Obs.: ao enviar para o próprio e-mail do titular do Apps Script, verifique também a pasta Enviados."
+          : "";
+        if (pdfAttachments.length > 0 && !(j.pdfCount > 0 || j.withPdf)) {
+          st.style.color = "#d97706";
+          st.textContent = `⚠️ E-mail enviado para ${j.to || to}, porém SEM anexo PDF (0 PDF)! Atualize o Apps Script: Extensões → Apps Script → Implantar → Gerenciar implantações → Editar (lápis) → Versão: Nova versão → Implantar.`;
+        } else {
+          st.textContent = `✅ E-mail enviado com sucesso para ${j.to || to} com ${j.pdfCount || (j.withPdf ? 1 : 0)} PDF(s)!${extra}${selfHint}`;
+        }
+      } else {
+        st.style.color = "#dc2626";
+        st.textContent = "❌ Falha no envio: " + ((j && j.error) ? j.error : "Verifique se a nova versão do Codigo.gs (v40) foi implantada no Apps Script.");
+      }
+    } catch (err) {
+      st.style.color = "#dc2626";
+      st.textContent = "❌ Erro de conexão ao enviar e-mail: " + String(err && err.message || err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ==================== CENTRAL DE POLÍTICAS, PLANO PEDAGÓGICO & RTs ====================
+  const STATIC_POLICIES = {
+    iso9001: {
+      code: "DIG-MAN-SGQ-001",
+      title: "Diretrizes Internas de Qualidade & Controle Documental (Padrão ISO 9001)",
+      classification: "USO INTERNO",
+      html: `
+        <p><span class="v40-pill v40-pill-iso">PADRÃO ISO 9001</span> <strong>Código:</strong> DIG-MAN-SGQ-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <p style="background:#eff6ff;border-left:4px solid #0B68B8;padding:8px 12px;border-radius:6px;font-size:0.8rem;"><strong>Nota:</strong> Documento de referência interna da Digitech Ocupacional Ltda. estruturado conforme as boas práticas de controle documental da NBR ISO 9001:2015.</p>
+        <h4>1. Objetivo e Escopo</h4>
+        <p>Estabelecer o padrão interno de qualidade e rastreabilidade documental da <strong>Digitech Ocupacional Ltda.</strong> (CNPJ 46.697.718/0001-80) para serviços de Medicina do Trabalho, Engenharia de SST (PGR, PCMSO, LTCAT, PPP, eSocial), Treinamentos NR (Presenciais e EAD), Gestão de CIPA, Inspeções de Campo e Digitech GED.</p>
+        <h4>2. Diretrizes de Controle de Formulários</h4>
+        <ul>
+          <li>Todos os relatórios, checklists, atas de CIPA, certificados NR, recibos e formulários emitidos pelo sistema seguem cabeçalho padronizado (Logo Digitech + Logo do Cliente quando cadastrado, Código, Revisão, Data de Emissão e Classificação) e rodapé com numeração de páginas e rastreabilidade do emissor.</li>
+          <li>Não conformidades identificadas em campo são registradas com evidência fotográfica e integradas ao Plano de Ação 5W2H até encerramento verificado.</li>
+        </ul>`
+    },
+    iso27001: {
+      code: "DIG-POL-SGI-001",
+      title: "Diretrizes Internas de Segurança da Informação (Padrão ISO 27001)",
+      classification: "USO INTERNO",
+      html: `
+        <p><span class="v40-pill v40-pill-sec">PADRÃO ISO 27001</span> <strong>Código:</strong> DIG-POL-SGI-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <p style="background:#fffbeb;border-left:4px solid #d97706;padding:8px 12px;border-radius:6px;font-size:0.8rem;"><strong>Nota:</strong> Diretrizes internas de proteção da informação adotadas pela Digitech Ocupacional Ltda., alinhadas às boas práticas da ISO/IEC 27001.</p>
+        <h4>1. Controle de Acesso e Autenticação</h4>
+        <ul>
+          <li>Acesso por perfil (RBAC) com Matriz de Portais granular (Consultar / Incluir / Alterar / Excluir) por usuário e módulo.</li>
+          <li>Senhas armazenadas via hash criptográfico <strong>SHA-256</strong> e sessões administrativas SSO com expiração automática após <strong>8 horas</strong>.</li>
+        </ul>
+        <h4>2. Níveis de Classificação de Documentos</h4>
+        <ul>
+          <li><span class="v40-pill v40-pill-pub">PÚBLICO</span> — Catálogo de cursos EAD, Plano Pedagógico, RTs públicas e políticas institucionais.</li>
+          <li><span class="v40-pill v40-pill-iso">USO INTERNO</span> — Manuais operacionais e procedimentos internos.</li>
+          <li><span class="v40-pill v40-pill-sec">USO RESTRITO</span> — Checklists de inspeção, atas de CIPA, planos 5W2H e relatórios técnicos de clientes.</li>
+          <li><span class="v40-pill v40-pill-conf">CONFIDENCIAL</span> — Dados pessoais/CPF de trabalhadores, certificados individuais, prontuários e recibos financeiros.</li>
+        </ul>
+        <h4>3. Auditoria e Backup</h4>
+        <p>Ações críticas ficam registradas na aba <strong>Logs_Auditoria</strong>, com backups e sincronização contínua na nuvem Google Workspace.</p>`
+    },
+    lgpd: {
+      code: "DIG-POL-LGP-001",
+      title: "Política de Privacidade e Proteção de Dados — LGPD (Lei nº 13.709/2018)",
+      classification: "PÚBLICO",
+      html: `
+        <p><span class="v40-pill v40-pill-pub">LGPD • LEI 13.709/2018</span> <strong>Código:</strong> DIG-POL-LGP-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <h4>1. Controlador e Encarregado de Dados (DPO)</h4>
+        <p><strong>Digitech Ocupacional Ltda.</strong> — CNPJ 46.697.718/0001-80<br/>
+        Rua Comendador Clementino, 227 — Centro, Manaus/AM — CEP 69025-000<br/>
+        <strong>Canal Oficial DPO:</strong> financeiro@digitechocupacional.com</p>
+        <h4>2. Bases Legais e Finalidade</h4>
+        <ul>
+          <li><strong>Cumprimento de Obrigação Legal (Art. 7º, II):</strong> emissão de certificados NR, registros de CIPA, inspeções SST, ASOs e eventos do eSocial.</li>
+          <li><strong>Execução de Contrato (Art. 7º, V):</strong> gestão de matrículas EAD, acesso ao Portal do Aluno, recibos e atendimento CAA.</li>
+          <li><strong>Consentimento (Art. 7º, I):</strong> aceite expresso no checkout EAD para cadastro e comunicações acadêmicas.</li>
+        </ul>
+        <h4>3. Direitos dos Titulares (Art. 18)</h4>
+        <p>Acesso, correção, confirmação de tratamento, portabilidade e eliminação quando aplicável, mediante solicitação ao canal DPO.</p>`
+    },
+    compliance: {
+      code: "DIG-COD-CMP-001",
+      title: "Código de Ética, Conduta e Compliance Corporativo — Digitech Ocupacional",
+      classification: "PÚBLICO",
+      html: `
+        <p><span class="v40-pill v40-pill-iso">COMPLIANCE &amp; ÉTICA</span> <strong>Código:</strong> DIG-COD-CMP-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+        <h4>1. Integridade e Veracidade Técnica</h4>
+        <p>A Digitech Ocupacional conduz suas atividades médicas, técnicas, educacionais e comerciais com ética, imparcialidade e compromisso com a vida do trabalhador. Nenhum laudo, inspeção ou certificado é emitido sem a efetiva execução da atividade ou comprovação de aproveitamento.</p>
+        <h4>2. Sigilo, Anticorrupção e Rastreabilidade</h4>
+        <ul>
+          <li>Sigilo absoluto sobre dados ocupacionais, clínicos e empresariais dos clientes.</li>
+          <li>Tolerância zero a conflitos de interesse, suborno ou adulteração de evidências técnicas.</li>
+          <li>Envios externos de relatórios vinculados ao profissional autenticado responsável.</li>
+        </ul>
+        <p><strong>Canal de Ética &amp; Compliance:</strong> financeiro@digitechocupacional.com</p>`
+    }
+  };
+
+  function getGovDocs(cat) {
+    const db = getDb();
+    const list = Array.isArray(db.governanceDocs) ? db.governanceDocs : [];
+    return cat ? list.filter(x => x.category === cat) : list;
+  }
+
+  function buildPedagogicoHtml(forPrint) {
+    const docs = getGovDocs("PEDAGOGICO");
+    const isAdmin = !forPrint && isAdminPortalUser();
+    const rows = docs.length
+      ? `<table class="v40-tbl">
+           <thead><tr><th>Documento / Curso / NR</th><th>Descrição / Versão</th><th>Atualizado</th>${forPrint ? "" : "<th>Acesso / Download</th>"}</tr></thead>
+           <tbody>
+             ${docs.map(d => `
+               <tr>
+                 <td><strong>${esc(d.title)}</strong>${d.courses ? `<br/><span style="font-size:0.74rem;color:#64748b;">${esc(d.courses)}</span>` : ""}</td>
+                 <td>${esc(d.notes || "Plano Pedagógico Oficial")}</td>
+                 <td>${fmtDateBR(d.date || d.createdAt)}</td>
+                 ${forPrint ? "" : `<td style="white-space:nowrap;">
+                   ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="v40-btn v40-btn-primary" style="padding:4px 9px;font-size:0.74rem;">📥 Baixar / Abrir</a>` : `<span style="color:#64748b;">—</span>`}
+                   ${isAdmin ? ` <button type="button" class="v40-btn v40-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.DigitechV40.deleteGovDoc('${esc(d.id)}')">🗑️</button>` : ""}
+                 </td>`}
+               </tr>`).join("")}
+           </tbody>
+         </table>`
+      : `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem;color:#475569;">Nenhum arquivo de Plano Pedagógico complementar anexado ainda. ${!forPrint ? `Você pode consultar a pasta <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" style="color:#0B68B8;font-weight:700;">RTs_e_Plano_Pedagogico no Drive ↗</a>.` : ""}</div>`;
+
+    const adminForm = isAdmin ? `
+      <div class="v40-admin-box">
+        <div style="font-weight:800;color:#073B6E;font-size:0.84rem;margin-bottom:8px;">➕ Publicar Novo Plano Pedagógico (disponível para clientes e alunos)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="v40-field"><label>Título do Plano Pedagógico *</label><input id="v40-ped-title" class="v40-input" placeholder="Ex: Plano Pedagógico NR-35 Trabalho em Altura" /></div>
+          <div class="v40-field"><label>Cursos / NRs Abrangidos</label><input id="v40-ped-courses" class="v40-input" placeholder="Ex: NR-01, NR-10, NR-35..." /></div>
+          <div class="v40-field"><label>Link do PDF (Google Drive ou URL pública) *</label><input id="v40-ped-url" class="v40-input" placeholder="https://drive.google.com/file/d/..." /></div>
+          <div class="v40-field"><label>Observação / Revisão</label><input id="v40-ped-notes" class="v40-input" placeholder="Ex: Rev. 2026 — conforme Anexo II da NR-01" /></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+          <button type="button" class="v40-btn v40-btn-success" onclick="window.DigitechV40.saveGovDoc('PEDAGOGICO')">💾 Salvar e Publicar na Nuvem</button>
+          <span id="v40-gov-status" style="font-size:0.78rem;font-weight:700;"></span>
+        </div>
+      </div>` : "";
+
+    return `
+      <p><span class="v40-pill v40-pill-pub">NR-01 • ANEXO II</span> <strong>Código:</strong> DIG-DOC-PED-001 • <strong>Revisão:</strong> 01 • <strong>Vigência:</strong> 2026</p>
+      <h4>1. Projeto Pedagógico Institucional — Treinamentos SST (Presencial, Semipresencial e EAD)</h4>
+      <p>O <strong>Plano Pedagógico da Digitech Ocupacional Ltda.</strong> estrutura os treinamentos obrigatórios de Saúde e Segurança do Trabalho em total conformidade com a <strong>NR-01 (Anexo II — Diretrizes e Requisitos Mínimos para Utilização da Modalidade de Ensino a Distância e Semipresencial)</strong> e demais Normas Regulamentadoras vigentes.</p>
+      <ul>
+        <li><strong>Estrutura Curricular:</strong> módulos organizados por conteúdo programático mínimo legal, videoaulas, apostilas digitais e parte prática presencial quando exigida pela NR.</li>
+        <li><strong>Avaliação de Aproveitamento:</strong> prova online/presencial com exigência mínima de <strong>70% de aproveitamento</strong> para aprovação e liberação automática do certificado.</li>
+        <li><strong>Rastreabilidade &amp; Certificação:</strong> emissão de certificado digital com código de validação, carga horária, conteúdo programático, identificação do instrutor e do Responsável Técnico (RT).</li>
+        <li><strong>Atendimento ao Aluno (CAA):</strong> canal permanente de suporte pedagógico e tira-dúvidas disponível no Portal do Aluno.</li>
+      </ul>
+      <h4>2. Planos Pedagógicos Publicados por Curso / NR</h4>
+      ${rows}
+      ${adminForm}`;
+  }
+
+  function buildRtsHtml(forPrint) {
+    const docs = getGovDocs("RT");
+    const isAdmin = !forPrint && isAdminPortalUser();
+    const rows = docs.length
+      ? `<table class="v40-tbl">
+           <thead><tr><th>Engenheiro / Responsável Técnico</th><th>Registro (CREA / MTE / CRM)</th><th>Curso(s) / NR(s)</th><th>Nº ART / RT &amp; Validade</th>${forPrint ? "" : "<th>Documento RT</th>"}</tr></thead>
+           <tbody>
+             ${docs.map(d => `
+               <tr>
+                 <td><strong>${esc(d.engineer || d.title)}</strong>${d.role ? `<br/><span style="font-size:0.74rem;color:#64748b;">${esc(d.role)}</span>` : ""}</td>
+                 <td>${esc(d.reg || "—")}</td>
+                 <td>${esc(d.courses || "—")}</td>
+                 <td><strong>${esc(d.artNumber || "—")}</strong>${d.validity ? `<br/><span style="font-size:0.74rem;color:#64748b;">Validade: ${fmtDateBR(d.validity)}</span>` : ""}</td>
+                 ${forPrint ? "" : `<td style="white-space:nowrap;">
+                   ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="v40-btn v40-btn-primary" style="padding:4px 9px;font-size:0.74rem;">📥 Baixar RT</a>` : `<span style="color:#64748b;">Sem link</span>`}
+                   ${isAdmin ? ` <button type="button" class="v40-btn v40-btn-danger" style="padding:4px 8px;font-size:0.74rem;" onclick="window.DigitechV40.deleteGovDoc('${esc(d.id)}')">🗑️</button>` : ""}
+                 </td>`}
+               </tr>`).join("")}
+           </tbody>
+         </table>`
+      : `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem;color:#475569;">Nenhuma ART / Responsabilidade Técnica cadastrada ainda. ${!forPrint ? `Os documentos também podem ser acessados na pasta <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" style="color:#0B68B8;font-weight:700;">RTs_e_Plano_Pedagogico no Drive ↗</a>.` : ""}</div>`;
+
+    const adminForm = isAdmin ? `
+      <div class="v40-admin-box">
+        <div style="font-weight:800;color:#073B6E;font-size:0.84rem;margin-bottom:8px;">➕ Cadastrar Nova Responsabilidade Técnica (ART / RT de Engenheiro)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="v40-field"><label>Nome do Engenheiro / Responsável Técnico *</label><input id="v40-rt-eng" class="v40-input" placeholder="Ex: Eng. João Silva" /></div>
+          <div class="v40-field"><label>Especialidade / Cargo</label><input id="v40-rt-role" class="v40-input" placeholder="Ex: Engenheiro de Segurança do Trabalho" /></div>
+          <div class="v40-field"><label>Registro Profissional (CREA / MTE / CRM) *</label><input id="v40-rt-reg" class="v40-input" placeholder="Ex: CREA-AM 12345-D" /></div>
+          <div class="v40-field"><label>Curso(s) / NR(s) Cobertos *</label><input id="v40-rt-courses" class="v40-input" placeholder="Ex: NR-10, NR-12, NR-33, NR-35" /></div>
+          <div class="v40-field"><label>Nº da ART / RT</label><input id="v40-rt-art" class="v40-input" placeholder="Ex: ART-2026-009871" /></div>
+          <div class="v40-field"><label>Validade (opcional)</label><input id="v40-rt-val" type="date" class="v40-input" /></div>
+        </div>
+        <div class="v40-field"><label>Link do PDF da RT / ART (Google Drive compartilhado para clientes) *</label><input id="v40-rt-url" class="v40-input" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" /></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" class="v40-btn v40-btn-success" onclick="window.DigitechV40.saveGovDoc('RT')">💾 Salvar RT e Disponibilizar para Clientes</button>
+          <a href="${RT_DRIVE_URL}" target="_blank" rel="noopener" class="v40-btn">📂 Subir PDF na Pasta do Drive ↗</a>
+          <span id="v40-gov-status" style="font-size:0.78rem;font-weight:700;"></span>
+        </div>
+      </div>` : "";
+
+    return `
+      <p><span class="v40-pill v40-pill-pub">ACESSO CLIENTE &amp; AUDITORIA</span> <strong>Código:</strong> DIG-DOC-RT-001 • <strong>Revisão:</strong> 01</p>
+      <p>Consulte e faça download a qualquer momento das <strong>Anotações de Responsabilidade Técnica (ARTs / RTs)</strong> dos Engenheiros de Segurança do Trabalho e Profissionais Legalmente Habilitados responsáveis pelos cursos e treinamentos da <strong>Digitech Ocupacional Ltda.</strong></p>
+      ${rows}
+      ${adminForm}`;
+  }
+
+  let activePolicyKey = "pedagogico";
+
+  function selectPolicy(key) {
+    const valid = ["pedagogico", "rts", "iso9001", "iso27001", "lgpd", "compliance"];
+    if (!valid.includes(key)) key = "pedagogico";
+    activePolicyKey = key;
+    document.querySelectorAll("#v40-comp-tabs .v40-tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.doc === key);
+    });
+    const box = document.getElementById("v40-comp-content");
+    if (key === "pedagogico") {
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">📚 Plano Pedagógico Institucional &amp; Cursos NR</h3>` + buildPedagogicoHtml(false);
+    } else if (key === "rts") {
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">👷 Responsabilidades Técnicas (RTs / ARTs dos Engenheiros)</h3>` + buildRtsHtml(false);
+    } else {
+      const p = STATIC_POLICIES[key];
+      box.innerHTML = `<h3 style="margin:0 0 10px;color:#073B6E;font-size:1.05rem;">${esc(p.title)}</h3>` + p.html;
+    }
+  }
+
+  async function saveGovDoc(cat) {
+    const db = getDb();
+    if (!db || typeof db !== "object") { (window.digitechToast||console.warn)("Base de dados ainda não carregada."); return; }
+    if (!Array.isArray(db.governanceDocs)) db.governanceDocs = [];
+    const st = document.getElementById("v40-gov-status");
+
+    let item = null;
+    if (cat === "PEDAGOGICO") {
+      const title = (document.getElementById("v40-ped-title")?.value || "").trim();
+      const courses = (document.getElementById("v40-ped-courses")?.value || "").trim();
+      const url = (document.getElementById("v40-ped-url")?.value || "").trim();
+      const notes = (document.getElementById("v40-ped-notes")?.value || "").trim();
+      if (!title || !url) { if (st) { st.style.color = "#dc2626"; st.textContent = "Preencha Título e Link do PDF."; } return; }
+      item = { id: "gov_" + Date.now(), category: "PEDAGOGICO", title, courses, url, notes, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString() };
+    } else if (cat === "RT") {
+      const engineer = (document.getElementById("v40-rt-eng")?.value || "").trim();
+      const role = (document.getElementById("v40-rt-role")?.value || "").trim();
+      const reg = (document.getElementById("v40-rt-reg")?.value || "").trim();
+      const courses = (document.getElementById("v40-rt-courses")?.value || "").trim();
+      const artNumber = (document.getElementById("v40-rt-art")?.value || "").trim();
+      const validity = (document.getElementById("v40-rt-val")?.value || "").trim();
+      const url = (document.getElementById("v40-rt-url")?.value || "").trim();
+      if (!engineer || !reg || !courses || !url) { if (st) { st.style.color = "#dc2626"; st.textContent = "Preencha Engenheiro, Registro, Cursos e Link do PDF."; } return; }
+      item = { id: "gov_" + Date.now(), category: "RT", title: engineer, engineer, role, reg, courses, artNumber, validity, url, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString() };
+    }
+    if (!item) return;
+
+    db.governanceDocs.unshift(item);
+    if (st) { st.style.color = "#0B68B8"; st.textContent = "⏳ Salvando na nuvem..."; }
+    const ok = await pushDbToCloud(db);
+    selectPolicy(cat === "RT" ? "rts" : "pedagogico");
+    const st2 = document.getElementById("v40-gov-status");
+    if (st2) {
+      st2.style.color = ok ? "#059669" : "#d97706";
+      st2.textContent = ok ? "✅ Publicado na nuvem! Já disponível para todos os clientes." : "⚠️ Salvo localmente; clique em Sincronizar para enviar à nuvem.";
+    }
+  }
+
+  async function deleteGovDoc(id) {
+    if (!await window.digitechConfirm("Remover este documento da Central de Governança?")) return;
+    const db = getDb();
+    if (!db || !Array.isArray(db.governanceDocs)) return;
+    db.governanceDocs = db.governanceDocs.filter(x => x.id !== id);
+    await pushDbToCloud(db);
+    selectPolicy(activePolicyKey);
+  }
+
+  function openComplianceHub(defaultKey) {
+    selectPolicy(defaultKey || "pedagogico");
+    document.getElementById("v40-compliance-modal").classList.remove("v40-hidden");
+  }
+
+  function closeComplianceHub() {
+    document.getElementById("v40-compliance-modal").classList.add("v40-hidden");
+  }
+
+  function printActivePolicy() {
+    if (activePolicyKey === "pedagogico") {
+      openIsoPrintWindow({ title: "Plano Pedagógico Institucional — Digitech Ocupacional", code: "DIG-DOC-PED-001", classification: "PÚBLICO", bodyHtml: buildPedagogicoHtml(true) });
+    } else if (activePolicyKey === "rts") {
+      openIsoPrintWindow({ title: "Relação de Responsabilidades Técnicas (RTs / ARTs) — Cursos SST", code: "DIG-DOC-RT-001", classification: "PÚBLICO", bodyHtml: buildRtsHtml(true) });
+    } else {
+      const p = STATIC_POLICIES[activePolicyKey] || STATIC_POLICIES.iso9001;
+      openIsoPrintWindow({ title: p.title, code: p.code, revision: "01", classification: p.classification, bodyHtml: p.html });
+    }
+  }
+
+  window.DigitechV40 = {
+    wrapIsoPdfDoc,
+    openIsoPrintWindow,
+    openUniversalEmailModal,
+    previewEmailAttachment,
+    closeEmailModal,
+    sendEmailNow,
+    openComplianceHub,
+    closeComplianceHub,
+    selectPolicy,
+    saveGovDoc,
+    deleteGovDoc,
+    printActivePolicy,
+    getClientCompany,
+    sanitizeEmails,
+    buildElectronicSignatureBlock,
+    isDocSigned,
+    findMatchingGedDoc,
+    makeSignHash
+  };
+})();
+</script>
+
+
+<!-- ==================== DIGITECH V41: ZERO-FLASH SSO & MODO DESENVOLVEDOR ==================== -->
+<div id="v41-maint-overlay" style="display:none;position:fixed;inset:0;z-index:99995;background:linear-gradient(135deg,#073B6E 0%,#0f172a 100%);color:#fff;align-items:center;justify-content:center;padding:24px;font-family:Inter,'Segoe UI',Arial,sans-serif;">
+  <div style="max-width:520px;width:100%;background:#ffffff;color:#0f172a;border-radius:18px;padding:32px 28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.4);">
+    <div style="font-size:2.6rem;margin-bottom:8px;">🛠️</div>
+    <h2 style="margin:0 0 8px;color:#073B6E;font-size:1.3rem;font-weight:800;">Módulo Temporariamente em Manutenção</h2>
+    <p id="v41-maint-msg" style="margin:0 0 18px;font-size:0.9rem;color:#475569;line-height:1.55;">
+      Este módulo está passando por atualizações técnicas pela equipe de Engenharia &amp; Desenvolvimento da Digitech Ocupacional. Tente novamente em breve.
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="hub.html" style="background:#0B68B8;color:#fff;text-decoration:none;padding:9px 18px;border-radius:9px;font-size:0.84rem;font-weight:700;">⊞ Voltar à Central de Portais</a>
+      <button type="button" onclick="location.reload()" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:9px 16px;border-radius:9px;font-size:0.84rem;font-weight:700;cursor:pointer;">🔄 Verificar Novamente</button>
+    </div>
+    <div style="margin-top:18px;font-size:0.74rem;color:#94a3b8;">Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80</div>
+  </div>
+</div>
+
+<div id="v41-dev-banner" style="display:none;position:fixed;bottom:14px;right:14px;z-index:99994;background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;border-radius:12px;padding:9px 14px;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:0.78rem;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,0.18);align-items:center;gap:10px;">
+  <span>🛠️ MODO DESENVOLVEDOR: Este módulo está <u>PARADO PARA MANUTENÇÃO</u> para demais usuários.</span>
+  <a href="hub.html" style="background:#073B6E;color:#fff;text-decoration:none;padding:4px 10px;border-radius:7px;font-size:0.74rem;">Gerenciar no Hub →</a>
+</div>
+
+<script id="digitech-v41-runtime">
+(function () {
+  const CURRENT_MOD = "studio";
+
+  function isDevUser(u) {
+    if (!u) return false;
+    const em = String(u.email || "").trim().toLowerCase();
+    const role = String(u.role || u.roleId || u.roleName || "").toLowerCase();
+    return em === "gledson.cavalcante@digitechocupacional.com" || role === "dev" || role.includes("desenvolvedor");
+  }
+
+  function isAppShellVisible() {
+    const ids = ["hub-shell", "studio-shell", "app-shell", "app-view"];
+    for (let i = 0; i < ids.length; i++) {
+      const el = document.getElementById(ids[i]);
+      if (el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none") return true;
+    }
+    return false;
+  }
+
+  function checkMaintenance() {
+    if (CURRENT_MOD === "hub") return;
+    const ctx = window.__DIGITECH_CTX || {};
+    const db = (typeof ctx.getDb === "function" ? ctx.getDb() : null);
+    if (!db || !db.moduleMaintenance) return;
+    const maint = db.moduleMaintenance;
+    const isPaused = Boolean(maint[CURRENT_MOD]);
+    const user = (typeof ctx.getUser === "function" ? ctx.getUser() : null);
+    const ov = document.getElementById("v41-maint-overlay");
+    const ban = document.getElementById("v41-dev-banner");
+    const msgEl = document.getElementById("v41-maint-msg");
+    if (msgEl && maint._message) msgEl.textContent = maint._message;
+
+    if (isPaused) {
+      if (isDevUser(user)) {
+        if (ov) ov.style.display = "none";
+        if (ban) ban.style.display = "flex";
+      } else {
+        if (ov) ov.style.display = "flex";
+        if (ban) ban.style.display = "none";
+      }
+    } else {
+      if (ov) ov.style.display = "none";
+      if (ban) ban.style.display = "none";
+    }
+  }
+
+  // Dismiss Zero-Flash SSO splash as soon as app shell is visible (or timeout fallback)
+  let ticks = 0;
+  const iv = setInterval(() => {
+    ticks++;
+    if (isAppShellVisible()) {
+      document.documentElement.classList.remove("v41-sso-active");
+      checkMaintenance();
+      if (ticks > 30) clearInterval(iv);
+    } else if (ticks >= 45) {
+      // Fallback ~9s: se nuvem falhar ou usuário inválido, libera tela de login
+      document.documentElement.classList.remove("v41-sso-active");
+      clearInterval(iv);
+    }
+    if (ticks % 4 === 0) checkMaintenance();
+  }, 200);
+
+  window.DigitechV41 = { isDevUser, checkMaintenance, CURRENT_MOD };
+})();
+</script>
+
+
+<!-- DIGITECH V50 UNIVERSAL WHITE-LABEL RUNTIME -->
+<script id="v50-whitelabel-runtime">
+(function(){
+  if (window.__v50BrandingInstalled) return;
+  window.__v50BrandingInstalled = true;
+
+  function darkenHex(hex, amt) {
+    try {
+      let c = String(hex || "").replace("#", "").trim();
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      if (c.length !== 6) return "#074B87";
+      const num = parseInt(c, 16);
+      const r = Math.max(0, ((num >> 16) & 255) - amt);
+      const g = Math.max(0, ((num >> 8) & 255) - amt);
+      const b = Math.max(0, (num & 255) - amt);
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    } catch (e) { return "#074B87"; }
+  }
+
+  function readBranding() {
+    try {
+      const raw = localStorage.getItem("digitech_gestao_treinamentos_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.appBranding && typeof parsed.appBranding === "object") {
+          try { localStorage.setItem("digitech_branding_v50", JSON.stringify(parsed.appBranding)); } catch(_) {}
+          return parsed.appBranding;
+        }
+      }
+    } catch (e) {}
+    try {
+      const cached = localStorage.getItem("digitech_branding_v50");
+      if (cached) return JSON.parse(cached);
+    } catch (e) {}
+    return null;
+  }
+
+  function applyGlobalBranding(customObj) {
+    const b = customObj || readBranding();
+    if (!b) return;
+    const root = document.documentElement;
+    if (b.primaryColor && /^#[0-9a-fA-F]{3,6}$/.test(b.primaryColor)) {
+      const pDark = darkenHex(b.primaryColor, 26);
+      root.style.setProperty("--primary", b.primaryColor);
+      root.style.setProperty("--primary-dark", pDark);
+      root.style.setProperty("--brand-primary", b.primaryColor);
+      root.style.setProperty("--brand", b.primaryColor);
+    }
+    if (b.navyColor && /^#[0-9a-fA-F]{3,6}$/.test(b.navyColor)) {
+      const nDark = darkenHex(b.navyColor, 18);
+      root.style.setProperty("--navy", b.navyColor);
+      root.style.setProperty("--navy-dark", nDark);
+      root.style.setProperty("--brand-navy", b.navyColor);
+      root.style.setProperty("--sidebar-bg", b.navyColor);
+    }
+    if (b.logoData && String(b.logoData).startsWith("data:image")) {
+      ["top-logo", "side-logo", "hub-logo", "brand-logo", "login-logo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.tagName === "IMG") el.src = b.logoData;
+      });
+      document.querySelectorAll("img.brand-logo-img").forEach(img => { img.src = b.logoData; });
+    }
+    if (b.appName && String(b.appName).trim()) {
+      const appName = String(b.appName).trim();
+      document.querySelectorAll(".v50-app-name").forEach(el => { el.textContent = appName; });
+      if (document.title && document.title.indexOf("Digitech Ocupacional") !== -1 && appName !== "Digitech Ocupacional") {
+        document.title = document.title.replace("Digitech Ocupacional", appName);
+      }
+    }
+  }
+
+  window.applyGlobalBranding = applyGlobalBranding;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => applyGlobalBranding());
+  } else {
+    applyGlobalBranding();
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "digitech_gestao_treinamentos_v1" || ev.key === "digitech_branding_v50") applyGlobalBranding();
+  });
+  setTimeout(() => applyGlobalBranding(), 1500);
+  setTimeout(() => applyGlobalBranding(), 4000);
+})();
+</script>
+
+
+<!-- DIGITECH V51 STANDARD TOPBAR & HELP RUNTIME -->
+<style id="v51-topbar-css">
+  .v51-pill-cloud { font-size:.71rem; font-weight:700; padding:4px 9px; border-radius:999px; background:#dcfce7; color:#166534; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .v51-ico-btn { position:relative; width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:.88rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .v51-ico-btn:hover { background:#f1f5f9; color:var(--primary,#0B68B8); }
+  .v51-badge { position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#dc2626; color:#fff; font-size:.62rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .v51-av-wrap { position:relative; display:inline-flex; align-items:center; }
+  .v51-av { width:32px; height:32px; border-radius:50%; background:var(--primary,#0B68B8); color:#fff; font-weight:800; font-size:.76rem; border:2px solid #e0f2fe; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .v51-dd { position:absolute; right:0; top:38px; width:255px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 14px 36px rgba(15,23,42,.18); padding:8px; z-index:9990; text-align:left; }
+  .v51-dd.v51-hide { display:none !important; }
+  .v51-dd-item { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border-radius:8px; border:none; background:transparent; color:#0f172a; font-size:.8rem; font-weight:600; cursor:pointer; text-decoration:none; text-align:left; }
+  .v51-dd-item:hover { background:#f1f5f9; }
+  .v51-help-ov { position:fixed; inset:0; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; z-index:99990; padding:16px; }
+  .v51-help-ov.v51-hide { display:none !important; }
+  .v51-help-box { background:#fff; border-radius:14px; width:100%; max-width:540px; box-shadow:0 22px 50px rgba(0,0,0,.3); overflow:hidden; font-family:'Segoe UI',system-ui,sans-serif; }
+  body.v51-side-collapsed aside.sidebar { width:0 !important; min-width:0 !important; padding:0 !important; overflow:hidden !important; border:none !important; }
+</style>
+<script id="v51-topbar-runtime">
+(function(){
+  if (window.__v51TopbarInstalled) return;
+  window.__v51TopbarInstalled = true;
+
+  function readDb() {
+    try { return JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}") || {}; } catch(e) { return {}; }
+  }
+  function readSso() {
+    try { return JSON.parse(localStorage.getItem("digitech_sso_v1") || "null"); } catch(e) { return null; }
+  }
+  function getAlerts() {
+    const d = readDb(), alerts = [], today = new Date().toISOString().slice(0,10);
+    const pg = (d.gedDocs||[]).filter(x => !x.signed && !x.signedAt).length;
+    if (pg) alerts.push({ ico:"🗂️", txt: pg+" documento(s) pendentes no GED", href:"ged.html" });
+    const vt = (d.trainings||[]).filter(x => x.validUntil && x.validUntil < today).length;
+    if (vt) alerts.push({ ico:"🎓", txt: vt+" treinamento(s) vencido(s)", href:"index.html" });
+    const pc = (d.cipaActions||[]).filter(x => x.status !== "Concluído").length;
+    if (pc) alerts.push({ ico:"🛡️", txt: pc+" ação(ões) 5W2H pendentes na CIPA", href:"cipa.html" });
+    return alerts;
+  }
+
+  function install() {
+    const hdr = document.querySelector("header.topbar");
+    if (!hdr) return;
+    const divs = hdr.querySelectorAll(":scope > div");
+    const rightBox = divs.length >= 2 ? divs[divs.length - 1] : hdr;
+    if (document.getElementById("v51-tb-utils")) return;
+
+    const sso = readSso() || { name:"Usuário", email:"" };
+    const init = String(sso.name || sso.email || "U").trim().split(/\s+/).map(p=>p[0]).join("").slice(0,2).toUpperCase();
+    const alerts = getAlerts();
+
+    const wrap = document.createElement("span");
+    wrap.id = "v51-tb-utils";
+    wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+    wrap.innerHTML = `
+      <span class="v51-pill-cloud">🟢 Nuvem Conectada</span>
+      <span class="v51-av-wrap">
+        <button type="button" class="v51-ico-btn" id="v51-bell-btn" title="Central de Alertas SST">🔔${alerts.length?`<span class="v51-badge">${alerts.length}</span>`:""}</button>
+        <div class="v51-dd v51-hide" id="v51-bell-dd" style="width:290px;"></div>
+      </span>
+      <button type="button" class="v51-ico-btn" id="v51-help-btn" title="Central de Ajuda">?</button>
+      <span class="v51-av-wrap">
+        <button type="button" class="v51-av" id="v51-av-btn" title="Menu do Usuário">${init}</button>
+        <div class="v51-dd v51-hide" id="v51-av-dd">
+          <div style="padding:8px 10px 10px;border-bottom:1px solid #e2e8f0;margin-bottom:6px;">
+            <div style="font-weight:800;font-size:.82rem;color:#073B6E;">${(sso.name||sso.email||"Usuário").replace(/</g,"&lt;")}</div>
+            <div style="font-size:.71rem;color:#64748b;word-break:break-all;">${(sso.email||"").replace(/</g,"&lt;")}</div>
+          </div>
+          <button type="button" class="v51-dd-item" id="v51-bkp-btn">💾 Exportar Backup JSON</button>
+          <button type="button" class="v51-dd-item" onclick="window.DigitechV40 && window.DigitechV40.openComplianceHub()">📘 Políticas, Plano Pedagógico &amp; RTs</button>
+          <a href="admin.html" class="v51-dd-item">⚙️ Administração &amp; White-Label</a>
+          <button type="button" class="v51-dd-item" style="color:#dc2626;" id="v51-out-btn">🚪 Sair da Plataforma</button>
+        </div>
+      </span>
+    `;
+    rightBox.appendChild(wrap);
+
+    // Help Modal
+    if (!document.getElementById("v51-help-ov")) {
+      const ov = document.createElement("div");
+      ov.id = "v51-help-ov";
+      ov.className = "v51-help-ov v51-hide";
+      ov.innerHTML = `<div class="v51-help-box">
+        <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#073B6E;font-size:.96rem;">❓ Central de Ajuda — Plataforma Digitech SST</strong>
+          <button type="button" id="v51-help-x" style="border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
+        </div>
+        <div style="padding:16px 18px;font-size:.82rem;color:#334155;line-height:1.6;">
+          <p style="margin-bottom:10px;"><strong>🧭 Navegação Unificada (7 Pilares):</strong> Use o menu lateral para transitar entre <em>Início, Indicadores (BI), Cadastros (MDM), Tarefas do Módulo, Digitech GED, Relatórios</em> e <em>Administração</em> com sessão única (SSO).</p>
+          <p style="margin-bottom:10px;"><strong>☁️ Banco em Nuvem:</strong> Todas as alterações são sincronizadas no Google Sheets. Clique em <em>Sincronizar</em> sempre que quiser puxar atualizações feitas por outro colega.</p>
+          <p><strong>📞 Suporte Digitech Ocupacional:</strong> Rua Comendador Clementino, 227 — Centro, Manaus/AM • <code>financeiro@digitechocupacional.com</code></p>
+        </div>
+        <div style="padding:10px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:right;">
+          <button type="button" id="v51-help-ok" style="background:var(--primary,#0B68B8);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;">Entendi</button>
+        </div>
+      </div>`;
+      ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.add("v51-hide"); });
+      document.body.appendChild(ov);
+      document.getElementById("v51-help-x").onclick = () => ov.classList.add("v51-hide");
+      document.getElementById("v51-help-ok").onclick = () => ov.classList.add("v51-hide");
+    }
+
+    const bellBtn = document.getElementById("v51-bell-btn");
+    const bellDd = document.getElementById("v51-bell-dd");
+    const avBtn = document.getElementById("v51-av-btn");
+    const avDd = document.getElementById("v51-av-dd");
+
+    bellBtn.onclick = (e) => {
+      e.stopPropagation(); avDd.classList.add("v51-hide");
+      const list = getAlerts();
+      bellDd.innerHTML = '<div style="padding:6px 10px 8px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:.8rem;color:#073B6E;">🔔 Central de Alertas SST</div>' +
+        (list.length ? list.map(a => `<a class="v51-dd-item" href="${a.href}"><span>${a.ico}</span><span>${a.txt}</span></a>`).join("")
+        : '<div style="padding:10px;font-size:.78rem;color:#64748b;">✅ Sem alertas pendentes no momento.</div>');
+      bellDd.classList.toggle("v51-hide");
+    };
+    avBtn.onclick = (e) => { e.stopPropagation(); bellDd.classList.add("v51-hide"); avDd.classList.toggle("v51-hide"); };
+    document.addEventListener("click", () => { bellDd.classList.add("v51-hide"); avDd.classList.add("v51-hide"); });
+    document.getElementById("v51-help-btn").onclick = () => document.getElementById("v51-help-ov").classList.remove("v51-hide");
+    document.getElementById("v51-bkp-btn").onclick = () => {
+      const blob = new Blob([JSON.stringify(readDb(), null, 2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "Backup_Digitech_SST_" + new Date().toISOString().slice(0,10) + ".json"; a.click();
+    };
+    document.getElementById("v51-out-btn").onclick = () => { try { localStorage.removeItem("digitech_sso_v1"); } catch(e){} location.href = "hub.html"; };
+
+    // Desktop sidebar toggle on existing burger button
+    const mob = hdr.querySelector(".mobile-menu-btn");
+    if (mob) {
+      mob.style.display = "inline-flex";
+      mob.addEventListener("click", () => {
+        if (window.innerWidth > 900) document.body.classList.toggle("v51-side-collapsed");
+      });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
+  else install();
+})();
+</script>
+
+
+<!-- DIGITECH V54: MOTOR UNIVERSAL RBAC (I/E/A/C/AT) + ISOLAMENTO LGPD + RODAPÉ DISCRETO -->
+<style id="v54-footer-css">
+  .v54-brand-ftr { margin-top:24px; padding:10px 18px; border-top:1px solid #e2e8f0; font-size:.72rem; color:#64748b; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:rgba(255,255,255,.72); }
+  .v54-brand-ftr strong { color:#073B6E; }
+</style>
+<script id="v54-rbac-lgpd-runtime">
+(function(){
+  if (window.__v54RbacInstalled) return;
+  window.__v54RbacInstalled = true;
+
+  const PAGE_MAP = {
+    "dashboard.html": "dashboard", "estrutura.html": "estrutura", "index.html": "index",
+    "checklists.html": "checklists", "cipa.html": "cipa", "ppp.html": "ppp", "ged.html": "ged",
+    "relatorios.html": "relatorios", "financeiro.html": "financeiro", "studio.html": "studio",
+    "admin.html": "admin", "ead.html": "ead", "aluno.html": "aluno"
+  };
+
+  function curFile() {
+    const p = (location.pathname || "").split("/").pop() || "hub.html";
+    return p.toLowerCase();
+  }
+
+  function resolveRbac() {
+    try {
+      const sso = JSON.parse(localStorage.getItem("digitech_sso_v1") || "null");
+      if (!sso || !sso.email) return null;
+      const em = String(sso.email).toLowerCase().trim();
+      const role = String(sso.role || "").toLowerCase();
+      if (em === "gledson.cavalcante@digitechocupacional.com" || role === "dev" || role === "prof_dev") {
+        return { isDev: true, perms: null, allowedCompanies: null };
+      }
+      const db = JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}") || {};
+      const user = (db.users || []).find(u => String(u.email || "").toLowerCase().trim() === em);
+      if (!user) return { isDev: false, perms: null, allowedCompanies: null };
+
+      const pids = Array.isArray(user.profileIds) ? user.profileIds : (user.role ? [user.role] : []);
+      if (pids.includes("prof_dev") || pids.includes("dev")) return { isDev: true, perms: null, allowedCompanies: null };
+
+      const profiles = (db.accessProfiles || []).filter(p => pids.includes(p.id));
+      let merged = null;
+      let enforceScope = user.accessAllCompanies === false;
+      if (profiles.length) {
+        merged = {};
+        profiles.forEach(pr => {
+          if (pr.locks && pr.locks.enforceCompanyScope) enforceScope = true;
+          Object.keys(pr.perms || {}).forEach(mk => {
+            const mp = pr.perms[mk] || {};
+            merged[mk] = merged[mk] || { I:false, E:false, A:false, C:false, AT:false };
+            ["I","E","A","C","AT"].forEach(k => { if (mp[k]) merged[mk][k] = true; });
+          });
+        });
+      }
+      const allowed = enforceScope && user.accessAllCompanies === false ? (user.allowedCompanies || []) : null;
+      return { isDev: false, perms: merged, allowedCompanies: allowed, user };
+    } catch (e) { return null; }
+  }
+
+  function applyRbacAndFooter() {
+    const rb = resolveRbac();
+    window.DigitechRBAC = rb;
+
+    if (rb && !rb.isDev && rb.perms) {
+      const f = curFile();
+      const curMod = PAGE_MAP[f];
+      // 1. Block direct URL access if profile lacks C (Consultar)
+      if (curMod && rb.perms[curMod] && !rb.perms[curMod].C) {
+        const main = document.querySelector("main.content") || document.body;
+        main.innerHTML = `<div style="max-width:520px;margin:60px auto;background:#fff;border:1px solid #fecaca;border-radius:14px;padding:28px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08);">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
+          <h2 style="color:#991b1b;margin-bottom:6px;font-size:1.1rem;">Acesso Restrito pelo Perfil</h2>
+          <p style="font-size:.84rem;color:#475569;margin-bottom:16px;">Seu perfil de acesso não possui permissão de consulta para este módulo. Solicite liberação ao Administrador da Digitech Ocupacional.</p>
+          <a href="hub.html" style="display:inline-block;background:#0B68B8;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:.84rem;">🏠 Voltar à Central de Portais</a>
+        </div>`;
+      }
+      // 2. Hide unauthorized links in Sidebar & Hub cards
+      Object.keys(PAGE_MAP).forEach(href => {
+        const mk = PAGE_MAP[href];
+        const mp = rb.perms[mk];
+        if (mp && (!mp.C || !mp.AT)) {
+          document.querySelectorAll(`a[href^="${href}"]`).forEach(a => {
+            const card = a.closest(".portal-card");
+            if (card) card.style.display = "none";
+            else a.style.display = "none";
+          });
+        }
+      });
+    }
+
+    // 3. LGPD Company Scope lock for restricted client users
+    if (rb && !rb.isDev && Array.isArray(rb.allowedCompanies) && rb.allowedCompanies.length > 0) {
+      const firstComp = rb.allowedCompanies[0];
+      const curScope = localStorage.getItem("digitech_global_scope_v1") || "";
+      if (!rb.allowedCompanies.includes(curScope)) {
+        try { localStorage.setItem("digitech_global_scope_v1", firstComp); } catch(e) {}
+      }
+    }
+
+    // 4. Discrete Institutional Digitech Footer on internal portals
+    if (!document.getElementById("v54-brand-ftr")) {
+      const container = document.querySelector("main.content") || document.querySelector(".main-col") || document.querySelector(".main-area");
+      if (container) {
+        const ftr = document.createElement("footer");
+        ftr.id = "v54-brand-ftr";
+        ftr.className = "v54-brand-ftr";
+        ftr.innerHTML = '<span><strong>Digitech Ocupacional Ltda.</strong> • Plataforma Integrada SST (CNPJ 46.697.718/0001-80)</span><span>Rua Comendador Clementino, 227 — Centro, Manaus/AM • financeiro@digitechocupacional.com</span>';
+        container.appendChild(ftr);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyRbacAndFooter, 350));
+  else setTimeout(applyRbacAndFooter, 350);
+})();
+</script>
+
+
+<!-- DIGITECH V54: STUDIO SIDEBAR CONTRAST & COLLAPSIBLE CATALOG -->
+<style id="v54-studio-polish-css">
+  aside.sidebar #v50-7pilares-nav a.side-btn { color: #e2e8f0 !important; background: transparent !important; font-size: .82rem !important; font-weight: 600 !important; padding: 7px 10px !important; border-radius: 7px !important; }
+  aside.sidebar #v50-7pilares-nav a.side-btn:hover { background: rgba(255,255,255,.14) !important; color: #fff !important; }
+  body.v54-studio-cat-collapsed #course-list { display: none !important; }
+</style>
+<script id="v54-studio-polish-js">
+(function(){
+  function mount() {
+    const cl = document.getElementById("course-list");
+    if (!cl || document.getElementById("v54-cat-toggle")) return;
+    const btn = document.createElement("button");
+    btn.id = "v54-cat-toggle";
+    btn.type = "button";
+    btn.textContent = "▾ Recolher / Expandir Catálogo";
+    btn.style.cssText = "width:100%;margin:6px 0;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:.74rem;font-weight:700;cursor:pointer;text-align:left;";
+    btn.onclick = () => {
+      document.body.classList.toggle("v54-studio-cat-collapsed");
+      btn.textContent = document.body.classList.contains("v54-studio-cat-collapsed")
+        ? "▸ Expandir Catálogo de Cursos" : "▾ Recolher / Expandir Catálogo";
+    };
+    cl.parentNode.insertBefore(btn, cl);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();
+</script>
+
+
+<!-- DIGITECH V55: PAINEL LATERAL DIREITO CORPORATIVO (DRAWER) + TIPOGRAFIA SÓBRIA -->
+<style id="v55-corporate-drawer-css">
+  body { font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important; -webkit-font-smoothing: antialiased; }
+  #user-dropdown, #v51-av-dd, #dropdown-account {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: 315px !important;
+    max-width: 92vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-left: 1px solid #cbd5e1 !important;
+    box-shadow: -14px 0 40px rgba(15,23,42,.22) !important;
+    padding: 22px 18px !important;
+    background: #ffffff !important;
+    z-index: 99980 !important;
+    overflow-y: auto !important;
+  }
+  #user-dropdown .tb-menu-hdr, #dropdown-account .topbar-dd-header {
+    padding-bottom: 14px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+  }
+  #user-dropdown .tb-menu-item, #v51-av-dd .v51-dd-item, #dropdown-account .topbar-dd-item {
+    padding: 11px 12px !important;
+    margin-bottom: 4px !important;
+    font-size: .84rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    color: #1e293b !important;
+  }
+</style>
+
+<script src="digitech-shell.js?v=69.1" defer></script>
+</body>
+</html>

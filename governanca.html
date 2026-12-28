@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B68B8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Digitech SST">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>Central de Governança, Políticas &amp; Manuais — Digitech Ocupacional SST</title>
+  <link rel="icon" type="image/svg+xml" href="digitech-favicon.svg" />
+  <link id="v65-google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<style id="v67-instant-paint-css">
+  @view-transition { navigation: auto; }
+  html, body { background: #f1f5f9; }
+</style>
+<link rel="stylesheet" href="digitech-shell.css?v=69" />
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "href_matches": "*.html" },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+  <style id="v41-sso-guard-css">
+  html.v41-sso-active #login-screen,
+  html.v41-sso-active #login-view { display: none !important; visibility: hidden !important; }
+  #v41-sso-splash {
+    position: fixed; inset: 0; z-index: 99998; display: none;
+    align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: linear-gradient(135deg, #073B6E 0%, #0B68B8 100%); color: #fff;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html.v41-sso-active #v41-sso-splash { display: flex !important; }
+  .v41-spin {
+    width: 40px; height: 40px; border: 3.5px solid rgba(255,255,255,0.28);
+    border-top-color: #fff; border-radius: 50%; animation: v41spin 0.75s linear infinite;
+  }
+  @keyframes v41spin { to { transform: rotate(360deg); } }
+</style>
+  <script id="v67-perf-swr-js">
+(function(){
+  if (window.__v67SwrInstalled) return;
+  window.__v67SwrInstalled = true;
+  window.__v61SwrInstalled = true;
+
+  const DB_KEY = "digitech_gestao_treinamentos_v1";
+  const TS_KEY = "digitech_last_sync_ts";
+  const COOLDOWN_MS = 50000; // 50s cooldown inteligente entre pulls automáticos
+  const origFetch = window.fetch.bind(window);
+  window.__v61OrigFetch = origFetch;
+
+  function isDemoSeed(d){
+    if (!d || typeof d !== "object") return true;
+    if (d.__isSeed) return true;
+    const comps = Array.isArray(d.companies) ? d.companies : [];
+    const emps = Array.isArray(d.employees) ? d.employees : [];
+    if (comps.length <= 3 && emps.length <= 6 && comps.some(c => /alpha|beta|demo|exemplo/i.test(String(c.name||"")))) return true;
+    return false;
+  }
+  window.__digitechIsDemoSeed = isDemoSeed;
+
+  window.fetch = function(input, init){
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      const isAppsScript = url.indexOf("script.google.com/macros/s/") !== -1;
+
+      // 1. Proteção Anti-Wipe em PUSH (imediato quando válido, bloqueia seed/demo)
+      if (isAppsScript && init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string") {
+        try {
+          const bodyObj = JSON.parse(init.body);
+          if (bodyObj && bodyObj.action === "push") {
+            if (isDemoSeed(bodyObj.data)) {
+              return Promise.resolve(new Response(JSON.stringify({ ok: false, blocked: "anti_wipe_seed_guard" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+            localStorage.setItem(TS_KEY, String(Date.now()));
+          }
+        } catch(_) {}
+        return origFetch(input, init);
+      }
+
+      // 2. Cache-First SWR + Cooldown 50s em PULL
+      if (isAppsScript && url.indexOf("action=pull") !== -1) {
+        const force = Boolean(window.__v61ForceCloud);
+        window.__v61ForceCloud = false;
+        const lastTs = Number(localStorage.getItem(TS_KEY) || "0");
+        const raw = localStorage.getItem(DB_KEY);
+        if (!force && lastTs > 0 && raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && !isDemoSeed(parsed)) {
+              const age = Date.now() - lastTs;
+              // Só revalida em segundo plano se passou do cooldown de 50s
+              if (age >= COOLDOWN_MS) {
+                origFetch(input, init).then(r => r.json()).then(j => {
+                  if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+                    const prevUpd = parsed.updatedAt || "";
+                    const newUpd = j.data.updatedAt || "";
+                    localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+                    localStorage.setItem(TS_KEY, String(Date.now()));
+                    if (newUpd && newUpd !== prevUpd) {
+                      window.dispatchEvent(new CustomEvent("digitech:cloud-updated", { detail: { updatedAt: newUpd } }));
+                    }
+                  }
+                }).catch(() => {});
+              }
+              return Promise.resolve(new Response(JSON.stringify({ ok: true, data: parsed, cached: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            }
+          } catch(_) {}
+        }
+        // Sem cache válido ou Sync manual: busca ao vivo e atualiza cache
+        return origFetch(input, init).then(res => {
+          const clone = res.clone();
+          clone.json().then(j => {
+            if (j && j.ok && j.data && !isDemoSeed(j.data)) {
+              localStorage.setItem(DB_KEY, JSON.stringify(j.data));
+              localStorage.setItem(TS_KEY, String(Date.now()));
+            }
+          }).catch(() => {});
+          return res;
+        });
+      }
+    } catch(_) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
+  <script id="v41-sso-guard-js">
+(function(){
+  try {
+    var raw = localStorage.getItem("digitech_admin_sso_v1");
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.email && s.ts && (Date.now() - Number(s.ts)) <= 8*3600*1000) {
+        document.documentElement.classList.add("v41-sso-active");
+      }
+    }
+  } catch(_) {}
+})();
+</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { display: flex; min-height: 100vh; background: #f1f5f9; color: #0f172a; }
+    aside.sidebar { width: 256px; flex-shrink: 0; }
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    main.content { flex: 1; padding: 24px 26px 36px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+    .gov-hero {
+      background: var(--navy, #073B6E); border-left: 5px solid var(--primary, #0B68B8);
+      color: #ffffff; border-radius: 13px; padding: 22px 26px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .gov-hero h1 { font-size: 1.38rem; font-weight: 700; margin-bottom: 4px; color: #ffffff; }
+    .gov-hero p { font-size: 0.85rem; color: #dbeafe; max-width: 640px; line-height: 1.5; }
+    .gov-role-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+      font-size: 0.76rem; font-weight: 700; color: #ffffff;
+    }
+
+    .gov-controls {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .gov-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .gov-tab {
+      padding: 8px 14px; border-radius: 9px; border: 1px solid #cbd5e1; background: #ffffff;
+      color: #334155; font-size: 0.81rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: all 0.14s;
+    }
+    .gov-tab:hover { border-color: var(--primary, #0B68B8); color: var(--primary, #0B68B8); background: #eef6ff; }
+    .gov-tab.active { background: var(--navy, #073B6E); border-color: var(--navy, #073B6E); color: #ffffff; }
+    .gov-search-wrap { position: relative; min-width: 260px; flex: 1; max-width: 380px; }
+    .gov-search-wrap input { width: 100%; padding: 8px 12px 8px 36px; }
+    .gov-search-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; }
+    .gov-search-ico svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; display: block; }
+
+    .gov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .gov-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid var(--cat-color, #073B6E);
+      border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04); transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .gov-card:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.08); border-color: #cbd5e1; }
+    .gov-card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .gov-card-ico {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #eef6ff; color: var(--cat-color, #0B68B8); border: 1px solid #dbeafe;
+    }
+    .gov-card-ico svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.85; fill: none; }
+    .gov-card-cat { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--cat-color, #0B68B8); margin-bottom: 3px; }
+    .gov-card-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; line-height: 1.3; }
+    .gov-card-desc { font-size: 0.82rem; color: #475569; line-height: 1.5; }
+    .gov-card-meta { display: flex; justify-content: space-between; font-size: 0.73rem; color: #64748b; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+    .gov-card-actions { display: flex; gap: 8px; }
+    .gov-btn-read {
+      flex: 1; padding: 8px 12px; border-radius: 8px; border: none;
+      background: var(--navy, #073B6E); color: #ffffff; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .gov-btn-read:hover { background: var(--primary, #0B68B8); }
+    .gov-btn-dl {
+      padding: 8px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .gov-btn-dl:hover { border-color: var(--primary, #0B68B8); color: var(--primary, #0B68B8); background: #f8fafc; }
+
+    /* Visualizador Integrado na Própria Tela */
+    #gov-reader-ov {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.62); z-index: 9960;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    #gov-reader-ov.open { display: flex; }
+    .gov-reader-box {
+      width: 100%; max-width: 1040px; height: 90vh; background: #ffffff;
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 64px rgba(15,23,42,0.34); border: 1px solid #cbd5e1;
+    }
+    .gov-reader-box.fullscreen { max-width: 100vw; height: 100vh; border-radius: 0; }
+    .gov-reader-hdr {
+      background: var(--navy, #073B6E); color: #ffffff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 3px solid var(--primary, #0B68B8);
+    }
+    .gov-reader-body { flex: 1; overflow-y: auto; background: #f8fafc; position: relative; }
+    .gov-reader-body iframe { width: 100%; height: 100%; border: none; display: block; background: #ffffff; }
+    .gov-html-sheet {
+      max-width: 820px; margin: 22px auto; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 10px; padding: 28px 34px; box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+      font-size: 0.88rem; line-height: 1.65; color: #1e293b;
+    }
+    .gov-html-sheet h2 { color: #073B6E; font-size: 1.18rem; margin-bottom: 10px; border-bottom: 2px solid #0B68B8; padding-bottom: 6px; }
+    .gov-html-sheet h3 { color: #073B6E; font-size: 0.96rem; margin: 16px 0 6px; }
+    .gov-html-sheet ul { padding-left: 20px; margin: 8px 0; }
+    .gov-html-sheet li { margin-bottom: 5px; }
+
+    @media (max-width: 1080px) { .gov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 768px) {
+      main.content { padding: 16px 14px 28px; }
+      .gov-grid { grid-template-columns: 1fr; }
+      #gov-reader-ov { padding: 0; }
+      .gov-reader-box { height: 100vh; border-radius: 0; }
+      .gov-html-sheet { margin: 10px; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+  <div class="main-col">
+    <header class="topbar"></header>
+    <main class="content">
+      <div class="gov-hero">
+        <div>
+          <h1>Central de Governança, Políticas &amp; Manuais Oficiais</h1>
+          <p>Consulte manuais de uso, políticas institucionais (SGQ, SGSI, LGPD e Compliance), procedimentos operacionais, plano pedagógico NR-01 e responsabilidades técnicas diretamente na plataforma.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="gov-role-pill" id="gov-role-badge">Perfil: Carregando...</span>
+          <button type="button" id="gov-btn-manage" style="display:none;padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.14);color:#ffffff;font-weight:700;font-size:0.8rem;cursor:pointer;">Cadastrar / Atualizar Documento</button>
+        </div>
+      </div>
+
+      <div class="gov-controls">
+        <div class="gov-tabs" id="gov-tabs">
+          <button type="button" class="gov-tab active" data-cat="all">Todos</button>
+          <button type="button" class="gov-tab" data-cat="manuais">Manuais Oficiais</button>
+          <button type="button" class="gov-tab" data-cat="politicas">Políticas Institucionais</button>
+          <button type="button" class="gov-tab" data-cat="pops" id="tab-pops">Procedimentos (POPs)</button>
+          <button type="button" class="gov-tab" data-cat="pedagogico">Plano Pedagógico</button>
+          <button type="button" class="gov-tab" data-cat="rts" id="tab-rts">RTs / ARTs</button>
+        </div>
+        <div class="gov-search-wrap">
+          <span class="gov-search-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input type="text" id="gov-search" placeholder="Buscar manual, política, norma ou código..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="gov-grid" id="gov-grid"></div>
+    </main>
+  </div>
+
+  <!-- VISUALIZADOR INTEGRADO NA PRÓPRIA TELA -->
+  <div id="gov-reader-ov" onclick="if(event.target===this)closeGovReader()">
+    <div class="gov-reader-box" id="gov-reader-box" onclick="event.stopPropagation()">
+      <div class="gov-reader-hdr">
+        <div>
+          <div id="gov-rd-cat" style="font-size:0.7rem;text-transform:uppercase;color:#bfdbfe;font-weight:700;">Documento Oficial</div>
+          <div id="gov-rd-title" style="font-size:1.02rem;font-weight:700;">—</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="gov-rd-full" style="padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.12);color:#fff;font-size:0.78rem;font-weight:700;cursor:pointer;">Tela Cheia</button>
+          <button type="button" id="gov-rd-dl" style="padding:7px 12px;border-radius:8px;border:none;background:#059669;color:#fff;font-size:0.78rem;font-weight:700;cursor:pointer;">Baixar PDF / Imprimir</button>
+          <button type="button" onclick="closeGovReader()" style="width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,0.18);color:#fff;font-size:1rem;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div class="gov-reader-body" id="gov-rd-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GESTÃO DE DOCUMENTOS (ADMIN / INTERNO -> db.governanceDocs) -->
+  <div id="gov-manage-modal" class="v63-mod-ov" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="v63-mod-box" style="max-width:560px;" onclick="event.stopPropagation()">
+      <div class="v63-mod-hdr">
+        <h3>Cadastrar / Atualizar Documento de Governança</h3>
+        <button type="button" class="v63-mod-close" onclick="document.getElementById('gov-manage-modal').classList.remove('open')">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Categoria *</label>
+          <select id="gm-cat">
+            <option value="manuais">Manuais Oficiais</option>
+            <option value="politicas">Políticas Institucionais</option>
+            <option value="pops">Procedimentos Operacionais (POPs)</option>
+            <option value="pedagogico">Plano Pedagógico</option>
+            <option value="rts">Responsabilidades Técnicas (RTs / ARTs)</option>
+          </select>
+        </div>
+        <div>
+          <label>Visibilidade (RBAC / LGPD) *</label>
+          <select id="gm-aud">
+            <option value="all">Todos (Interno + Cliente + Aluno)</option>
+            <option value="client">Equipe Interna + Cliente Externo RH/SST</option>
+            <option value="internal">Apenas Equipe Interna / Admin</option>
+            <option value="student">Equipe Interna + Aluno SST</option>
+          </select>
+        </div>
+        <div><label>Código Controlado</label><input type="text" id="gm-code" placeholder="Ex.: DIG-POP-SST-004" /></div>
+        <div><label>Revisão / Versão</label><input type="text" id="gm-rev" value="Rev. 01" /></div>
+      </div>
+      <label>Título do Documento *</label>
+      <input type="text" id="gm-title" placeholder="Ex.: ART Eng. Segurança do Trabalho 2026" />
+      <label>Resumo / Descrição</label>
+      <input type="text" id="gm-desc" placeholder="Breve descrição do conteúdo e finalidade" />
+      <label>Link de PDF no Drive (opcional — abre embutido na tela sem sair do app)</label>
+      <input type="url" id="gm-pdf" placeholder="https://drive.google.com/file/d/.../view" />
+      <label>Ou Conteúdo HTML / Texto Direto (usado se não houver link de PDF)</label>
+      <textarea id="gm-html" rows="4" style="width:100%;padding:9px;"></textarea>
+      <button type="button" class="v63-mod-save" id="gm-save-btn">Salvar na Nuvem (db.governanceDocs)</button>
+    </div>
+  </div>
+
+  <script id="v50-whitelabel-runtime">
+(function(){
+  if (window.__v50BrandingInstalled) return;
+  window.__v50BrandingInstalled = true;
+
+  function darkenHex(hex, amt) {
+    try {
+      let c = String(hex || "").replace("#", "").trim();
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      if (c.length !== 6) return "#074B87";
+      const num = parseInt(c, 16);
+      const r = Math.max(0, ((num >> 16) & 255) - amt);
+      const g = Math.max(0, ((num >> 8) & 255) - amt);
+      const b = Math.max(0, (num & 255) - amt);
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    } catch (e) { return "#074B87"; }
+  }
+
+  function readBranding() {
+    try {
+      const raw = localStorage.getItem("digitech_gestao_treinamentos_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.appBranding && typeof parsed.appBranding === "object") {
+          try { localStorage.setItem("digitech_branding_v50", JSON.stringify(parsed.appBranding)); } catch(_) {}
+          return parsed.appBranding;
+        }
+      }
+    } catch (e) {}
+    try {
+      const cached = localStorage.getItem("digitech_branding_v50");
+      if (cached) return JSON.parse(cached);
+    } catch (e) {}
+    return null;
+  }
+
+  function applyGlobalBranding(customObj) {
+    const b = customObj || readBranding();
+    if (!b) return;
+    const root = document.documentElement;
+    if (b.primaryColor && /^#[0-9a-fA-F]{3,6}$/.test(b.primaryColor)) {
+      const pDark = darkenHex(b.primaryColor, 26);
+      root.style.setProperty("--primary", b.primaryColor);
+      root.style.setProperty("--primary-dark", pDark);
+      root.style.setProperty("--brand-primary", b.primaryColor);
+      root.style.setProperty("--brand", b.primaryColor);
+    }
+    if (b.navyColor && /^#[0-9a-fA-F]{3,6}$/.test(b.navyColor)) {
+      const nDark = darkenHex(b.navyColor, 18);
+      root.style.setProperty("--navy", b.navyColor);
+      root.style.setProperty("--navy-dark", nDark);
+      root.style.setProperty("--brand-navy", b.navyColor);
+      root.style.setProperty("--sidebar-bg", b.navyColor);
+    }
+    if (b.logoData && String(b.logoData).startsWith("data:image")) {
+      ["top-logo", "side-logo", "hub-logo", "brand-logo", "login-logo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.tagName === "IMG") el.src = b.logoData;
+      });
+      document.querySelectorAll("img.brand-logo-img").forEach(img => { img.src = b.logoData; });
+    }
+    if (b.appName && String(b.appName).trim()) {
+      const appName = String(b.appName).trim();
+      document.querySelectorAll(".v50-app-name").forEach(el => { el.textContent = appName; });
+      if (document.title && document.title.indexOf("Digitech Ocupacional") !== -1 && appName !== "Digitech Ocupacional") {
+        document.title = document.title.replace("Digitech Ocupacional", appName);
+      }
+    }
+  }
+
+  window.applyGlobalBranding = applyGlobalBranding;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => applyGlobalBranding());
+  } else {
+    applyGlobalBranding();
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "digitech_gestao_treinamentos_v1" || ev.key === "digitech_branding_v50") applyGlobalBranding();
+  });
+  setTimeout(() => applyGlobalBranding(), 1500);
+  setTimeout(() => applyGlobalBranding(), 4000);
+})();
+</script>
+  <script id="v54-rbac-lgpd-runtime">
+(function(){
+  if (window.__v54RbacInstalled) return;
+  window.__v54RbacInstalled = true;
+
+  const PAGE_MAP = {
+    "dashboard.html": "dashboard", "estrutura.html": "estrutura", "index.html": "index",
+    "checklists.html": "checklists", "cipa.html": "cipa", "ppp.html": "ppp", "ged.html": "ged",
+    "relatorios.html": "relatorios", "financeiro.html": "financeiro", "studio.html": "studio",
+    "admin.html": "admin", "ead.html": "ead", "aluno.html": "aluno"
+  };
+
+  function curFile() {
+    const p = (location.pathname || "").split("/").pop() || "hub.html";
+    return p.toLowerCase();
+  }
+
+  function resolveRbac() {
+    try {
+      const sso = JSON.parse(localStorage.getItem("digitech_sso_v1") || "null");
+      if (!sso || !sso.email) return null;
+      const em = String(sso.email).toLowerCase().trim();
+      const role = String(sso.role || "").toLowerCase();
+      if (em === "gledson.cavalcante@digitechocupacional.com" || role === "dev" || role === "prof_dev") {
+        return { isDev: true, perms: null, allowedCompanies: null };
+      }
+      const db = JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}") || {};
+      const user = (db.users || []).find(u => String(u.email || "").toLowerCase().trim() === em);
+      if (!user) return { isDev: false, perms: null, allowedCompanies: null };
+
+      const pids = Array.isArray(user.profileIds) ? user.profileIds : (user.role ? [user.role] : []);
+      if (pids.includes("prof_dev") || pids.includes("dev")) return { isDev: true, perms: null, allowedCompanies: null };
+
+      const profiles = (db.accessProfiles || []).filter(p => pids.includes(p.id));
+      let merged = null;
+      let enforceScope = user.accessAllCompanies === false;
+      if (profiles.length) {
+        merged = {};
+        profiles.forEach(pr => {
+          if (pr.locks && pr.locks.enforceCompanyScope) enforceScope = true;
+          Object.keys(pr.perms || {}).forEach(mk => {
+            const mp = pr.perms[mk] || {};
+            merged[mk] = merged[mk] || { I:false, E:false, A:false, C:false, AT:false };
+            ["I","E","A","C","AT"].forEach(k => { if (mp[k]) merged[mk][k] = true; });
+          });
+        });
+      }
+      const allowed = enforceScope && user.accessAllCompanies === false ? (user.allowedCompanies || []) : null;
+      return { isDev: false, perms: merged, allowedCompanies: allowed, user };
+    } catch (e) { return null; }
+  }
+
+  function applyRbacAndFooter() {
+    const rb = resolveRbac();
+    window.DigitechRBAC = rb;
+
+    if (rb && !rb.isDev && rb.perms) {
+      const f = curFile();
+      const curMod = PAGE_MAP[f];
+      // 1. Block direct URL access if profile lacks C (Consultar)
+      if (curMod && rb.perms[curMod] && !rb.perms[curMod].C) {
+        const main = document.querySelector("main.content") || document.body;
+        main.innerHTML = `<div style="max-width:520px;margin:60px auto;background:#fff;border:1px solid #fecaca;border-radius:14px;padding:28px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08);">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
+          <h2 style="color:#991b1b;margin-bottom:6px;font-size:1.1rem;">Acesso Restrito pelo Perfil</h2>
+          <p style="font-size:.84rem;color:#475569;margin-bottom:16px;">Seu perfil de acesso não possui permissão de consulta para este módulo. Solicite liberação ao Administrador da Digitech Ocupacional.</p>
+          <a href="hub.html" style="display:inline-block;background:#0B68B8;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:.84rem;">🏠 Voltar à Central de Portais</a>
+        </div>`;
+      }
+      // 2. Hide unauthorized links in Sidebar & Hub cards
+      Object.keys(PAGE_MAP).forEach(href => {
+        const mk = PAGE_MAP[href];
+        const mp = rb.perms[mk];
+        if (mp && (!mp.C || !mp.AT)) {
+          document.querySelectorAll(`a[href^="${href}"]`).forEach(a => {
+            const card = a.closest(".portal-card");
+            if (card) card.style.display = "none";
+            else a.style.display = "none";
+          });
+        }
+      });
+    }
+
+    // 3. LGPD Company Scope lock for restricted client users
+    if (rb && !rb.isDev && Array.isArray(rb.allowedCompanies) && rb.allowedCompanies.length > 0) {
+      const firstComp = rb.allowedCompanies[0];
+      const curScope = localStorage.getItem("digitech_global_scope_v1") || "";
+      if (!rb.allowedCompanies.includes(curScope)) {
+        try { localStorage.setItem("digitech_global_scope_v1", firstComp); } catch(e) {}
+      }
+    }
+
+    // 4. Discrete Institutional Digitech Footer on internal portals
+    if (!document.getElementById("v54-brand-ftr")) {
+      const container = document.querySelector("main.content") || document.querySelector("main.container") || document.querySelector(".main-col") || document.querySelector(".main-area");
+      if (container) {
+        const ftr = document.createElement("footer");
+        ftr.id = "v54-brand-ftr";
+        ftr.className = "v54-brand-ftr";
+        ftr.innerHTML = '<span><strong>Digitech Ocupacional Ltda.</strong> • Plataforma Integrada SST (CNPJ 46.697.718/0001-80)</span><span>Rua Comendador Clementino, 227 — Centro, Manaus/AM • financeiro@digitechocupacional.com</span>';
+        container.appendChild(ftr);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyRbacAndFooter, 350));
+  else setTimeout(applyRbacAndFooter, 350);
+})();
+</script>
+  <script src="digitech-shell.js?v=69.1" defer></script>
+  <script id="v67-governanca-app-js">
+  (function(){
+    const CLOUD_URL = "https://script.google.com/macros/s/AKfycby0ZUVnQDQrS35YUQ6i3a3VZ2ZV1d3832OtPUCxWZG1VGKz1jv6kjORgWo4XiNbO9Pu/exec";
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    const CAT_META = {
+      manuais:    { label: "Manuais Oficiais", color: "#0B68B8" },
+      politicas:  { label: "Políticas Institucionais", color: "#073B6E" },
+      pops:       { label: "Procedimentos Operacionais", color: "#0F766E" },
+      pedagogico: { label: "Plano Pedagógico (NR-01)", color: "#4338CA" },
+      rts:        { label: "Responsabilidades Técnicas (RTs/ARTs)", color: "#059669" }
+    };
+
+    const BUILTIN_DOCS = [
+      { id:"man_int", cat:"manuais", aud:"internal", code:"DIG-MAN-INT-001", rev:"Rev. 01", updated:"2026-12-26", title:"Manual Oficial — Equipe Interna Digitech SST", desc:"Guia ilustrado completo para operação interna da plataforma (MDM, Treinamentos, CIPA, Checklists, PPP/LTCAT, Financeiro, GED e Administração).", driveId:"1TrnouGL1-TzwqT_k5jzanNlnkXEsP9Gf" },
+      { id:"man_cli", cat:"manuais", aud:"client",   code:"DIG-MAN-CLI-001", rev:"Rev. 01", updated:"2026-12-26", title:"Manual Oficial — Cliente Externo (Gestor RH / SST)", desc:"Manual passo a passo de 14 páginas para gestores de RH e SST acompanharem turmas, certificados, checklists, CIPA, GED e relatórios da empresa.", driveId:"139G-Z6tYfLs-AOhjAkUMfM2yF6u4PJlP" },
+      { id:"man_alu", cat:"manuais", aud:"student",  code:"DIG-MAN-ALU-001", rev:"Rev. 01", updated:"2026-12-26", title:"Manual Oficial — Portal do Aluno SST", desc:"Orientações completas de primeiro acesso, sala de aula virtual (AVA), realização da prova final online, recibos e download de certificados.", driveId:"1RP51F8slfgZz15r3tqJL_NN9jspREP0V" },
+
+      { id:"pol_sgq", cat:"politicas", aud:"all", code:"DIG-POL-SGQ-001", rev:"Rev. 01", updated:"2026-12-26", title:"Política de Gestão da Qualidade (Boas Práticas ISO 9001)", desc:"Diretrizes de excelência técnica, padronização documental, rastreabilidade de registros SST e melhoria contínua dos serviços da Digitech Ocupacional.", html:"<h2>Política de Gestão da Qualidade — Digitech Ocupacional Ltda.</h2><p><strong>Código:</strong> DIG-POL-SGQ-001 • <strong>Revisão:</strong> 01 • <strong>CNPJ:</strong> 46.697.718/0001-80</p><h3>1. Compromisso Institucional</h3><p>A Digitech Ocupacional Ltda. adota boas práticas de controle documental e gestão da qualidade alinhadas aos princípios da NBR ISO 9001 (sem reivindicação de certificação formal ativa), assegurando rigor técnico, rastreabilidade e pontualidade em todos os serviços de Saúde e Segurança do Trabalho (SST).</p><h3>2. Pilares de Qualidade</h3><ul><li>Conformidade integral às Normas Regulamentadoras (NR-01 a NR-38), eSocial e legislação previdenciária;</li><li>Controle de revisões, códigos únicos e assinatura eletrônica (Lei nº 14.063/2020) em documentos emitidos;</li><li>Monitoramento contínuo de indicadores de satisfação, eficácia de treinamentos e prazos de entrega.</li></ul>" },
+      { id:"pol_sgsi", cat:"politicas", aud:"all", code:"DIG-POL-SGSI-001", rev:"Rev. 01", updated:"2026-12-26", title:"Política de Segurança da Informação (Boas Práticas ISO/IEC 27001)", desc:"Controles de acesso RBAC, isolamento multiempresa, criptografia de senhas (SHA-256), sessões SSO com expiração de 8h e trilhas de auditoria.", html:"<h2>Política de Segurança da Informação — Digitech Ocupacional Ltda.</h2><p><strong>Código:</strong> DIG-POL-SGSI-001 • <strong>Revisão:</strong> 01</p><h3>1. Controle de Acesso &amp; Autenticação</h3><ul><li>Acesso individual por e-mail corporativo e senha com hash SHA-256;</li><li>Matriz granular RBAC (Consultar, Incluir, Alterar, Excluir, Ativo) com isolamento estrito por empresa cliente;</li><li>Expiração automática de sessão SSO após 8 horas de inatividade e trilha de auditoria imutável em nuvem.</li></ul><h3>2. Proteção de Chaves e Certificados</h3><p>Chaves privadas de certificados digitais A1 (.pfx/.p12) operam exclusivamente em memória de sessão no dispositivo do signatário e jamais são armazenadas em planilhas ou bancos externos.</p>" },
+      { id:"pol_lgpd", cat:"politicas", aud:"all", code:"DIG-POL-LGPD-001", rev:"Rev. 01", updated:"2026-12-26", title:"Política de Privacidade &amp; LGPD (com Canal do DPO)", desc:"Tratamento de dados pessoais e ocupacionais conforme Lei nº 13.709/2018 (LGPD), direitos dos titulares, retenção segura e contato do Encarregado (DPO).", html:"<h2>Política de Privacidade &amp; Proteção de Dados (LGPD)</h2><p><strong>Código:</strong> DIG-POL-LGPD-001 • <strong>Base Legal:</strong> Lei nº 13.709/2018</p><h3>1. Finalidade do Tratamento</h3><p>Os dados pessoais e ocupacionais tratados na Plataforma Digitech SST destinam-se exclusivamente ao cumprimento de obrigações legais e regulatórias de Saúde e Segurança do Trabalho (NR-01, NR-05, NR-07, eSocial e INSS/PPP) e à execução de contratos de prestação de serviços.</p><h3>2. Isolamento &amp; Confidencialidade</h3><p>Cada empresa cliente acessa estritamente seus próprios trabalhadores e documentos. Extratos de LTCAT e relatórios individuais são recortados para não expor dados de terceiros.</p><h3>3. Encarregado pelo Tratamento de Dados (DPO)</h3><p>Solicitações de titulares (acesso, correção ou esclarecimentos): <strong>financeiro@digitechocupacional.com</strong> • Sede: Rua Comendador Clementino, 227 — Centro, Manaus/AM.</p>" },
+      { id:"pol_etica", cat:"politicas", aud:"all", code:"DIG-POL-COMP-001", rev:"Rev. 01", updated:"2026-12-26", title:"Código de Ética, Conduta &amp; Compliance", desc:"Princípios éticos, imparcialidade técnica nas inspeções e laudos, integridade comercial e prevenção a conflitos de interesse.", html:"<h2>Código de Ética, Conduta &amp; Compliance — Digitech Ocupacional</h2><p><strong>Código:</strong> DIG-POL-COMP-001 • <strong>Revisão:</strong> 01</p><ul><li><strong>Integridade Técnica:</strong> todos os certificados, inspeções, checklists, PPPs e laudos refletem fielmente as evidências verificadas em campo ou em avaliação oficial;</li><li><strong>Respeito e Sigilo:</strong> proteção rigorosa da dignidade dos trabalhadores e do sigilo das informações corporativas dos clientes;</li><li><strong>Transparência:</strong> comunicação clara de escopos, prazos, valores e responsabilidades técnicas.</li></ul>" },
+
+      { id:"pop_01", cat:"pops", aud:"internal", code:"DIG-POP-SST-001", rev:"Rev. 01", updated:"2026-12-27", title:"POP-001 — Fluxo de Turmas, Certificados NR-01 e Assinatura em Lote", desc:"Procedimento operacional padrão para cadastro MDM, matrícula em turma, avaliação online, geração sob demanda no GED e assinatura digital em lote (até 50 docs).", html:"<h2>POP-001 — Gestão de Treinamentos, Certificados NR-01 &amp; Assinatura em Lote</h2><ol><li>Validar Empresa, Setor, Cargo e Funcionários no portal <strong>Estrutura da Empresa</strong>;</li><li>Criar a Turma em <strong>Gestão de Treinamentos</strong> vinculando Curso (Tabela 28 eSocial), Instrutor e Responsável Técnico (RT);</li><li>Registrar frequência (regra padrão >= 96%) ou aplicar Prova Online (nota mínima >= 70%);</li><li>Gerar os Certificados NR-01 sob demanda na turma e assinar em lote (até 50 documentos) via <strong>Assinatura Digital em Lote</strong>.</li></ol>" },
+      { id:"pop_02", cat:"pops", aud:"internal", code:"DIG-POP-SST-002", rev:"Rev. 01", updated:"2026-12-27", title:"POP-002 — Inspeções de Campo, Checklists NR-23/LV e PDF Consolidado", desc:"Rotina de inspeção em campo com evidências fotográficas, assinatura eletrônica e envio ao cliente de 01 único PDF consolidado (Pág. 1 Apresentação + Pág. 2+ Inspeção).", html:"<h2>POP-002 — Inspeções de Campo, Checklists &amp; DDS</h2><ol><li>Selecionar a empresa cliente e o modelo oficial (NR-23 Extintores, LV Aquaviário, NR-35, NR-06, NR-10 ou 5S);</li><li>Registrar conformidades, não conformidades com plano de ação/prazo e fotos otimizadas;</li><li>Salvar para arquivamento automático no <strong>Central Digitech GED</strong> e enviar por e-mail o <strong>PDF único consolidado</strong> (Folha de Apresentação + Relatório Completo).</li></ol>" },
+      { id:"pop_03", cat:"pops", aud:"internal", code:"DIG-POP-SST-003", rev:"Rev. 01", updated:"2026-12-27", title:"POP-003 — Emissão de PPP e Extratos Parciais de LTCAT (LGPD)", desc:"Fluxo padronizado de análise de processos SIGED/RH, cruzamento com base indexada de LTCATs (IN 128/2022) e emissão de PPP oficial em 3 páginas.", html:"<h2>POP-003 — Emissão de PPP &amp; Extratos Parciais de LTCAT</h2><ol><li>Conferir vínculo, matrícula, CBO, lotações e datas na ficha funcional/SIGED;</li><li>Cruzar cada período com a base indexada de LTCATs em <strong>Gestão de PPP &amp; LTCAT</strong> (respeitando validade contínua da IN 128/2022);</li><li>Emitir o PPP oficial (PDF + Word .doc) e, quando solicitado LTCAT, fornecer exclusivamente o Extrato Parcial do setor do trabalhador (conformidade LGPD).</li></ol>" },
+
+      { id:"ped_01", cat:"pedagogico", aud:"all", code:"DIG-PED-NR01-001", rev:"Rev. 01", updated:"2026-12-26", title:"Plano Pedagógico Oficial — Treinamentos NR-01 (Anexo II) &amp; EAD", desc:"Estrutura metodológica, carga horária teórica e prática, critérios de avaliação (frequência >= 96% / nota >= 70%), suporte tutoria e certificação eSocial Tabela 28.", html:"<h2>Plano Pedagógico Oficial — Digitech Ocupacional SST</h2><p><strong>Referência Normativa:</strong> NR-01 (Portaria SEPRT nº 6.730/2020 e atualizações — Anexo II: Diretrizes e Requisitos Mínimos para Utilização da Modalidade de Ensino a Distância e Semipresencial).</p><h3>1. Metodologia e Estrutura</h3><ul><li>Conteúdo programático modular dividido em <strong>Módulo I (Teórico)</strong> e <strong>Módulo II (Prático / Aplicado)</strong>;</li><li>Ambiente Virtual de Aprendizagem (AVA) com controle individual de progresso por aluno e material didático complementar em PDF;</li><li>Avaliação de aprendizagem obrigatória com banco de questões e emissão de certificado rastreável via QR Code e hash SHA-256.</li></ul><h3>2. Critérios de Aprovação</h3><ul><li>Participação mínima padrão: <strong>96%</strong> (configurável por contrato);</li><li>Aproveitamento mínimo em avaliação online: <strong>70%</strong>.</li></ul>" },
+
+      { id:"rt_01", cat:"rts", aud:"client", code:"DIG-RT-ART-001", rev:"Rev. 01", updated:"2026-12-26", title:"Quadro de Responsabilidades Técnicas (RTs / ARTs)", desc:"Relação dos engenheiros de segurança do trabalho, médicos e profissionais legalmente habilitados responsáveis pelos programas, laudos e treinamentos da Digitech Ocupacional.", html:"<h2>Responsabilidades Técnicas (RTs / ARTs) — Digitech Ocupacional Ltda.</h2><p><strong>Razão Social:</strong> Digitech Ocupacional Ltda. • <strong>CNPJ:</strong> 46.697.718/0001-80 • Manaus/AM</p><h3>Profissionais Habilitados &amp; Rastreabilidade</h3><p>Todos os treinamentos, inspeções técnicas, laudos e documentos previdenciários emitidos pela plataforma vinculam automaticamente o nome completo, formação, conselho de classe (CREA, CRM, COREN, MTE) e número de registro do Instrutor e do Responsável Técnico (RT) habilitado.</p><p>As ARTs vigentes de cada contrato/programa podem ser cadastradas diretamente pela Administração em <strong>Cadastrar / Atualizar Documento</strong> (salvas em <code>db.governanceDocs</code>) para leitura imediata em tela pelos clientes autorizados.</p>" }
+    ];
+
+    function getDb(){ try { return JSON.parse(localStorage.getItem("digitech_gestao_treinamentos_v1") || "{}"); } catch(_) { return {}; } }
+    function getSessionProfile(){
+      let em = "";
+      try {
+        const s1 = JSON.parse(localStorage.getItem("digitech_admin_sso_v1") || "null");
+        const s2 = JSON.parse(localStorage.getItem("digitech_sso_v1") || "null");
+        em = String((s1 && s1.email) || (s2 && s2.email) || "").toLowerCase().trim();
+      } catch(_) {}
+      const db = getDb();
+      const usr = (db.users || []).find(u => String(u.email||"").toLowerCase().trim() === em);
+      const pids = usr ? (Array.isArray(usr.profileIds) ? usr.profileIds : (usr.role ? [usr.role] : [])) : [];
+      const lowPids = pids.map(x => String(x).toLowerCase());
+
+      if (em === "gledson.cavalcante@digitechocupacional.com" || lowPids.includes("prof_dev") || lowPids.includes("dev") || lowPids.includes("prof_admin") || lowPids.includes("admin")) {
+        return { kind: "internal", label: "Equipe Interna / Administração", canManage: true };
+      }
+      if (lowPids.includes("prof_aluno") && lowPids.length === 1) {
+        return { kind: "student", label: "Aluno SST", canManage: false };
+      }
+      if (lowPids.some(p => p.includes("cli") || p.includes("cliente"))) {
+        return { kind: "client", label: "Cliente Externo (RH / SST)", canManage: false };
+      }
+      // Se não há sessão interna, verificar se veio do Portal do Aluno / Vitrine EAD
+      if (!em) {
+        const ref = (document.referrer || "").toLowerCase();
+        if (ref.includes("aluno.html")) return { kind: "student", label: "Aluno SST", canManage: false };
+        return { kind: "client", label: "Visitante / Cliente", canManage: false };
+      }
+      return { kind: "internal", label: "Equipe Interna Digitech", canManage: true };
+    }
+
+    function canSeeDoc(doc, kind){
+      if (kind === "internal") return true;
+      if (kind === "client") return doc.aud === "all" || doc.aud === "client";
+      if (kind === "student") return doc.aud === "all" || doc.aud === "student";
+      return doc.aud === "all";
+    }
+
+    function extractDriveId(url){
+      const m = String(url || "").match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+      return m ? m[1] : "";
+    }
+
+    function getAllDocs(){
+      const db = getDb();
+      const custom = Array.isArray(db.governanceDocs) ? db.governanceDocs.filter(d => d && d.title) : [];
+      return BUILTIN_DOCS.concat(custom);
+    }
+
+    let activeCat = "all";
+    let currentDoc = null;
+
+    function renderGrid(){
+      const prof = getSessionProfile();
+      document.getElementById("gov-role-badge").textContent = "Perfil: " + prof.label;
+      document.getElementById("gov-btn-manage").style.display = prof.canManage ? "inline-flex" : "none";
+      if (prof.kind !== "internal") document.getElementById("tab-pops").style.display = "none";
+      if (prof.kind === "student") document.getElementById("tab-rts").style.display = "none";
+
+      const q = (document.getElementById("gov-search").value || "").trim().toLowerCase();
+      const list = getAllDocs().filter(d => {
+        if (!canSeeDoc(d, prof.kind)) return false;
+        if (activeCat !== "all" && d.cat !== activeCat) return false;
+        if (q) {
+          const hay = (d.title + " " + d.desc + " " + d.code + " " + (CAT_META[d.cat]?.label || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("gov-grid");
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:36px;text-align:center;color:#64748b;font-weight:600;">Nenhum documento encontrado para os filtros aplicados.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(d => {
+        const cm = CAT_META[d.cat] || { label: "Governança", color: "#073B6E" };
+        const isPdf = Boolean(d.driveId || extractDriveId(d.pdfUrl));
+        return `
+          <div class="gov-card" style="--cat-color:${cm.color};">
+            <div>
+              <div class="gov-card-top">
+                <div class="gov-card-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div>
+                <div>
+                  <div class="gov-card-cat">${esc(cm.label)}</div>
+                  <div class="gov-card-title">${esc(d.title)}</div>
+                </div>
+              </div>
+              <p class="gov-card-desc" style="margin-top:10px;">${esc(d.desc || "")}</p>
+            </div>
+            <div>
+              <div class="gov-card-meta">
+                <span>${esc(d.code || "DIG-GOV")} • ${esc(d.rev || "Rev. 01")}</span>
+                <span>${isPdf ? "Leitor PDF Embutido" : "Documento Oficial"}</span>
+              </div>
+              <div class="gov-card-actions" style="margin-top:10px;">
+                <button type="button" class="gov-btn-read" data-open="${esc(d.id)}">Visualizar na Tela</button>
+                <button type="button" class="gov-btn-dl" data-dl="${esc(d.id)}">PDF / Imprimir</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDoc(b.getAttribute("data-open"), false)));
+      grid.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", () => openDoc(b.getAttribute("data-dl"), true)));
+    }
+
+    function openDoc(id, printNow){
+      const doc = getAllDocs().find(x => x.id === id);
+      if (!doc) return;
+      currentDoc = doc;
+      const did = doc.driveId || extractDriveId(doc.pdfUrl);
+      if (printNow) {
+        downloadOrPrintDoc(doc);
+        return;
+      }
+      const cm = CAT_META[doc.cat] || { label: "Governança" };
+      document.getElementById("gov-rd-cat").textContent = cm.label + " • " + (doc.code || "DIG-GOV") + " (" + (doc.rev || "Rev. 01") + ")";
+      document.getElementById("gov-rd-title").textContent = doc.title;
+      const body = document.getElementById("gov-rd-body");
+      if (did) {
+        body.innerHTML = '<iframe src="https://drive.google.com/file/d/' + encodeURIComponent(did) + '/preview" allow="autoplay"></iframe>';
+      } else {
+        body.innerHTML = '<div class="gov-html-sheet">' + (doc.html || ("<h2>" + esc(doc.title) + "</h2><p>" + esc(doc.desc) + "</p>")) +
+          '<div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:0.76rem;color:#64748b;">Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80 • Rua Comendador Clementino, 227 — Centro, Manaus/AM • financeiro@digitechocupacional.com</div></div>';
+      }
+      document.getElementById("gov-reader-box").classList.remove("fullscreen");
+      document.getElementById("gov-reader-ov").classList.add("open");
+    }
+
+    function downloadOrPrintDoc(doc){
+      if (!doc) return;
+      const did = doc.driveId || extractDriveId(doc.pdfUrl);
+      if (did) {
+        window.open("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(did), "_blank", "noopener");
+        return;
+      }
+      const w = window.open("", "_blank", "width=880,height=720");
+      if (!w) { if (window.digitechToast) window.digitechToast("Permita pop-ups para imprimir/salvar em PDF.", "warning"); return; }
+      w.document.open();
+      w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>' + esc(doc.title) + '</title><style>@page{size:A4;margin:14mm;}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:12px;line-height:1.6;}h2{color:#073B6E;border-bottom:2px solid #0B68B8;padding-bottom:6px;}h3{color:#073B6E;margin-top:14px;}</style></head><body>' +
+        (doc.html || ('<h2>' + esc(doc.title) + '</h2><p>' + esc(doc.desc) + '</p>')) +
+        '<hr style="margin-top:22px;border:none;border-top:1px solid #cbd5e1;"/><div style="font-size:10px;color:#475569;">Digitech Ocupacional Ltda. • CNPJ 46.697.718/0001-80 • Rua Comendador Clementino, 227 — Centro, Manaus/AM • financeiro@digitechocupacional.com</div></body></html>');
+      w.document.close();
+      setTimeout(() => { try { w.print(); } catch(_) {} }, 300);
+    }
+
+    window.closeGovReader = function(){
+      document.getElementById("gov-reader-ov").classList.remove("open");
+      document.getElementById("gov-rd-body").innerHTML = "";
+    };
+
+    document.getElementById("gov-rd-full").addEventListener("click", () => {
+      document.getElementById("gov-reader-box").classList.toggle("fullscreen");
+    });
+    document.getElementById("gov-rd-dl").addEventListener("click", () => downloadOrPrintDoc(currentDoc));
+
+    document.getElementById("gov-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".gov-tab");
+      if (!btn) return;
+      document.querySelectorAll(".gov-tab").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.getAttribute("data-cat") || "all";
+      renderGrid();
+    });
+
+    let sTimer = null;
+    document.getElementById("gov-search").addEventListener("input", () => {
+      clearTimeout(sTimer);
+      sTimer = setTimeout(renderGrid, 180);
+    });
+
+    document.getElementById("gov-btn-manage").addEventListener("click", () => {
+      ["gm-code","gm-title","gm-desc","gm-pdf","gm-html"].forEach(i => document.getElementById(i).value = "");
+      document.getElementById("gm-rev").value = "Rev. 01";
+      document.getElementById("gov-manage-modal").classList.add("open");
+    });
+
+    document.getElementById("gm-save-btn").addEventListener("click", async () => {
+      const title = document.getElementById("gm-title").value.trim();
+      if (!title) { if (window.digitechToast) window.digitechToast("Informe o título do documento.", "warning"); return; }
+      const db = getDb();
+      if (db.__isSeed) return;
+      db.governanceDocs = Array.isArray(db.governanceDocs) ? db.governanceDocs : [];
+      const pdfUrl = document.getElementById("gm-pdf").value.trim();
+      db.governanceDocs.push({
+        id: "gov_custom_" + Date.now(),
+        cat: document.getElementById("gm-cat").value,
+        aud: document.getElementById("gm-aud").value,
+        code: document.getElementById("gm-code").value.trim() || ("DIG-GOV-" + String(Date.now()).slice(-4)),
+        rev: document.getElementById("gm-rev").value.trim() || "Rev. 01",
+        updated: new Date().toISOString().slice(0,10),
+        title,
+        desc: document.getElementById("gm-desc").value.trim(),
+        pdfUrl,
+        driveId: extractDriveId(pdfUrl),
+        html: document.getElementById("gm-html").value.trim()
+      });
+      localStorage.setItem("digitech_gestao_treinamentos_v1", JSON.stringify(db));
+      try {
+        const fn = window.__v61OrigFetch || window.fetch;
+        await fn(CLOUD_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ action:"push", token:"", data:db }) });
+      } catch(_) {}
+      document.getElementById("gov-manage-modal").classList.remove("open");
+      if (window.digitechToast) window.digitechToast("Documento salvo na Central de Governança!", "success");
+      renderGrid();
+    });
+
+    renderGrid();
+  })();
+  </script>
+</body>
+</html>

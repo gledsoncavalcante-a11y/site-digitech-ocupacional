@@ -914,6 +914,13 @@
         return "";
       };
 
+      const mapProfileToLegacyRoleId = (pid) => {
+        const id = String(pid || "").toLowerCase();
+        if (id === "prof_dev" || id === "prof_admin") return "role_admin";
+        if (id === "prof_tec" || id === "prof_fin") return "role_gestor";
+        return "role_visualizador";
+      };
+
       let usersFixed = 0, passwordsSanitized = 0, profilesFixed = 0, padesSet = false;
       for (const u of (db.users || [])) {
         let changed = false;
@@ -923,10 +930,12 @@
         if (!mapped.length && u.role) { const m = mapToProfId(u.role); if (m) mapped.push(m); }
         if (!mapped.length) mapped.push(String(u.email || "").toLowerCase() === "gledson.cavalcante@digitechocupacional.com" ? "prof_dev" : (validIds.has("prof_tec") ? "prof_tec" : (profiles[0] ? profiles[0].id : "prof_tec")));
         const primaryPid = mapped[0];
-        if (!Array.isArray(u.profileIds) || u.profileIds.join(",") !== mapped.join(",") || u.profileId !== primaryPid || u.role !== primaryPid) {
+        const expectedRoleId = u.roleId && (db.roles || []).some(r => r.id === u.roleId) ? u.roleId : mapProfileToLegacyRoleId(primaryPid);
+        if (!Array.isArray(u.profileIds) || u.profileIds.join(",") !== mapped.join(",") || u.profileId !== primaryPid || u.role !== primaryPid || u.roleId !== expectedRoleId) {
           u.profileIds = mapped;
           u.profileId = primaryPid;
           u.role = primaryPid;
+          u.roleId = expectedRoleId;
           changed = true;
         }
         if (!u.passwordHash && u.password) {
@@ -986,6 +995,11 @@
         if (p.id === "prof_dev" || p.id === "prof_admin") {
           p.perms.acessos = { I:true, E:true, A:true, C:true, AT:true };
           p.perms.comunicacao = { I:true, E:true, A:true, C:true, AT:true };
+        } else if (p.id === "prof_cli_sst" || p.id === "prof_cli_rh" || p.id === "prof_aluno") {
+          const isOldV69Acc = p.perms.acessos && !p.perms.acessos.I && !p.perms.acessos.E && p.perms.acessos.A && p.perms.acessos.C && p.perms.acessos.AT;
+          const isOldV69Com = p.perms.comunicacao && !p.perms.comunicacao.I && !p.perms.comunicacao.E && !p.perms.comunicacao.A && p.perms.comunicacao.C && p.perms.comunicacao.AT;
+          if (!p.perms.acessos || isOldV69Acc) p.perms.acessos = defs.acessos;
+          if (!p.perms.comunicacao || isOldV69Com) p.perms.comunicacao = defs.comunicacao;
         } else {
           if (!p.perms.acessos) p.perms.acessos = defs.acessos;
           if (!p.perms.comunicacao) p.perms.comunicacao = defs.comunicacao;
@@ -1034,6 +1048,7 @@
         passwordHash = await hashPass("Digitech@2026");
       }
       const selectedProfId = document.getElementById("u-profile").value || "prof_tec";
+      const mappedRoleId = (selectedProfId === "prof_dev" || selectedProfId === "prof_admin") ? "role_admin" : ((selectedProfId === "prof_tec" || selectedProfId === "prof_fin") ? "role_gestor" : "role_visualizador");
       const scopeMode = document.getElementById("u-scope-mode").value;
       const accessAllCompanies = scopeMode !== "restricted";
       const isAct = document.getElementById("u-active").value === "true";
@@ -1047,6 +1062,7 @@
         profileIds: [selectedProfId],
         profileId: selectedProfId,
         role: selectedProfId,
+        roleId: mappedRoleId,
         validUntil: validUntilVal,
         expiresAt: validUntilVal,
         active: isAct,
