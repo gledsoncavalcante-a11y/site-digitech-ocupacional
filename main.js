@@ -2,19 +2,58 @@
   const WHATSAPP_SAC = "5592984797469";
   const EMAIL_OFICIAL = "financeiro@digitechocupacional.com";
 
-  // Menu mobile acessível
+  // Menu mobile e tablet acessível
   const menuBtn = document.getElementById("menu-toggle");
   const drawer = document.getElementById("mobile-drawer");
   if (menuBtn && drawer) {
-    menuBtn.addEventListener("click", function () {
-      const open = drawer.classList.toggle("is-open");
+    const ICON_MENU =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+    const ICON_CLOSE =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    function setDrawerState(open, restoreFocus) {
+      drawer.classList.toggle("is-open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Fechar menu de navegação" : "Abrir menu de navegação");
+      menuBtn.innerHTML = open ? ICON_CLOSE : ICON_MENU;
+      if (!open && restoreFocus) menuBtn.focus();
+    }
+
+    menuBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      const open = !drawer.classList.contains("is-open");
+      setDrawerState(open, false);
     });
+
+    // Fecha ao clicar em qualquer link do menu mobile/tablet
+    drawer.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        setDrawerState(false, false);
+      });
+    });
+
+    // Fecha ao clicar fora do header/drawer
+    document.addEventListener("click", function (ev) {
+      if (
+        drawer.classList.contains("is-open") &&
+        !drawer.contains(ev.target) &&
+        !menuBtn.contains(ev.target)
+      ) {
+        setDrawerState(false, false);
+      }
+    });
+
+    // Fecha com tecla Escape
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && drawer.classList.contains("is-open")) {
-        drawer.classList.remove("is-open");
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.focus();
+        setDrawerState(false, true);
+      }
+    });
+
+    // Fecha automaticamente ao expandir para desktop
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 1080 && drawer.classList.contains("is-open")) {
+        setDrawerState(false, false);
       }
     });
   }
@@ -26,8 +65,12 @@
     filterBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         const target = btn.getAttribute("data-filter");
-        filterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+        filterBtns.forEach(function (b) {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
         btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
         pillarCards.forEach(function (card) {
           const cat = card.getAttribute("data-category");
           card.classList.toggle("is-hidden", target !== "all" && cat !== target);
@@ -47,7 +90,7 @@
   });
 
   // Formulário Inteligente de Orçamento / Visita Técnica (contato.html)
-  // Cole abaixo a URL do Web App publicado no Google Apps Script (Code.gs)
+  // Cole abaixo a URL do Web App publicado no Google Apps Script (Site_Digitech_Orcamentos)
   const APPS_SCRIPT_URL = "";
   const WHATSAPP_ADMIN_FIN = "5592984082026";
 
@@ -66,14 +109,17 @@
         if (active && tipoInput) tipoInput.value = t.textContent.trim();
       });
       if (submitBtn) {
-        submitBtn.textContent = key === "visita"
-          ? "Enviar Agendamento de Visita Técnica"
-          : "Enviar Solicitação de Orçamento";
+        submitBtn.textContent =
+          key === "visita"
+            ? "Enviar Agendamento de Visita Técnica"
+            : "Enviar Solicitação de Orçamento";
       }
     }
 
     formTabs.forEach(function (t) {
-      t.addEventListener("click", function () { selectTab(t.getAttribute("data-tab")); });
+      t.addEventListener("click", function () {
+        selectTab(t.getAttribute("data-tab"));
+      });
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -134,8 +180,7 @@
         vidas: vidas || "Não informado",
         unidades: unidades || "Não informado",
         mensagem: mensagem || "Solicitante preferiu que a equipe entre em contato para montar um orçamento dedicado.",
-        whatsappText: linhas.join("
-")
+        whatsappText: linhas.join("\n")
       };
     }
 
@@ -143,6 +188,9 @@
       ev.preventDefault();
       const data = collectData();
       if (!data) return;
+
+      const activeTab = document.querySelector(".form-tab.is-active");
+      const isVisita = activeTab && activeTab.getAttribute("data-tab") === "visita";
 
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -168,14 +216,21 @@
       window.open(waUrl, "_blank", "noopener,noreferrer");
 
       feedback.className = "form-feedback is-success";
-      feedback.innerHTML = (emailDispatched
-        ? "Solicitação enviada com sucesso! Enviamos uma confirmação para <strong>" + data.email + "</strong> e abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong>. "
-        : "Abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong> com os seus dados preenchidos. ") +
-        '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:700;">Clique aqui caso o WhatsApp não tenha aberto automaticamente.</a>';
+      feedback.innerHTML =
+        (emailDispatched
+          ? "Solicitação enviada com sucesso! Enviamos uma confirmação para <strong>" +
+            data.email +
+            "</strong> e abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong>. "
+          : "Abrimos o WhatsApp da Administração/Financeiro <strong>(92) 98408-2026</strong> com os seus dados preenchidos. ") +
+        '<a href="' +
+        waUrl +
+        '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:700;">Clique aqui caso o WhatsApp não tenha aberto automaticamente.</a>';
 
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Enviar Solicitação de Orçamento";
+        submitBtn.textContent = isVisita
+          ? "Enviar Agendamento de Visita Técnica"
+          : "Enviar Solicitação de Orçamento";
       }
     });
   }
@@ -192,11 +247,18 @@
     let timer = null;
     let isPaused = false;
     let touchStartX = 0;
+    let touchStartY = 0;
 
     function getPerView() {
       if (window.innerWidth <= 640) return 1;
       if (window.innerWidth <= 1024) return 2;
       return 3;
+    }
+
+    function getTrackGap() {
+      const style = window.getComputedStyle(track);
+      const parsed = parseFloat(style.columnGap || style.gap || "20");
+      return Number.isFinite(parsed) ? parsed : 20;
     }
 
     function getMaxIndex() {
@@ -226,7 +288,7 @@
       if (currentIndex > maxIdx) currentIndex = 0;
       if (currentIndex < 0) currentIndex = maxIdx;
       const slideWidth = slides[0] ? slides[0].getBoundingClientRect().width : 0;
-      const gap = 20;
+      const gap = getTrackGap();
       const offset = currentIndex * (slideWidth + gap);
       track.style.transform = "translate3d(-" + offset + "px, 0, 0)";
       if (dotsWrap) {
@@ -284,23 +346,38 @@
     carousel.addEventListener("focusin", function () { isPaused = true; });
     carousel.addEventListener("focusout", function () { isPaused = false; });
 
-    track.addEventListener("touchstart", function (ev) {
-      isPaused = true;
-      touchStartX = ev.changedTouches[0].clientX;
-    }, { passive: true });
+    track.addEventListener(
+      "touchstart",
+      function (ev) {
+        isPaused = true;
+        touchStartX = ev.changedTouches[0].clientX;
+        touchStartY = ev.changedTouches[0].clientY;
+      },
+      { passive: true }
+    );
 
-    track.addEventListener("touchend", function (ev) {
-      const dx = ev.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 40) {
-        goTo(dx < 0 ? currentIndex + 1 : currentIndex - 1);
-      }
-      isPaused = false;
-      restartTimer();
-    }, { passive: true });
+    track.addEventListener(
+      "touchend",
+      function (ev) {
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          goTo(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+        }
+        isPaused = false;
+        restartTimer();
+      },
+      { passive: true }
+    );
 
-    window.addEventListener("resize", function () {
+    function handleViewportChange() {
       buildDots();
       updatePosition();
+    }
+
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", function () {
+      window.setTimeout(handleViewportChange, 150);
     });
 
     buildDots();
