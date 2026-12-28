@@ -1469,3 +1469,66 @@ details.faq-item p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid 
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   PUBLICAÇÕES OFICIAIS DO INSTAGRAM (EMBEDS HARMONIZADOS NO CARROSSEL)
+   ========================================================================== */
+.insta-embed-card {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.insta-embed-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.insta-embed-frame {
+  width: 100%;
+  height: 495px;
+  border: 0;
+  display: block;
+  background: #FFFFFF;
+}
+
+.insta-embed-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 0.78rem;
+}
+
+.insta-embed-footer span {
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.insta-embed-footer a {
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.insta-embed-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .insta-embed-frame {
+    height: 460px;
+  }
+}
