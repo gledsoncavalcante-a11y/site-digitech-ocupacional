@@ -1,5 +1,17 @@
 # 05 — Changelog do Site Institucional (`digitechocupacional.com`)
 
+## v3.0 — SEO Orgânico Avançado & Performance Mobile (2026-12-28)
+- **5 Páginas Dedicadas de SEO por Palavra-Chave de Alta Intenção:**
+  - `aso-exames-ocupacionais-manaus.html` (ASO admissional, periódico, demissional e exames complementares em Manaus);
+  - `pgr-pcmso-ltcat-manaus.html` (PGR, PCMSO, LTCAT, Insalubridade, Periculosidade, PCA, PPR, AEP/AET);
+  - `esocial-sst-pericias.html` (Eventos S-2210, S-2220, S-2221, S-2230, S-2240 e Perícias);
+  - `riscos-psicossociais-nr01.html` (Adequação à Nova NR-01 integrada ao PGR);
+  - `treinamentos-nr-manaus.html` (Treinamentos NR presenciais, híbridos e In Company em Manaus).
+- **Performance Mobile (Core Web Vitals):** Substituição dos 5 `<iframe>` pesados do Instagram na Home por capas leves locais em `.webp` (`pub-01.webp` a `pub-05.webp`), eliminando megabytes de scripts de terceiros no carregamento inicial.
+- **Limpeza do Repositório:** Remoção do arquivo de teste `03_previa_interativa_carrossel.html` da raiz de produção.
+- **SEO Técnico e Dados Estruturados:** Reforço do `<h1>` da Home com localização (`em Manaus`), adição de `geo`, `hasMap`, `priceRange`, `hasOfferCatalog`, `WebSite`, `Service`, `FAQPage` e `BreadcrumbList` em JSON-LD, expansão do `guia-sst.html` (6 guias + 8 FAQs), atualização do rodapé com malha de links internos e `sitemap.xml` atualizado com 13 URLs.
+
+
 ---
 
 ## v2.0 — 28/12/2026 (Documentação Base + Compatibilidade Mobile/Tablet + Correções Críticas)

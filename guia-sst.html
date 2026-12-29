@@ -39,6 +39,7 @@
       "email": "financeiro@digitechocupacional.com",
       "telephone": "+55-92-98479-7469",
       "taxID": "46.697.718/0001-80",
+      "priceRange": "$$",
       "sameAs": [
         "https://www.instagram.com/clinicadigitechocupacional/",
         "https://www.facebook.com/profile.php?id=100094737886245"
@@ -54,6 +55,12 @@
         "postalCode": "69025-000",
         "addressCountry": "BR"
       },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -3.131633,
+        "longitude": -60.023508
+      },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=Rua+Comendador+Clementino,+227,+Centro,+Manaus+-+AM,+69025-000",
       "areaServed": [
         {
           "@type": "City",
@@ -115,6 +122,77 @@
           "areaServed": "BR",
           "availableLanguage": "Portuguese"
         }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Soluções em Medicina e Segurança do Trabalho (SST)",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "PGR, PCMSO, LTCAT e Laudos Técnicos em Manaus e Brasil",
+              "url": "https://digitechocupacional.com/pgr-pcmso-ltcat-manaus.html"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "ASO e Exames Ocupacionais em Manaus",
+              "url": "https://digitechocupacional.com/aso-exames-ocupacionais-manaus.html"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Gestão de eSocial SST (S-2210, S-2220, S-2240) e Perícias",
+              "url": "https://digitechocupacional.com/esocial-sst-pericias.html"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Avaliação de Riscos Psicossociais (Nova NR-01)",
+              "url": "https://digitechocupacional.com/riscos-psicossociais-nr01.html"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Treinamentos Ocupacionais (NRs) em Manaus e In Company",
+              "url": "https://digitechocupacional.com/treinamentos-nr-manaus.html"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Alocação de Mão de Obra Especializada (SESMT)",
+              "url": "https://digitechocupacional.com/servicos.html#pilar-5"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://digitechocupacional.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guia SST e FAQ",
+          "item": "https://digitechocupacional.com/guia-sst.html"
+        }
       ]
     },
     {
@@ -157,7 +235,31 @@
           "name": "Qual é o horário de funcionamento da clínica em Manaus?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nossa sede matriz na Rua Comendador Clementino, 227 — Centro, Manaus/AM funciona de Segunda a Sexta-feira, das 07h às 16h, com ambiente climatizado, acessível, estacionamento, leitores biométricos/faciais e painéis com chamada auditiva."
+            "text": "Nossa sede matriz na Rua Comendador Clementino, 227 — Centro, Manaus/AM funciona de Segunda a Sexta-feira, das 07h às 16h, com ambiente climatizado, acessível, estacionamento coberto, leitores biométricos/faciais e painéis com chamada auditiva."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Onde fazer exame admissional (ASO) com audiometria no mesmo local em Manaus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Na clínica da Digitech Ocupacional no Centro de Manaus (Rua Comendador Clementino, 227), seus colaboradores realizam a consulta clínica ocupacional, triagem, audiometria em cabine acústica e exames complementares no mesmo endereço."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qual a multa por atraso ou erro nos eventos S-2210, S-2220 e S-2240 do eSocial?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O descumprimento dos prazos ou inconsistências entre laudos e envios ao eSocial expõe a empresa a penalidades trabalhistas e previdenciárias previstas em lei. A auditoria técnica integrada ao SOC previne divergências e retrabalhos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Empresas não-clientes podem contratar treinamentos de NR em Manaus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Oferecemos treinamentos de NR-05 (CIPA), NR-06, NR-10, NR-12, NR-20, NR-23, NR-33, NR-35 e Primeiros Socorros tanto para clientes mensais quanto para contratação avulsa In Company ou sob consulta."
           }
         }
       ]
@@ -246,26 +348,42 @@
 
     <section class="section">
       <div class="container">
-        <div class="edu-grid">
+                <div class="edu-grid">
           <article class="edu-card">
             <span class="edu-tag">Nova NR-01</span>
             <h2>Riscos Psicossociais no PGR</h2>
             <p>O gerenciamento de riscos ocupacionais passa a contemplar fatores psicossociais relacionados ao trabalho. Estruturamos o diagnóstico técnico e o plano de ação integrado ao PGR da empresa.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="riscos-psicossociais-nr01.html">Ler guia completo da Nova NR-01 →</a></p>
           </article>
           <article class="edu-card">
             <span class="edu-tag">eSocial SST</span>
             <h2>Consistência nos eventos S-2210, S-2220 e S-2240</h2>
             <p>Comunicação de acidentes, exames ocupacionais e agentes nocivos precisam refletir fielmente os laudos da empresa. Nossa operação integrada ao SOC reduz divergências e retrabalhos.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="esocial-sst-pericias.html">Ver gestão de eSocial SST e Perícias →</a></p>
           </article>
           <article class="edu-card">
             <span class="edu-tag">Documentação Base</span>
             <h2>Diferença entre PGR, PCMSO e LTCAT</h2>
             <p>O PGR identifica e controla riscos; o PCMSO define o monitoramento médico (ASOs e exames); e o LTCAT avalia tecnicamente as condições ambientais para fins previdenciários e PPP.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="pgr-pcmso-ltcat-manaus.html">Ver PGR, PCMSO e LTCAT em Manaus →</a></p>
+          </article>
+          <article class="edu-card">
+            <span class="edu-tag">Medicina Ocupacional</span>
+            <h2>ASO Admissional, Periódico e Complementares</h2>
+            <p>Centralize exames clínicos, audiometria, espirometria, ECG, EEG e laboratoriais no Centro de Manaus com prontuário 100% digital e acompanhamento em tempo real no SOC.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="aso-exames-ocupacionais-manaus.html">Ver ASO e Exames em Manaus →</a></p>
+          </article>
+          <article class="edu-card">
+            <span class="edu-tag">Capacitação Normativa</span>
+            <h2>Treinamentos NR obrigatórios por função</h2>
+            <p>Estruture a matriz de capacitação em NR-05 (CIPA), NR-06, NR-10, NR-12, NR-20, NR-23, NR-33, NR-35 e Primeiros Socorros com turmas In Company ou sob consulta.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="treinamentos-nr-manaus.html">Ver Treinamentos NR em Manaus →</a></p>
           </article>
           <article class="edu-card">
             <span class="edu-tag">Operação Nacional</span>
             <h2>Gestão centralizada para matriz e filiais</h2>
             <p>Empresas com unidades em diferentes estados podem realizar exames em nossa rede credenciada nacional enquanto o RH acompanha tudo no mesmo painel digital.</p>
+            <p style="margin-top:12px;"><a class="text-link" href="area-cliente.html">Conhecer a Área do Cliente (SOC) →</a></p>
           </article>
         </div>
 
@@ -274,7 +392,7 @@
             <span class="eyebrow">Dúvidas Comuns</span>
             <h2>Perguntas Frequentes (FAQ)</h2>
           </div>
-          <div class="faq-list">
+                    <div class="faq-list">
             <details class="faq-item">
               <summary>A Digitech Ocupacional atende empresas fora de Manaus/AM?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
               <p>Sim. Além da nossa clínica matriz no Centro de Manaus/AM, atendemos empresas de pequeno, médio e grande porte (incluindo multinacionais) em todo o Brasil por meio de nossa rede de clínicas credenciadas, com gestão 100% digital na plataforma SOC.</p>
@@ -293,7 +411,19 @@
             </details>
             <details class="faq-item">
               <summary>Qual é o horário de funcionamento da clínica em Manaus?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
-              <p>Nossa sede matriz na Rua Comendador Clementino, 227 — Centro, Manaus/AM funciona de Segunda a Sexta-feira, das 07h às 16h, com ambiente climatizado, acessível, estacionamento, leitores biométricos/faciais e painéis com chamada auditiva.</p>
+              <p>Nossa sede matriz na Rua Comendador Clementino, 227 — Centro, Manaus/AM funciona de Segunda a Sexta-feira, das 07h às 16h, com ambiente climatizado, acessível, estacionamento coberto, leitores biométricos/faciais e painéis com chamada auditiva.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Onde fazer exame admissional (ASO) com audiometria no mesmo local em Manaus?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+              <p>Na clínica da Digitech Ocupacional no Centro de Manaus (Rua Comendador Clementino, 227), seus colaboradores realizam a consulta clínica ocupacional, triagem, audiometria em cabine acústica e exames complementares no mesmo endereço.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Qual a multa por atraso ou erro nos eventos S-2210, S-2220 e S-2240 do eSocial?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+              <p>O descumprimento dos prazos ou inconsistências entre laudos e envios ao eSocial expõe a empresa a penalidades trabalhistas e previdenciárias previstas em lei. A auditoria técnica integrada ao SOC previne divergências e retrabalhos.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Empresas não-clientes podem contratar treinamentos de NR em Manaus?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+              <p>Sim. Oferecemos treinamentos de NR-05 (CIPA), NR-06, NR-10, NR-12, NR-20, NR-23, NR-33, NR-35 e Primeiros Socorros tanto para clientes mensais quanto para contratação avulsa In Company ou sob consulta.</p>
             </details>
           </div>
         </div>
@@ -303,7 +433,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
+            <div class="footer-grid">
         <div>
           <img class="footer-logo" src="logo-digitech-branca.png" width="367" height="96" alt="Digitech Ocupacional Ltda. — Versão monocromática branca" loading="lazy">
           <p>Assessoria e consultoria empresarial em Medicina Ocupacional e Segurança do Trabalho, unindo atendimento humanizado, preservação ambiental por meio da gestão 100% digital e clínica integrada ao SOC.</p>
@@ -319,27 +449,27 @@
         </div>
 
         <div>
-          <h4>Navegação</h4>
+          <h4>Soluções Especializadas</h4>
           <ul class="footer-links">
-            <li><a href="index.html">Início</a></li>
-            <li><a href="servicos.html">Os 6 Pilares de SST</a></li>
-            <li><a href="index.html#publicacoes">Publicações</a></li>
-            <li><a href="clinica.html">Clínica em Manaus</a></li>
-            <li><a href="guia-sst.html">Desburocratizando o SST &amp; FAQ</a></li>
-            <li><a href="area-cliente.html">Área do Cliente (SOC)</a></li>
-            <li><a href="contato.html">Contato e Visita Técnica</a></li>
+            <li><a href="aso-exames-ocupacionais-manaus.html">ASO e Exames em Manaus</a></li>
+            <li><a href="pgr-pcmso-ltcat-manaus.html">PGR, PCMSO e LTCAT</a></li>
+            <li><a href="esocial-sst-pericias.html">eSocial SST e Perícias</a></li>
+            <li><a href="riscos-psicossociais-nr01.html">Riscos Psicossociais (NR-01)</a></li>
+            <li><a href="treinamentos-nr-manaus.html">Treinamentos NR em Manaus</a></li>
+            <li><a href="servicos.html">Todos os 6 Pilares de SST</a></li>
           </ul>
         </div>
 
         <div>
-          <h4>Acesso Rápido</h4>
+          <h4>Institucional &amp; Acesso</h4>
           <ul class="footer-links">
+            <li><a href="clinica.html">Clínica em Manaus</a></li>
+            <li><a href="guia-sst.html">Guia SST &amp; FAQ</a></li>
+            <li><a href="area-cliente.html">Área do Cliente (SOC)</a></li>
             <li><a href="https://sistema.soc.com.br/WebSoc" target="_blank" rel="noopener noreferrer">Entrar na Plataforma SOC</a></li>
             <li><a href="contato.html?tipo=visita">Agendar Visita Técnica</a></li>
-            <li><a href="contato.html">Solicitar Proposta</a></li>
             <li><a href="privacidade.html">Política de Privacidade (LGPD)</a></li>
             <li><a href="termos.html">Termos de Uso</a></li>
-            <li><a href="mailto:financeiro@digitechocupacional.com">financeiro@digitechocupacional.com</a></li>
           </ul>
         </div>
 
