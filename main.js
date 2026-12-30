@@ -52,7 +52,7 @@
 
     // Fecha automaticamente ao expandir para desktop
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 1080 && drawer.classList.contains("is-open")) {
+      if (window.innerWidth > 1120 && drawer.classList.contains("is-open")) {
         setDrawerState(false, false);
       }
     });
@@ -71,6 +71,9 @@
         });
         btn.classList.add("is-active");
         btn.setAttribute("aria-pressed", "true");
+        if (window.innerWidth <= 768 && typeof btn.scrollIntoView === "function") {
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
         pillarCards.forEach(function (card) {
           const cat = card.getAttribute("data-category");
           card.classList.toggle("is-hidden", target !== "all" && cat !== target);
@@ -414,7 +417,7 @@
     function render() {
       track.style.transform = "translateX(-" + current * 100 + "%)";
       if (counterEl) {
-        counterEl.textContent = (current + 1) + " / " + slides.length + " • Automático";
+        counterEl.textContent = (current + 1) + " / " + slides.length;
       }
       dots.forEach(function (d, i) {
         d.classList.toggle("is-active", i === current);

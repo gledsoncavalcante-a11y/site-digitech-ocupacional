@@ -6,25 +6,26 @@ Site institucional empresarial de alta performance da **Digitech Ocupacional Ltd
 - **Repositório GitHub:** `gledsoncavalcante-a11y/site-digitech-ocupacional`
 - **Hospedagem:** GitHub Pages (branch `main`, raiz `/`, HTTPS obrigatório)
 - **Domínio e DNS:** Squarespace (`digitechocupacional.com`)
-- **Versão atual:** `v2.0` (28/12/2026)
+- **Versão atual:** `v3.1` (30/12/2026)
 
 > **Atenção — Separação de Repositórios:**
 > Este repositório (`site-digitech-ocupacional`) pertence **exclusivamente ao Site Institucional (`digitechocupacional.com`)**. Os portais do ERP/Plataforma (`hub.html`, `admin.html`, `aluno.html`, `ead.html`, `CNAME = app.digitechocupacional.com`) pertencem ao repositório separado **`plataforma-digitech-sst`**. Nunca misture os arquivos dos dois repositórios para evitar sobrescrever `index.html` e `CNAME`.
 
 ---
 
-## 1. Mapa de Páginas do Site (8 Páginas HTML)
+## 1. Mapa de Páginas do Site (13 Páginas HTML)
 
 | Arquivo | Finalidade | Prioridade SEO |
 | :--- | :--- | :---: |
-| `index.html` | Página inicial: proposta de valor, diferenciais digitais, resumo dos 6 pilares de SST, carrossel de publicações do Instagram e acesso à Área do Cliente (SOC) | `1.0` |
+| `index.html` | Página inicial: proposta de valor, diferenciais digitais, resumo dos 6 pilares de SST, carrossel de publicações do Instagram e acesso à Área do Cliente (SOC) e Área Técnica | `1.0` |
 | `servicos.html` | Portfólio completo dos **6 Pilares de Serviços SST** com filtro interativo | `0.9` |
 | `clinica.html` | Estrutura tecnológica da sede matriz no Centro de Manaus/AM, biometria/LGPD, acessibilidade e mapa | `0.9` |
 | `contato.html` | Formulário inteligente de Orçamento / Visita Técnica (integração WhatsApp Administração + Google Apps Script) e canais oficiais | `0.9` |
 | `guia-sst.html` | Conteúdo educativo (*Desburocratizando o SST*: Nova NR-01, eSocial SST, PGR/PCMSO/LTCAT) e FAQ estruturado (`FAQPage`) | `0.8` |
-| `area-cliente.html` | Portal de orientação e acesso direto à **Área do Cliente (SOC)** | `0.8` |
+| `area-cliente.html` | Portal de orientação e acesso direto à **Área do Cliente (SOC)** e à **Área Técnica (Plataforma Digitech SST)** | `0.8` |
 | `privacidade.html` | **Política de Privacidade e Proteção de Dados (LGPD — Lei nº 13.709/2018)** | `0.4` |
 | `termos.html` | **Termos de Uso e Aviso Legal** do site institucional | `0.4` |
+| `aso-exames-ocupacionais-manaus.html`, `pgr-pcmso-ltcat-manaus.html`, `esocial-sst-pericias.html`, `riscos-psicossociais-nr01.html`, `treinamentos-nr-manaus.html` | Páginas dedicadas de SEO por palavra-chave de alta intenção | `0.9` |
 
 ---
 

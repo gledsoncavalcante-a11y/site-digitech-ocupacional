@@ -1,5 +1,14 @@
 # 05 — Changelog do Site Institucional (`digitechocupacional.com`)
 
+## v3.1 — Refinamento de Design Desktop/Mobile, Logos Retina & Área Técnica (2026-12-30)
+- **Cabeçalho e Menu Unificados (`styles.css` + 13 páginas HTML):** Removida a quebra de linha nos links do menu desktop (`white-space: nowrap`, contêiner `1240px`, rótulos concisos e ações compactas `Portal SOC` + `Orçamento`), com transição limpa para o menu gaveta em `<= 1120px`.
+- **Faixa Superior Mobile (`top-strip`):** Alinhamento em **1 única linha** no smartphone (`Manaus/AM • Todo o Brasil` + `SAC: (92) 98479-7469`), eliminando quebras verticais desproporcionais.
+- **Logotipos em Alta Definição (Retina 1000×275):** Regenerados `logo-digitech-horiz.png` e `logo-digitech-branca.png` a partir da matriz oficial em alta resolução, garantindo nitidez no cabeçalho claro e no rodapé escuro em telas 4K e Retina (iPhone).
+- **Área Técnica — Plataforma Digitech SST (`area-cliente.html`, `index.html`, menu mobile e rodapé):** Incorporada seção e acesso direto dedicado para os profissionais da Digitech Ocupacional e gestores autorizados (`https://app.digitechocupacional.com/`), mantendo a separação clara com o Portal do Cliente (`https://sistema.soc.com.br/WebSoc`).
+- **Filtros Mobile em `servicos.html`:** Barra de filtros dos 6 pilares convertida em trilho horizontal deslizável no smartphone, reduzindo a altura de rolagem inicial e centralizando automaticamente o pilar selecionado.
+
+---
+
 ## v3.0 — SEO Orgânico Avançado & Performance Mobile (2026-12-28)
 - **5 Páginas Dedicadas de SEO por Palavra-Chave de Alta Intenção:**
   - `aso-exames-ocupacionais-manaus.html` (ASO admissional, periódico, demissional e exames complementares em Manaus);
